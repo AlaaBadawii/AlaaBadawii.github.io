@@ -1,1239 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" href="images/trans_favicon.png">
-  <meta name="description"
-    content="Portfolio of Alaa Badawii — Software &amp; AI Engineer specializing in production-grade RAG pipelines, Agentic Systems, and high-reliability Python Backend Engineering (FastAPI, Flask, SQL, Docker).">
-  <title>Alaa Badawii | Software &amp; AI Engineer (Agentic Systems, RAG &amp; Python Backend)</title>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Alaa Badawii | Software &amp; AI Engineer (Agentic Systems, RAG &amp; Python Backend)">
-  <meta property="og:description"
-    content="Portfolio of Alaa Badawii — Software &amp; AI Engineer specializing in production-grade RAG pipelines, Agentic Systems, and high-reliability Python Backend Engineering (FastAPI, Flask, SQL, Docker).">
-  <meta property="og:url" content="https://alaabadawii.github.io/">
-  <meta property="og:site_name" content="Alaa Badawii">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Alaa Badawii | Software &amp; AI Engineer (Agentic Systems, RAG &amp; Python Backend)">
-  <meta name="twitter:description"
-    content="Portfolio of Alaa Badawii — Software &amp; AI Engineer specializing in production-grade RAG pipelines, Agentic Systems, and high-reliability Python Backend Engineering (FastAPI, Flask, SQL, Docker).">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="index.css">
-  <noscript>
-    <style>
-      .log-filters {
-        display: none;
-      }
-
-      .mind-controls {
-        display: none;
-      }
-
-      .qphase-tabs {
-        display: none;
-      }
-
-      .quizey-phase[hidden] {
-        display: block !important;
-      }
-    </style>
-  </noscript>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf2e9">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<meta name="description" content="Alaa Badawii — Software &amp; AI Engineer. I build software to solve real problems: Quizey, Clinical Guidance Q&amp;A over NICE NG217, and Resume Assistant.">
+<title>Alaa Badawii — Software &amp; AI Engineer</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alaa Badawii — Software &amp; AI Engineer">
+<meta property="og:description" content="Software &amp; AI Engineer from Egypt. I build software to solve real problems.">
+<meta property="og:url" content="https://alaabadawii.github.io/">
+<meta property="og:site_name" content="Alaa Badawii">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Alaa Badawii — Software &amp; AI Engineer">
+<meta name="twitter:description" content="Software &amp; AI Engineer from Egypt. I build software to solve real problems.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="interior.css">
+<link rel="stylesheet" href="features.css">
 </head>
-
 <body>
-
-  <nav>
-    <div class="nav-logo">AB</div>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"
-      aria-label="Open navigation menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#approach">Approach</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#signature">Engineering</a></li>
-      <li><a href="#quizey">Quizey</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#collab">Values</a></li>
-      <li><a href="#certs">Certificates</a></li>
-      <li><a href="#vision">Vision</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
-
-  <section id="hero">
-    <div class="hero-bg-shape"></div>
-    <div class="hero-content">
-      <h1 class="hero-name">ALAA<br><span>BADAWII</span></h1>
-      <div class="hero-role">Software &amp; AI Engineer</div>
-      <div class="hero-tagline">Agentic Systems • Grounded RAG Pipelines • High-Reliability Python Backends</div>
-      <p class="hero-sub">Building production-grade AI applications and resilient backend architectures in Python. I
-        bridge LLM workflows, multi-agent systems, and hybrid RAG pipelines with strict engineering guarantees—
-        deterministic evaluation, atomic transactions, concurrency control, and 1,100+ automated tests.</p>
-      <div class="hero-badges">
-        <span class="hero-badge">📍 Cairo, Egypt</span>
-        <span class="hero-badge">🪖 Military Service: Completed</span>
-        <span class="hero-badge hero-badge-available">✅ Available for AI &amp; Backend Roles</span>
-      </div>
-      <div class="hero-cta">
-        <a href="assets/Alaa_Badawii_Software_AI_Engineer.pdf" class="btn-primary" target="_blank"
-          rel="noopener noreferrer" download>Download Resume</a>
-        <a href="https://github.com/AlaaBadawii" class="btn-outline" target="_blank"
-          rel="noopener noreferrer">GitHub</a>
-      </div>
-      <div class="hero-contacts">
-        <a href="https://www.linkedin.com/in/alaabadawii/" target="_blank" rel="noopener">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-            <rect x="2" y="9" width="4" height="12" />
-            <circle cx="4" cy="4" r="2" />
-          </svg>
-          LinkedIn
-        </a>
-        <a href="mailto:alaabadawii404@gmail.com">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="m2 7 10 7 10-7" />
-          </svg>
-          alaabadawii404@gmail.com
-        </a>
-        <a href="tel:+201029171634">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path
-              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.61 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.06 6.06l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-          </svg>
-          +20 102 917 1634
-        </a>
-      </div>
+<div class="page" id="home">
+<main>
+<section class="hero" aria-labelledby="name">
+<img class="art corner" src="assets/ink-corner.webp" alt="" width="650" height="510" decoding="async">
+<nav aria-label="Main navigation"><a href="#about">About</a><a href="#projects">Work</a><a href="#contact">Contact</a></nav>
+<div class="intro"><h1 id="name"><span>Alaa</span><span>Badawii</span></h1><div class="intro-copy"><p class="role">Software &amp; AI Engineer</p><p class="tagline">I build software to solve real problems.</p></div></div>
+<div class="collage">
+<img class="art waves" src="assets/ink-waves.webp" alt="" width="655" height="635" decoding="async">
+<img class="art insect" src="assets/origami-neural-insect.webp" alt="" width="480" height="410" decoding="async">
+<img class="art sigma" src="assets/sigma-eye-pear.webp" alt="" width="460" height="355" decoding="async">
+<img class="art moon" src="assets/clipped-moon.webp" alt="" width="420" height="385" decoding="async">
+<img class="art ayn" src="assets/ayn-football-mouse.webp" alt="" width="465" height="400" decoding="async">
+<img class="art cassette" src="assets/orange-cassette.webp" alt="" width="445" height="455" decoding="async">
+<img class="art braces" src="assets/brace-creature.webp" alt="" width="390" height="300" decoding="async">
+<img class="art rose" src="assets/rose-paper.webp" alt="" width="640" height="675" decoding="async">
+<img class="art portrait" src="assets/alaa-portrait.webp" alt="Alaa Badawii smiling with his arms crossed" width="560" height="760" fetchpriority="high">
+</div>
+<section class="work" id="work" aria-labelledby="work-title" tabindex="-1"><h2 id="work-title">Selected work</h2><div class="project-list">
+<a class="project" href="#quizey-project"><span class="project-mark qmark" aria-hidden="true">Q</span><span>Quizey</span><span class="arrow" aria-hidden="true">→</span></a>
+<a class="project" href="#clinical-project"><span class="project-mark clinical-mark" aria-hidden="true"><i>+</i></span><span>Clinical Guidance Q&amp;A</span><span class="arrow" aria-hidden="true">→</span></a>
+</div></section></section>
+<section class="editorial about-section" id="about" aria-labelledby="about-title">
+  <div class="about-layout">
+    <div class="about-copy">
+      <h2 class="editorial-title" id="about-title">A little about me.</h2>
+      <p>I'm a software and AI engineer from Egypt. I enjoy solving real problems and building things that last, work reliably, and earn people's trust.</p>
+      <p>Away from work, I enjoy the gym, cooking, football, anime and PlayStation.</p>
+      <ul class="values">
+        <li>Build things that last.</li>
+        <li>Be realistic about what we can deliver.</li>
+        <li>Deliver on time, without cutting corners.</li>
+      </ul>
     </div>
-    <aside class="hero-companion" aria-label="Abu Prompt, grounded knowledge companion">
-      <div class="abu-stage abu-stage-hero">
-        <img class="abu-stage-img active" src="images/abu/abu-wave.jpg"
-          alt="Abu Prompt, a 3D character avatar, waving a welcome">
-      </div>
-      <p class="abu-badge"><span class="abu-badge-dot" aria-hidden="true">&#9679;</span> Abu Prompt //
-        Grounded Knowledge Companion</p>
-      <p class="abu-intro-copy">Hi, I'm Abu Prompt&mdash;born as Alaa's autonomous RAG branding agent
-        (<code>PersonalBrandingAgent</code>), now guiding you through his engineering portfolio.</p>
-      <div class="abu-chips" role="group" aria-label="Quick questions for Abu Prompt">
-        <button type="button" class="abu-chip"
-          data-abu-ask="How are you (Abu Prompt) architected?" aria-haspopup="dialog" aria-controls="abu-drawer"
-          aria-expanded="false">How are you (Abu Prompt) architected?</button>
-        <button type="button" class="abu-chip"
-          data-abu-ask="How did Alaa achieve 130/130 RAG citations?" aria-haspopup="dialog"
-          aria-controls="abu-drawer" aria-expanded="false">How did Alaa achieve 130/130 RAG
-          citations?</button>
-        <button type="button" class="abu-chip" data-abu-ask="What makes Quizey concurrency-safe?"
-          aria-haspopup="dialog" aria-controls="abu-drawer" aria-expanded="false">What makes
-          Quizey concurrency-safe?</button>
-      </div>
-      <button type="button" class="btn-primary abu-cta" data-abu-open aria-haspopup="dialog"
-        aria-controls="abu-drawer" aria-expanded="false">Ask Abu Prompt &rarr;</button>
-    </aside>
-    <div class="hero-flower">
-      <svg class="flower-svg" viewBox="0 0 200 200" fill="none">
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" opacity="0.6" transform="rotate(0 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" opacity="0.5" transform="rotate(60 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" opacity="0.4" transform="rotate(120 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" opacity="0.3" transform="rotate(180 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" opacity="0.25" transform="rotate(240 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" opacity="0.2" transform="rotate(300 100 100)" />
-      </svg>
-    </div>
-  </section>
-
-  <section id="about">
-    <div class="about-flower">
-      <svg class="flower-svg" viewBox="0 0 200 200" fill="none">
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(0 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(60 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(120 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(180 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(240 100 100)" />
-        <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(300 100 100)" />
-      </svg>
-    </div>
-    <p class="section-label">Who I am</p>
-    <div class="section-title"><span class="grad">About</span> Me</div>
-    <div class="section-divider"></div>
-    <div class="about-grid">
-      <div class="about-text">
-        <p>Hi, I'm Alaa Badawii — a software and AI engineer passionate about building reliable AI-powered products.
-          I combine software engineering and AI to build complete applications: backend systems, databases, APIs,
-          and AI capabilities, working together. I care about the bigger picture — how everything should fit, and
-          making sure the final product is reliable, useful, and valuable to its users.</p>
-        <p>For me, building AI products isn't just about making the AI work — it's about building the whole product
-          around it, with the right checks and safeguards to protect users, earn their trust, and deliver tangible
-          value.</p>
-        <p>Recently I led a five-person team at the Creativa AI Hackathon, where we built a clinical RAG system on
-          the NICE NG217 guideline — working across system architecture, the FastAPI backend, hybrid retrieval,
-          cross-encoder reranking, LLM generation, and evaluation — reaching 85% Precision@1, 87.9% MRR, and
-          130/130 traceable citations. My foundation comes from the ALX Software Engineering Program: nine months
-          of full-stack training followed by three months of backend specialization, applied since through
-          independent projects like Quizey, the AI-first assessment platform I'm currently developing.</p>
-        <p>I'm most drawn to RAG systems, AI agents, multi-agent workflows, AI application reliability, and backend
-          architecture — products where software engineering and AI work together to create something distinctive.
-          I'm always happy to connect with fellow engineers and people building interesting products.</p>
-        <div class="about-interests">
-          <div class="about-interests-label">Areas of interest</div>
-          <div class="about-interests-tags">
-            <span class="tag">Software Engineering</span>
-            <span class="tag">AI Engineering</span>
-            <span class="tag">Python</span>
-            <span class="tag">RAG</span>
-            <span class="tag">Agentic Systems</span>
-            <span class="tag">Backend Architecture</span>
-            <span class="tag">AI Reliability</span>
-          </div>
-        </div>
-        <div class="about-stats">
-          <div class="stat-item">
-            <div class="stat-num">1,100+</div>
-            <div class="stat-label">Automated Tests · Quizey</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">3</div>
-            <div class="stat-label">Flagship Projects</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">7</div>
-            <div class="stat-label">Professional Certificates</div>
-          </div>
-        </div>
-      </div>
-      <div class="about-photo" aria-label="Developer workspace photo"></div>
-    </div>
-  </section>
-
-  <section id="skills">
-    <p class="section-label">What I bring</p>
-    <div class="section-title"><span class="grad">Skills &amp;</span> Technologies</div>
-    <div class="section-divider"></div>
-    <div class="skills-grid">
-      <div class="skill-card">
-        <div class="skill-card-icon">🧠</div>
-        <div class="skill-card-title">AI Engineering &amp; RAG</div>
-        <div class="skill-tags"><span class="tag">RAG Pipelines</span><span class="tag">Hybrid Retrieval (Dense +
-            BM25)</span><span class="tag">Reciprocal Rank Fusion (RRF)</span><span class="tag">Cross-Encoder
-            Reranking</span><span class="tag">Vector Databases (Chroma)</span><span class="tag">Embeddings</span><span
-            class="tag">Prompt Engineering</span><span class="tag">LLM Integration</span><span class="tag">Structured
-            Outputs</span><span class="tag">Citation Validation</span></div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-card-icon">🤖</div>
-        <div class="skill-card-title">Agentic Systems &amp; Automation</div>
-        <div class="skill-tags"><span class="tag">AI Agents</span><span class="tag">Multi-Agent Systems</span><span
-            class="tag">LangChain</span><span class="tag">LangGraph</span><span class="tag">CrewAI</span><span
-            class="tag">n8n</span><span class="tag">Tool Calling</span><span class="tag">ReAct &amp; Reflection</span><span
-            class="tag">Stateful Workflows</span><span class="tag">Agent Memory</span><span class="tag">Conditional
-            Routing</span><span class="tag">Agentic RAG</span></div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-card-icon">⚙️</div>
-        <div class="skill-card-title">Backend Engineering &amp; Databases</div>
-        <div class="skill-tags"><span class="tag">Python</span><span class="tag">SQL</span><span
-            class="tag">FastAPI</span><span class="tag">Flask</span><span class="tag">RESTful APIs</span><span
-            class="tag">SQLAlchemy</span><span class="tag">SQLModel</span><span class="tag">Pydantic</span><span
-            class="tag">JWT &amp; RBAC</span><span class="tag">Async Programming</span><span class="tag">Dependency
-            Injection</span><span class="tag">Database Design</span><span class="tag">Atomic Transactions</span><span
-            class="tag">Concurrency &amp; Idempotency</span><span class="tag">MySQL</span><span
-            class="tag">PostgreSQL</span><span class="tag">MongoDB</span><span class="tag">SQLite</span><span
-            class="tag">Redis</span></div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-card-icon">🛡️</div>
-        <div class="skill-card-title">Reliability, Evaluation &amp; DevOps</div>
-        <div class="skill-tags"><span class="tag">pytest (Unit, Integration, API Testing)</span><span class="tag">Retrieval
-            Evaluation (Precision@K, MRR, Recall)</span><span class="tag">Groundedness &amp; Answer
-            Correctness</span><span class="tag">LLM-as-a-Judge</span><span class="tag">Deterministic
-            Validation</span><span class="tag">Docker &amp; Docker Compose</span><span class="tag">AWS EC2</span><span
-            class="tag">Linux / Bash</span><span class="tag">Git &amp; GitHub</span><span class="tag">Postman</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="approach">
-    <div class="approach-photos">
-      <div class="approach-photo approach-photo-a"></div>
-      <div class="approach-photo approach-photo-b"></div>
-    </div>
-    <div class="approach-bottom">
-      <div>
-        <div class="approach-big-title">Code Quality<br>&amp; Best<br>Practices</div>
-      </div>
-      <div>
-        <div class="approach-sub-title">Documentation and readability</div>
-        <p class="approach-sub-text">I write code that's built to last — clean, well-documented, and easy for any team
-          member to pick up. Every function has a clear purpose, every module a clear boundary. I follow PEP 8, use
-          meaningful naming conventions, and document public APIs thoroughly so future maintainers don't have to guess.
-        </p>
-        <div class="approach-sub-title approach-sub-title-spaced">Modular and maintainable architecture</div>
-        <p class="approach-sub-text">From Flask Blueprints and app factory patterns to layered MVC separation, I design
-          backend systems with scalability in mind from day one. Features stay decoupled, dependencies stay manageable,
-          and the codebase can grow without becoming a burden.</p>
-      </div>
-      <div class="approach-flower-br">
-        <svg class="flower-svg" viewBox="0 0 200 200" fill="none">
-          <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(0 100 100)" />
-          <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(60 100 100)" />
-          <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(120 100 100)" />
-          <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(180 100 100)" />
-          <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(240 100 100)" />
-          <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(300 100 100)" />
-        </svg>
-      </div>
-    </div>
-  </section>
-
-  <section id="projects">
-    <p class="section-label">What I've built</p>
-    <div class="section-title"><span class="grad">My</span> Projects</div>
-    <div class="section-divider"></div>
-    <div class="certs-sub-label">Flagship</div>
-    <div class="projects-grid">
-      <div class="project-card featured">
-        <span class="project-badge flagship">Team Lead (5-Person Team)</span>
-        <div class="project-title">Grounded Clinical RAG over NICE NG217</div>
-        <div class="project-metrics">
-          <span class="metric-pill">85% Precision@1</span>
-          <span class="metric-pill">87.9% MRR</span>
-          <span class="metric-pill">100% Candidate Recall</span>
-          <span class="metric-pill">100% Grounded Responses</span>
-          <span class="metric-pill">130/130 Traceable Citations</span>
-          <span class="metric-pill">75% Answer Correctness</span>
-        </div>
-        <p class="project-desc">End-to-end clinical RAG system engineered for the NICE NG217 medical guideline,
-          combining dense retrieval and BM25 lexical search via Reciprocal Rank Fusion (RRF), cross-encoder
-          reranking, and deterministic citation validation.</p>
-        <ul class="project-highlights">
-          <li>Architected the hybrid retrieval and reranking pipeline to eliminate clinical hallucinations and
-            guarantee 130/130 verifiable source citations.</li>
-          <li>Built the FastAPI backend exposing retrieval and generation workflows via RESTful APIs and
-            containerized the full stack with Docker and Docker Compose.</li>
-          <li>Designed a rigorous evaluation harness measuring retrieval (P@1, MRR, Recall) and generation quality
-            (Answer Correctness, Groundedness).</li>
-        </ul>
-        <div class="project-stack"><span class="tag purple">Python</span><span class="tag cyan">FastAPI</span><span
-            class="tag">Hybrid RAG</span><span class="tag">BM25</span><span class="tag">Dense Retrieval</span><span
-            class="tag">RRF</span><span class="tag">Cross-Encoder</span><span class="tag">Docker</span><span
-            class="tag">Docker Compose</span><span class="tag">REST APIs</span></div>
-        <div class="project-actions">
-          <a href="https://github.com/AlaaBadawii/grounded-rag-ng217" target="_blank" rel="noopener"
-            class="project-link">GitHub</a>
-        </div>
-      </div>
-      <div class="project-card">
-        <span class="project-badge active">In Progress • 1,100+ Automated Tests</span>
-        <div class="project-title">Quizey — AI-First Assessment &amp; Training Platform</div>
-        <div class="project-metrics">
-          <span class="metric-pill">1,100+ Automated Tests</span>
-          <span class="metric-pill">RBAC &amp; JWT Auth</span>
-          <span class="metric-pill">Atomic Concurrency</span>
-          <span class="metric-pill">Fail-Closed Redis Auth</span>
-        </div>
-        <p class="project-desc">AI-first assessment and personalized training platform engineered to diagnose learner
-          skill gaps and enforce high-integrity, concurrency-safe examination workflows.</p>
-        <ul class="project-highlights">
-          <li>Engineered a modular Python backend with Role-Based Access Control (RBAC), copy-on-write versioning,
-            immutable exam snapshots, and configurable workflows.</li>
-          <li>Built concurrency-safe grading and strict one-time submission guarantees using database-backed
-            idempotency keys, atomic transactions, and frozen attempt papers.</li>
-          <li>Implemented Redis-backed JWT revocation with expiration-aware TTLs and fail-closed security behavior
-            during cache outages.</li>
-          <li>Backed by a suite of 1,100+ automated unit and integration tests covering auth, RBAC, race
-            conditions, data integrity, and MySQL migrations.</li>
-        </ul>
-        <div class="project-stack"><span class="tag purple">Python</span><span class="tag cyan">SQLAlchemy</span><span
-            class="tag">MySQL</span><span class="tag">Redis</span><span class="tag">JWT</span><span
-            class="tag">RBAC</span><span class="tag">pytest</span><span class="tag">Concurrency</span><span
-            class="tag">Idempotency</span><span class="tag">System Design</span></div>
-        <div class="project-actions">
-          <a href="#quizey" class="project-link">View Case Study</a>
-          <a href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener"
-            class="project-link">GitHub</a>
-        </div>
-      </div>
-      <div class="project-card">
-        <span class="project-badge flagship">Autonomous AI Agent</span>
-        <div class="project-title">LinkedIn Personal Branding Agent — AI Content &amp; Publishing Automation</div>
-        <div class="project-metrics">
-          <span class="metric-pill">Stateful RAG Workflow</span>
-          <span class="metric-pill">Chroma + SQLite</span>
-          <span class="metric-pill">Automated Guardrails</span>
-        </div>
-        <p class="project-desc">Persistent, scheduled AI agent workflow for grounded LinkedIn content generation,
-          validation, and automated publishing.</p>
-        <ul class="project-highlights">
-          <li>Built a stateful agentic pipeline combining RAG retrieval, LLM reasoning, and deterministic
-            pre-publish validation.</li>
-          <li>Implemented a Chroma vector knowledge base paired with SQLite-backed state tracking for content
-            intent, publication history, and strict duplicate prevention.</li>
-          <li>Integrated automated LinkedIn publishing with multi-layer safeguards, error handling, and real-time
-            status notifications.</li>
-        </ul>
-        <div class="project-stack"><span class="tag purple">Python</span><span class="tag cyan">AI Agents</span><span
-            class="tag">RAG</span><span class="tag">ChromaDB</span><span class="tag">SQLite</span><span
-            class="tag">LLM Workflows</span><span class="tag">Automation</span><span class="tag">API Integration</span>
-        </div>
-        <div class="project-actions">
-          <a href="https://github.com/AlaaBadawii/PersonalBrandingAgent" target="_blank" rel="noopener"
-            class="project-link">GitHub</a>
-        </div>
-      </div>
-    </div>
-
-    <p class="projects-explore">More repositories, labs, and experiments live on
-      <a href="https://github.com/AlaaBadawii?tab=repositories" target="_blank" rel="noopener">GitHub →</a></p>
-  </section>
-
-  <section id="signature">
-    <div class="sig-glow" aria-hidden="true"></div>
-    <p class="section-label">Signature experience</p>
-    <div class="section-title">The Engineering <span class="grad">Behind the Intelligence</span></div>
-    <div class="section-divider"></div>
-
-    <div class="sig-framing">
-      <p class="sig-framing-quote">Making AI work is only the beginning. Making the whole system work reliably is
-        the real engineering.</p>
-      <p class="sig-framing-sub">I care about what happens before, during, and after the AI generates an answer. The
-        goal isn't just to make it work&mdash;it's to make it worth relying on.</p>
-      <ol class="sig-ribbon" aria-label="Four-stage engineering pipeline">
-        <li class="sig-ribbon-step"><span class="sig-ribbon-num" aria-hidden="true">01</span> &middot;
-          Intelligence</li>
-        <li class="sig-ribbon-step"><span class="sig-ribbon-num" aria-hidden="true">02</span> &middot;
-          Architecture</li>
-        <li class="sig-ribbon-step"><span class="sig-ribbon-num" aria-hidden="true">03</span> &middot;
-          Reliability</li>
-        <li class="sig-ribbon-step"><span class="sig-ribbon-num" aria-hidden="true">04</span> &middot; Real
-          Value</li>
-      </ol>
-    </div>
-
-    <p class="sig-intro">Three connected chapters: the principles I design by, an interactive walkthrough of how I
-      make engineering decisions under real constraints, and a running log of how those decisions played out on
-      actual projects.</p>
-
-    <nav class="sig-nav" aria-label="Signature experience chapters">
-      <a href="#philosophy" class="sig-nav-link" data-chapter="philosophy"><span class="sig-nav-num">01</span>
-        Engineering Philosophy</a>
-      <a href="#mind" class="sig-nav-link" data-chapter="mind"><span class="sig-nav-num">02</span> Inside My
-        Engineering Mind</a>
-      <a href="#log" class="sig-nav-link" data-chapter="log"><span class="sig-nav-num">03</span> The Builder's
-        Log</a>
-    </nav>
-
-    <!-- ============ Chapter 01: Engineering Philosophy ============ -->
-    <div class="sig-chapter" id="philosophy">
-      <div class="sig-chapter-head">
-        <div class="sig-chapter-num" aria-hidden="true">01</div>
-        <div>
-          <div class="sig-chapter-title">Engineering Philosophy</div>
-          <p class="sig-chapter-sub">The principles behind every system I ship.</p>
-        </div>
-      </div>
-      <div class="phil-grid">
-        <article class="phil-card">
-          <div class="phil-num">P1</div>
-          <h3 class="phil-title">Build boring before impressive</h3>
-          <p class="phil-text">The data model, the integrity layer, and the tests come before any intelligent
-            feature. Intelligence built on a shaky foundation is a demo — the boring work is what makes the
-            impressive part survive production.</p>
-        </article>
-        <article class="phil-card">
-          <div class="phil-num">P2</div>
-          <h3 class="phil-title">Deterministic beats hopeful</h3>
-          <p class="phil-text">I don't trust prompts or clients to be correct. Citations are validated
-            deterministically, submissions are guarded by idempotency keys and atomic transactions, and an answer
-            either traces to its sources or it doesn't ship.</p>
-        </article>
-        <article class="phil-card">
-          <div class="phil-num">P3</div>
-          <h3 class="phil-title">Test the failure path</h3>
-          <p class="phil-text">Race conditions, cache outages, expired tokens, failed migrations — that's where
-            systems break. 1,100+ automated tests cover auth, RBAC, concurrency, and data integrity, with
-            fail-closed defaults when a dependency disappears.</p>
-        </article>
-        <article class="phil-card">
-          <div class="phil-num">P4</div>
-          <h3 class="phil-title">Measure, don't demo</h3>
-          <p class="phil-text">A demo proves a system can work once; an evaluation harness proves it keeps working.
-            Retrieval quality (Precision@1, MRR, Recall) and generation quality (Groundedness, Answer Correctness)
-            are measured, not assumed.</p>
-        </article>
-        <article class="phil-card">
-          <div class="phil-num">P5</div>
-          <h3 class="phil-title">Design for the next engineer</h3>
-          <p class="phil-text">Clear module boundaries, explicit interfaces, meaningful names, documented APIs.
-            From Flask blueprints to layered backends, the codebase has to grow without becoming a burden for
-            whoever touches it next.</p>
-        </article>
-        <article class="phil-card">
-          <div class="phil-num">P6</div>
-          <h3 class="phil-title">Own the whole path</h3>
-          <p class="phil-text">Building isn't done until it ships. Docker, CI/CD, Linux, and cloud deployment close
-            the gap between a system that works on my machine and one that stays reliable in production.</p>
-        </article>
-      </div>
-    </div>
-
-    <!-- ============ Chapter 02: Inside My Engineering Mind ============ -->
-    <div class="sig-chapter" id="mind">
-      <div class="sig-chapter-head">
-        <div class="sig-chapter-num" aria-hidden="true">02</div>
-        <div>
-          <div class="sig-chapter-title">Inside My Engineering Mind</div>
-          <p class="sig-chapter-sub">Real constraints from real projects. What would you decide?</p>
-        </div>
-      </div>
-      <div class="mind-controls">
-        <div class="sim-pills" role="group" aria-label="Jump straight to a scenario">
-          <button type="button" class="sim-pill" data-action="jump" data-index="0">01 &middot; Quizey</button>
-          <button type="button" class="sim-pill" data-action="jump" data-index="1">02 &middot; Quizey</button>
-          <button type="button" class="sim-pill" data-action="jump" data-index="2">03 &middot; NG217 RAG</button>
-          <button type="button" class="sim-pill" data-action="jump" data-index="3">04 &middot; NG217 RAG</button>
-          <button type="button" class="sim-pill" data-action="jump" data-index="4">05 &middot; NG217 RAG</button>
-          <button type="button" class="sim-pill" data-action="jump" data-index="5">06 &middot; Abu Prompt</button>
-          <button type="button" class="sim-pill" data-action="jump" data-index="6">07 &middot; Abu Prompt</button>
-        </div>
-        <button type="button" class="btn-outline mind-reveal" data-action="reveal"
-          aria-pressed="false">Reveal Architecture &amp; Trade-offs</button>
-      </div>
-      <div class="sim" id="simulator" role="region" aria-label="Engineering decision simulator">
-        <noscript>
-          <p class="sim-noscript">⚠ This interactive simulator requires JavaScript. The principles it exercises
-            are in Chapter 01, and the outcomes are recorded in The Builder's Log below.</p>
-        </noscript>
-      </div>
-    </div>
-
-    <!-- ============ Chapter 03: The Builder's Log ============ -->
-    <div class="sig-chapter" id="log">
-      <div class="sig-chapter-head">
-        <div class="sig-chapter-num" aria-hidden="true">03</div>
-        <div>
-          <div class="sig-chapter-title">The Builder's Log</div>
-          <p class="sig-chapter-sub">Decisions, trade-offs, and outcomes from the work itself.</p>
-        </div>
-      </div>
-
-      <div class="log-filters" role="group" aria-label="Filter the builder's log">
-        <button type="button" class="log-filter active" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="log-filter" data-filter="ai" aria-pressed="false">AI &amp; RAG</button>
-        <button type="button" class="log-filter" data-filter="backend" aria-pressed="false">Backend</button>
-        <button type="button" class="log-filter" data-filter="reliability" aria-pressed="false">Reliability</button>
-        <button type="button" class="log-filter" data-filter="learning" aria-pressed="false">Learning</button>
-      </div>
-      <p class="log-count" id="log-count" aria-live="polite">Showing 7 of 7 entries</p>
-
-      <!-- BUILDER'S LOG — to add an entry: copy any <article class="log-entry"> block below,
-           then set data-category (any of: ai backend reliability learning — space-separated),
-           the date, category label, title, text, and outcome. Nothing else needs to change. -->
-      <div class="log-list" id="log-list">
-        <article class="log-entry" data-category="ai">
-          <div class="log-meta"><time class="log-date" datetime="2026-08">Aug 2026</time><span
-              class="log-cat">AI &amp; RAG</span></div>
-          <h3 class="log-title">Leading a team under a 40-hour clock</h3>
-          <p class="log-text">Coordinated a 5-person cross-functional team through an intensive 40+ hour hackathon
-            to ship a clinical RAG system for the NICE NG217 guideline. The pivotal architecture decision: hybrid
-            retrieval — dense vectors fused with BM25 via Reciprocal Rank Fusion and cross-encoder reranking —
-            instead of betting the whole system on a single retrieval method.</p>
-          <div class="log-outcome"><span class="log-outcome-label">Outcome</span> 85% Precision@1 · 87.9% MRR ·
-            130/130 traceable citations</div>
-        </article>
-
-        <article class="log-entry" data-category="backend reliability">
-          <div class="log-meta"><time class="log-date" datetime="2026">2026</time><span
-              class="log-cat">Backend · Reliability</span></div>
-          <h3 class="log-title">The submission that arrived twice</h3>
-          <p class="log-text">When a student clicks submit twice — or a retry fires after a timeout — the exam must
-            be graded exactly once. I placed the guarantee at the database level: database-backed idempotency keys,
-            atomic transactions, and frozen attempt papers, so correctness never depends on the client behaving
-            itself.</p>
-          <div class="log-outcome"><span class="log-outcome-label">Outcome</span> One-time submission guarantee ·
-            race conditions covered in the 1,100+ automated tests</div>
-        </article>
-
-        <article class="log-entry" data-category="backend reliability">
-          <div class="log-meta"><time class="log-date" datetime="2026">2026</time><span
-              class="log-cat">Backend · Reliability</span></div>
-          <h3 class="log-title">Choosing to fail closed</h3>
-          <p class="log-text">JWT revocation lives in Redis. When the cache is unreachable, do you fail open —
-            letting requests through — or fail closed and reject them? We fail closed, with expiration-aware TTLs,
-            because a few rejected requests cost far less than honoring a revoked token.</p>
-          <div class="log-outcome"><span class="log-outcome-label">Outcome</span> Fail-closed security behavior ·
-            cache-outage scenarios are in the test suite</div>
-        </article>
-
-        <article class="log-entry" data-category="ai">
-          <div class="log-meta"><time class="log-date" datetime="2026">2026</time><span
-              class="log-cat">AI &amp; RAG</span></div>
-          <h3 class="log-title">Grounded or nothing</h3>
-          <p class="log-text">A clinical answer that sounds right but cites nothing is worse than no answer. Every
-            generation passes a deterministic citation-validation gate: claims must map back to retrieved sources
-            before the response is allowed to ship.</p>
-          <div class="log-outcome"><span class="log-outcome-label">Outcome</span> 100% grounded responses ·
-            130/130 candidate answers traceable to sources</div>
-        </article>
-
-        <article class="log-entry" data-category="ai reliability">
-          <div class="log-meta"><time class="log-date" datetime="2026">2026</time><span
-              class="log-cat">AI · Reliability</span></div>
-          <h3 class="log-title">Building the measuring stick</h3>
-          <p class="log-text">You can't tune what you don't measure. I built an evaluation harness covering
-            retrieval (Precision@1, MRR, Candidate Recall) and generation (Groundedness, Answer Correctness,
-            LLM-as-a-judge), so every pipeline change is compared against numbers instead of vibes.</p>
-          <div class="log-outcome"><span class="log-outcome-label">Outcome</span> 85% P@1 · 75% Answer
-            Correctness baseline · every change measured against it</div>
-        </article>
-
-        <article class="log-entry" data-category="learning">
-          <div class="log-meta"><time class="log-date" datetime="2023-08/2024-09">Aug 2023 – Sep 2024</time><span
-              class="log-cat">Learning</span></div>
-          <h3 class="log-title">Twelve months at the foundations</h3>
-          <p class="log-text">ALX Africa's Backend Engineering specialization: Flask, SQLAlchemy, MySQL, REST APIs,
-            authentication, Redis caching, and automated test suites — with Linux, Git, and relational database
-            design as daily practice rather than side reading.</p>
-          <div class="log-outcome"><span class="log-outcome-label">Outcome</span> ALX Certified Backend Software
-            Engineer · Sep 2024</div>
-        </article>
-
-        <article class="log-entry" data-category="learning">
-          <div class="log-meta"><time class="log-date" datetime="2026">2026</time><span
-              class="log-cat">Learning</span></div>
-          <h3 class="log-title">Rebuilding RAG by hand</h3>
-          <p class="log-text">Working through the IBM RAG and Agentic AI Professional Certificate — rebuilding each
-            hands-on project independently instead of copy-pasting: LangChain structured outputs, LlamaIndex
-            retrieval with Chroma, and agentic workflows with LangGraph.</p>
-          <div class="log-outcome"><span class="log-outcome-label">Outcome</span> 7 of 10 courses complete ·
-            expected Nov 2026</div>
-        </article>
-      </div>
-    </div>
-
-    <div class="sig-creed">
-      <p class="sig-creed-text">"I don't just build systems that work. I build systems I can explain, test, trust,
-        and improve."</p>
-    </div>
-  </section>
-
-  <section id="quizey">
-    <p class="section-label">Flagship project — journal</p>
-    <div class="section-title"><span class="grad">Building</span> Quizey V2</div>
-    <div class="section-divider"></div>
-
-    <div class="quizey-status">
-      <div class="quizey-status-item">
-        <div class="quizey-status-num">1,100+</div>
-        <div class="quizey-status-label">Automated tests</div>
-      </div>
-      <div class="quizey-status-item">
-        <div class="quizey-status-num">Phase 1</div>
-        <div class="quizey-status-label">✅ Complete</div>
-      </div>
-      <div class="quizey-status-item">
-        <div class="quizey-status-num">Phase 2</div>
-        <div class="quizey-status-label">🔶 In progress</div>
-      </div>
-    </div>
-
-    <p class="quizey-intro">Quizey started from a conviction: exams should do more than measure — they should improve
-      learning. It's a backend exam and training platform where teachers create assessments, students take them with
-      integrity, and grading is fast, consistent, and auditable. The product isn't exams — it's <strong>continuous,
-        measurable learning improvement</strong>. I'm building it production-oriented: copy-on-write versioning, state
-      machines, database-backed idempotency, fail-closed Redis JWT revocation, and audit integrity come before any
-      intelligent feature — all backed by 1,100+ automated tests.</p>
-
-    <div class="qphase-tabs" role="tablist" aria-label="Quizey development phases">
-      <button type="button" class="qphase-tab active" id="qphase-tab-1" role="tab" aria-selected="true"
-        aria-controls="qphase-1" data-phase="1">✅ Phase 1 — Foundation</button>
-      <button type="button" class="qphase-tab" id="qphase-tab-2" role="tab" aria-selected="false"
-        aria-controls="qphase-2" data-phase="2">🔶 Phase 2 — Production</button>
-      <button type="button" class="qphase-tab" id="qphase-tab-3" role="tab" aria-selected="false"
-        aria-controls="qphase-3" data-phase="3">Phase 3 — AI-Native</button>
-    </div>
-
-    <div class="quizey-phases">
-
-      <div class="quizey-phase quizey-phase-active" id="qphase-1" role="tabpanel" aria-labelledby="qphase-tab-1"
-        tabindex="0">
-        <div class="quizey-phase-head">
-          <span class="quizey-phase-tag doing">Complete</span>
-          <div class="quizey-phase-title">Phase 1 — Foundation</div>
-        </div>
-        <p class="quizey-phase-text">The core loop works end-to-end: create exams, publish them, take them, get graded.
-          Copy-on-write versioning keeps published exams immutable. JWT auth secures every endpoint. 1,100+ automated
-          tests verify the entire system — including state-machine subtests covering the attempt lifecycle. This is
-          the solid foundation everything else builds on.</p>
-        <div class="quizey-phase-tags">
-          <span class="tag purple">Flask</span><span class="tag cyan">SQLAlchemy</span><span class="tag">JWT
-            Auth</span><span class="tag">Copy-on-Write</span><span class="tag">1,100+ Tests</span>
-        </div>
-      </div>
-
-      <div class="quizey-phase" id="qphase-2" role="tabpanel" aria-labelledby="qphase-tab-2" tabindex="0" hidden>
-        <div class="quizey-phase-head">
-          <span class="quizey-phase-tag doing">In progress</span>
-          <div class="quizey-phase-title">Phase 2 — Production Platform</div>
-        </div>
-        <p class="quizey-phase-text">Taking the foundation toward production — the reliability, rich grading, and
-          integrity tooling that real organizations need to trust their assessments. Implemented so far: attempt
-          lifecycle (pause/resume, lazy expiry, telemetry), advanced grading (multi-select partial credit, weighted and
-          bonus questions, manual grading with rubrics), assessment rules, and an integrity layer with database-backed
-          idempotency keys, atomic transactions, immutable audit logging, and Redis-backed JWT revocation with
-          expiration-aware TTLs and fail-closed security behavior during cache outages. Remaining: version management
-          tooling, question banks, dashboards, platform services, and DevOps.</p>
-        <div class="quizey-phase-tags">
-          <span class="tag">State Machine</span><span class="tag">Idempotency</span><span
-            class="tag">Audit Log</span><span class="tag">JWT Revocation</span><span
-            class="tag">Fail-Closed Redis</span><span class="tag">Manual Grading</span><span
-            class="tag">Rubrics</span><span class="tag">Telemetry</span>
-        </div>
-      </div>
-
-      <div class="quizey-phase" id="qphase-3" role="tabpanel" aria-labelledby="qphase-tab-3" tabindex="0" hidden>
-        <div class="quizey-phase-head">
-          <span class="quizey-phase-tag future">Planned</span>
-          <div class="quizey-phase-title">Phase 3 — AI-Native Learning</div>
-        </div>
-        <p class="quizey-phase-text">Intelligent question generation, personalized feedback, and adaptive learning paths
-          — built on Phase 2's clean data and stable infrastructure. AI is not implemented in the current backend; it is
-          deliberately planned only after the platform is reliable.</p>
-        <div class="quizey-phase-tags">
-          <span class="tag purple">AI</span><span class="tag cyan">Personalization</span><span
-            class="tag">Analytics</span>
-        </div>
-      </div>
-
-    </div>
-
-    <p class="quizey-rule">My philosophy: build boring before building impressive. The foundation, the data model, the
-      integrity layer — that's what makes the intelligent features valuable later, not the other way around.</p>
-  </section>
-
-  <section id="experience">
-    <p class="section-label">Professional development</p>
-    <div class="section-title"><span class="grad">Experience</span> &amp; Growth</div>
-    <div class="section-divider"></div>
-    <p class="exp-intro">Two experiences that shaped how I build: leading delivery under pressure, and a rigorous
-      engineering foundation to grow from.</p>
-    <div class="exp-list">
-
-      <div class="exp-card">
-        <div class="exp-card-top">
-          <div class="exp-org">
-            <div class="exp-org-mark">CR</div>
-            <div>
-              <div class="exp-role">Team Lead (Team of 5) — Clinical RAG Hackathon Project</div>
-              <div class="exp-company">Creativa AI Hackathon · Banha, Egypt</div>
-            </div>
-          </div>
-          <div class="exp-chips">
-            <span class="exp-type">Team leadership</span>
-            <span class="exp-status neutral">Aug 2026</span>
-          </div>
-        </div>
-        <div class="exp-outcome"><span class="exp-outcome-label">Outcome</span> 85% Precision@1 · 87.9% MRR ·
-          100% grounded responses · 130/130 traceable citations</div>
-        <ul class="exp-points">
-          <li>Led a 5-person cross-functional team through an intensive 40+ hour hackathon, coordinating backend,
-            data engineering, and frontend delivery of a clinical RAG system for NICE NG217.</li>
-          <li>Directed the technical architecture and hybrid retrieval optimizations the team shipped — dense +
-            BM25 fusion, reranking, and deterministic citation validation.</li>
-        </ul>
-      </div>
-
-      <div class="exp-card">
-        <div class="exp-card-top">
-          <div class="exp-org">
-            <div class="exp-org-mark">AL</div>
-            <div>
-              <div class="exp-role">Backend Engineering Trainee</div>
-              <div class="exp-company">ALX Africa · Remote</div>
-            </div>
-          </div>
-          <div class="exp-chips">
-            <span class="exp-type">Professional training</span>
-            <span class="exp-status neutral">Aug 2023 – Sep 2024</span>
-          </div>
-        </div>
-        <div class="exp-outcome"><span class="exp-outcome-label">Outcome</span> ALX Certified Backend Software
-          Engineer · Sep 2024</div>
-        <ul class="exp-points">
-          <li>Completed ALX's 12-month Software Engineering programme — nine months of full-stack foundations,
-            then three months of backend specialization.</li>
-          <li>Engineered backend applications with Python, Flask, SQLAlchemy, MySQL, REST APIs, authentication,
-            Redis caching, and automated test suites.</li>
-          <li>Applied production practices across relational database design, Linux administration, Git workflows,
-            debugging, and application architecture.</li>
-        </ul>
-      </div>
-
-    </div>
-  </section>
-
-  <section id="collab">
-    <div class="collab-wrap">
-      <div class="collab-left">
-        <div class="collab-big-title">Collaboration<br>&amp;<br>Communication</div>
-        <div class="collab-point">
-          <div class="collab-point-title">Aligning with business objectives</div>
-          <p class="collab-point-text">I don't just write backend code — I understand the product. I work closely with
-            teammates to ensure every technical decision is grounded in real requirements, translating business goals
-            into clean, reliable system behavior that actually serves users.</p>
-        </div>
-        <div class="collab-point">
-          <div class="collab-point-title">Communicating technical ideas clearly</div>
-          <p class="collab-point-text">Whether writing clear API docs, explaining a database design in a team meeting,
-            or flagging a potential bottleneck early — I make sure everyone stays informed and aligned, regardless of
-            their technical background.</p>
-        </div>
-        <div class="collab-flower">
-          <svg class="flower-svg" viewBox="0 0 200 200" fill="none">
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(0 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(60 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(120 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(180 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(240 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(300 100 100)" />
-          </svg>
-        </div>
-      </div>
-      <div class="collab-right">
-        <svg class="collab-visual" width="320" height="260" viewBox="0 0 320 260" fill="none">
-          <rect x="0" y="200" width="320" height="60" fill="#1a1d24" />
-          <rect x="60" y="120" width="200" height="12" rx="4" fill="#252830" />
-          <rect x="70" y="30" width="180" height="100" rx="8" fill="#1a1d24" stroke="#333" stroke-width="1.5" />
-          <rect x="78" y="38" width="164" height="84" rx="4" fill="#0d1117" />
-          <rect x="90" y="52" width="65" height="5" rx="2" fill="#7c3aed" opacity="0.9" />
-          <rect x="90" y="62" width="95" height="4" rx="2" fill="#22d3ee" opacity="0.7" />
-          <rect x="90" y="71" width="52" height="4" rx="2" fill="#a5e844" opacity="0.6" />
-          <rect x="90" y="80" width="80" height="4" rx="2" fill="#ffcb6b" opacity="0.5" />
-          <rect x="90" y="89" width="42" height="4" rx="2" fill="#22d3ee" opacity="0.6" />
-          <rect x="90" y="98" width="72" height="4" rx="2" fill="#7c3aed" opacity="0.5" />
-          <rect x="90" y="107" width="55" height="4" rx="2" fill="#a5e844" opacity="0.4" />
-          <rect x="162" y="52" width="3" height="11" rx="1" fill="#a855f7" />
-          <ellipse cx="240" cy="168" rx="30" ry="14" fill="#252830" opacity="0.6" />
-          <ellipse cx="90" cy="174" rx="22" ry="10" fill="#252830" opacity="0.5" />
-          <ellipse cx="160" cy="122" rx="80" ry="8" fill="#7c3aed" opacity="0.06" />
-        </svg>
-      </div>
-    </div>
-  </section>
-
-  <section id="problem">
-    <div class="problem-wrap">
-      <div class="problem-left">
-        <div class="problem-arc"></div>
-        <div class="problem-big-title">Problem-<br>Solving &amp;<br>Logical<br>Thinking</div>
-      </div>
-      <div class="problem-right">
-        <div class="problem-screen">
-          <svg width="340" height="180" viewBox="0 0 340 180" fill="none">
-            <rect width="340" height="180" fill="#0d1117" />
-            <rect x="16" y="22" width="55" height="5" rx="2" fill="#7c3aed" opacity="0.9" />
-            <rect x="16" y="33" width="88" height="4" rx="2" fill="#22d3ee" opacity="0.7" />
-            <rect x="16" y="42" width="46" height="4" rx="2" fill="#a5e844" opacity="0.6" />
-            <rect x="16" y="51" width="76" height="4" rx="2" fill="#ffcb6b" opacity="0.55" />
-            <rect x="16" y="60" width="38" height="4" rx="2" fill="#22d3ee" opacity="0.6" />
-            <rect x="16" y="69" width="64" height="4" rx="2" fill="#c792ea" opacity="0.55" />
-            <rect x="16" y="78" width="50" height="4" rx="2" fill="#a5e844" opacity="0.45" />
-            <rect x="16" y="87" width="82" height="4" rx="2" fill="#22d3ee" opacity="0.5" />
-            <rect x="16" y="96" width="42" height="4" rx="2" fill="#7c3aed" opacity="0.5" />
-            <rect x="16" y="105" width="70" height="4" rx="2" fill="#ffcb6b" opacity="0.4" />
-            <rect x="16" y="114" width="55" height="4" rx="2" fill="#22d3ee" opacity="0.45" />
-            <rect x="16" y="123" width="90" height="4" rx="2" fill="#a5e844" opacity="0.4" />
-            <rect x="16" y="132" width="44" height="4" rx="2" fill="#c792ea" opacity="0.4" />
-            <rect x="16" y="141" width="76" height="4" rx="2" fill="#22d3ee" opacity="0.35" />
-            <rect x="80" y="22" width="3" height="12" rx="1" fill="#a855f7" opacity="0.95" />
-            <rect x="0" y="0" width="340" height="180" fill="url(#sglow)" opacity="0.3" />
-            <defs>
-              <linearGradient id="sglow" x1="0" y1="0" x2="340" y2="180" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#7c3aed" stop-opacity="0.15" />
-                <stop offset="1" stop-color="#22d3ee" stop-opacity="0.1" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        <div class="problem-point">
-          <div class="problem-point-title">Analyzing requirements and constraints</div>
-          <p class="problem-point-text">Before writing a single line of code, I break down the problem. I map out data
-            flows, identify edge cases, and challenge assumptions. This upfront thinking prevents costly rewrites and
-            ensures the solution actually fits real-world constraints — performance, scale, and maintainability
-            included.</p>
-        </div>
-        <div class="problem-point">
-          <div class="problem-point-title">Debugging and optimization</div>
-          <p class="problem-point-text">Bugs are inevitable — slow responses shouldn't be. I approach debugging
-            methodically: reproduce, isolate, fix, verify. For performance, I profile before optimizing, focusing on
-            query efficiency, session management, and caching where they matter most.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="certs">
-    <p class="section-label">Credentials</p>
-    <div class="section-title"><span class="grad">Education</span> &amp; Certificates</div>
-    <div class="section-divider"></div>
-
-    <div class="certs-sub-label">Education</div>
-
-    <div class="certs-featured">
-      <div class="cert-card">
-        <div class="cert-icon">🎓</div>
-        <div>
-          <div class="cert-name">B.S. in Management Information Systems</div>
-          <div class="cert-org">Modern Academy · Oct 2019 – Jul 2023</div>
-        </div><span class="cert-status">Education</span>
-      </div>
-    </div>
-
-    <div class="certs-sub-label">Certifications &amp; Professional Training</div>
-
-    <div class="certs-featured">
-      <div class="cert-card">
-        <div class="cert-icon">🤖</div>
-        <div>
-          <div class="cert-name">IBM RAG and Agentic AI Professional Certificate</div>
-          <div class="cert-org">IBM / Coursera · 7/10 courses completed · Expected Nov 2026</div>
-        </div><span class="cert-status progress">In Progress</span>
-      </div>
-      <div class="cert-card">
-        <div class="cert-icon">🔗</div>
-        <div>
-          <div class="cert-name">Agentic AI with LangChain and LangGraph</div>
-          <div class="cert-org">IBM / Coursera · Issued Oct 2026</div>
-        </div><span class="cert-status">Completed</span>
-      </div>
-      <div class="cert-card">
-        <div class="cert-icon">☁️</div>
-        <div>
-          <div class="cert-name">Practical DevOps Bootcamp for All Specialization</div>
-          <div class="cert-org">Packt / Coursera · Issued Sep 2026</div>
-        </div><span class="cert-status">Completed</span>
-      </div>
-      <div class="cert-card">
-        <div class="cert-icon">⚡</div>
-        <div>
-          <div class="cert-name">Introduction to FastAPI and Backend Development Fundamentals</div>
-          <div class="cert-org">Packt / Coursera · Issued Aug 2026</div>
-        </div><span class="cert-status">Completed</span>
-      </div>
-      <div class="cert-card">
-        <div class="cert-icon">🤖</div>
-        <div>
-          <div class="cert-name">AI Agents and Agentic AI with Python &amp; Generative AI</div>
-          <div class="cert-org">Vanderbilt University / Coursera · Issued Jul 2026</div>
-        </div><span class="cert-status">Completed</span>
-      </div>
-      <div class="cert-card">
-        <div class="cert-icon">🏗️</div>
-        <div>
-          <div class="cert-name">System Design and Architecture</div>
-          <div class="cert-org">Manara · Issued Mar 2026</div>
-        </div><span class="cert-status">Completed</span>
-      </div>
-      <div class="cert-card">
-        <div class="cert-icon">🎓</div>
-        <div>
-          <div class="cert-name">ALX Africa Certified Backend Software Engineer</div>
-          <div class="cert-org">ALX Africa · Issued Sep 2024</div>
-        </div><span class="cert-status">Completed</span>
-      </div>
-    </div>
-
-    <div class="certs-more-label">Additional certificates</div>
-    <div class="certs-more">
-      <div class="cert-pill"><span class="cert-pill-name">Containerization and Kubernetes for DevOps</span><span
-          class="cert-pill-org">Packt · Aug 2026</span></div>
-      <div class="cert-pill"><span class="cert-pill-name">Build RAG Applications: Get Started</span><span
-          class="cert-pill-org">IBM · Aug 2026</span></div>
-      <div class="cert-pill"><span class="cert-pill-name">Develop Generative AI Applications: Get Started</span><span
-          class="cert-pill-org">IBM · Jul 2026</span></div>
-      <div class="cert-pill"><span class="cert-pill-name">DevOps Foundations &amp; Development Workflow</span><span
-          class="cert-pill-org">Packt · Jul 2026</span></div>
-      <div class="cert-pill"><span class="cert-pill-name">DevOps</span><span
-          class="cert-pill-org">Manara · Jul 2026</span></div>
-      <div class="cert-pill"><span class="cert-pill-name">Node.js Backend Development Program</span><span
-          class="cert-pill-org">Manara · Apr 2026</span></div>
-      <div class="cert-pill"><span class="cert-pill-name">AI Fluency Framework &amp; Foundations</span><span
-          class="cert-pill-org">Anthropic · Jul 2026</span></div>
-      <div class="cert-pill"><span class="cert-pill-name">ALX Professional Foundations</span><span
-          class="cert-pill-org">ALX Africa · May 2026</span></div>
-    </div>
-
-    <div class="certs-more-label">Other credentials</div>
-    <div class="certs-other">
-      <div class="cert-pill compact"><span class="cert-pill-name">McKinsey Forward Program</span><span
-          class="cert-pill-org">McKinsey &amp; Company · Jul 2026</span></div>
-      <div class="cert-pill compact"><span class="cert-pill-name">Speak English Professionally</span><span
-          class="cert-pill-org">Georgia Institute of Technology · Jun 2026</span></div>
-      <div class="cert-pill compact"><span class="cert-pill-name">PyMongo — Advanced</span><span
-          class="cert-pill-org">EDUCBA · Jun 2026</span></div>
-      <div class="cert-pill compact"><span class="cert-pill-name">Build with AI: Masr Edition</span><span
-          class="cert-pill-org">ITI &amp; Google</span></div>
-      <div class="cert-pill compact"><span class="cert-pill-name">AiCE — AI Career Essentials</span><span
-          class="cert-pill-org">ALX Africa · Apr 2026</span></div>
-    </div>
-
-    <div class="certs-more-label">Currently growing</div>
-    <div class="growing-row">
-      <div class="growing-item"><span class="growing-tag learning">Learning</span><span class="growing-text">IBM RAG
-          &amp; Agentic AI — remaining certificate courses</span></div>
-      <div class="growing-item"><span class="growing-tag learning">Learning</span><span class="growing-text">FastAPI
-          &amp; Backend Development</span></div>
-      <div class="growing-item"><span class="growing-tag learning">Learning</span><span
-          class="growing-text">English Communication for Tech Professionals — Arizona State University</span></div>
-      <div class="growing-item"><span class="growing-tag next">Up Next</span><span class="growing-text">Production
-          deployment &amp; observability for current projects.</span></div>
-    </div>
-  </section>
-
-  <section id="vision">
-    <p class="section-label">Looking ahead</p>
-    <div class="section-title">The <span class="grad">Next 12</span> Months</div>
-    <div class="section-divider"></div>
-
-    <p class="vision-intro">My focus over the next year is to become an engineer who can independently build, ship, and
-      reliably operate AI systems — from backend foundations to production deployment. That means deepening backend
-      engineering, moving from AI fundamentals into practical agentic and RAG systems, and closing the build-to-ship gap
-      with Docker, CI/CD, and cloud infrastructure. Quizey stays at the center: a production-oriented platform I keep
-      evolving into something people genuinely use.</p>
-
-    <div class="vision-grid">
-      <div class="vision-card">
-        <div class="vision-card-icon">🎯</div>
-        <div class="vision-card-title">Backend Depth</div>
-        <p class="vision-card-text">Deepen architecture, API design, data systems, reliability, and testing across the
-          backend work I do — from Flask and FastAPI to production-oriented data modeling.</p>
-      </div>
-      <div class="vision-card">
-        <div class="vision-card-icon">🤖</div>
-        <div class="vision-card-title">AI Systems</div>
-        <p class="vision-card-text">Move from AI fundamentals into practical agentic and RAG systems — agents, tool
-          calling, evaluation, and grounded generation built on a first-principles understanding.</p>
-      </div>
-      <div class="vision-card">
-        <div class="vision-card-icon">🏗️</div>
-        <div class="vision-card-title">Production Engineering</div>
-        <p class="vision-card-text">Close the gap between building and shipping: Docker, CI/CD, cloud deployment,
-          Kubernetes, observability, and reliable AI infrastructure.</p>
-      </div>
-      <div class="vision-card">
-        <div class="vision-card-icon">📈</div>
-        <div class="vision-card-title">Portfolio &amp; Product</div>
-        <p class="vision-card-text">Keep evolving Quizey and the other engineering projects into systems worth using —
-          reliable, tested, and deployable — not just demos.</p>
-      </div>
-      <div class="vision-card">
-        <div class="vision-card-icon">💼</div>
-        <div class="vision-card-title">Career &amp; Education</div>
-        <p class="vision-card-text">Continue pursuing backend and AI engineering opportunities that let me grow in a
-          real-world environment, pairing practical experience with continued learning.</p>
-      </div>
-    </div>
-
-    <p class="vision-quote">The goal isn't a job title or a tech stack — it's becoming an engineer who can independently
-      build, ship, and reliably operate AI systems people actually rely on, while helping other engineers do the same.
-    </p>
-  </section>
-
-  <section id="contact">
-    <div class="contact-strip">
-      <div class="contact-strip-bg">
-        <div class="contact-strip-words">
-          <span class="contact-strip-word">SOFTWARE</span>
-          <div class="contact-strip-flower">
-            <svg class="flower-svg" viewBox="0 0 200 200" fill="none">
-              <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(0 100 100)" />
-              <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(60 100 100)" />
-              <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(120 100 100)" />
-              <ellipse cx="100" cy="55" rx="38" ry="55" fill="#7c3aed" transform="rotate(180 100 100)" />
-              <ellipse cx="100" cy="55" rx="38" ry="55" fill="#5b21b6" transform="rotate(240 100 100)" />
-              <ellipse cx="100" cy="55" rx="38" ry="55" fill="#22d3ee" transform="rotate(300 100 100)" />
-            </svg>
-          </div>
-          <span class="contact-strip-word">ENGINEER</span>
-        </div>
-      </div>
-      <div class="contact-strip-overlay"></div>
-    </div>
-
-    <div class="contact-body">
-      <div class="contact-title-row">
-        <div class="contact-flower-icon">
-          <svg class="flower-svg" viewBox="0 0 200 200" fill="none">
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#3b1f6e" transform="rotate(0 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#2d1854" transform="rotate(60 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#163a4a" transform="rotate(120 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#3b1f6e" transform="rotate(180 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#2d1854" transform="rotate(240 100 100)" />
-            <ellipse cx="100" cy="55" rx="38" ry="55" fill="#163a4a" transform="rotate(300 100 100)" />
-          </svg>
-        </div>
-        <div class="contact-big-title">Get In Touch</div>
-      </div>
-
-      <p class="contact-tagline">Open to AI and backend engineering roles, freelance projects, and collaborations.
-        Always happy to discuss new opportunities, technical challenges, or just connect. Reach out through any channel
-        below — I usually respond within 24 hours.</p>
-
-      <div class="contact-bar">
-        <a href="tel:+201029171634" class="cbar-item">
-          <div class="cbar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2">
-              <path
-                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.61 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.06 6.06l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-            </svg></div>
-          +20 102 917 1634
-        </a>
-        <a href="https://github.com/AlaaBadawii/" target="_blank" rel="noopener" class="cbar-item">
-          <div class="cbar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-            </svg></div>
-          github.com/AlaaBadawii
-        </a>
-        <a href="https://www.linkedin.com/in/alaabadawii/" target="_blank" rel="noopener" class="cbar-item">
-          <div class="cbar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-              <rect x="2" y="9" width="4" height="12" />
-              <circle cx="4" cy="4" r="2" />
-            </svg></div>
-          linkedin.com/in/alaabadawii
-        </a>
-        <a href="mailto:alaabadawii404@gmail.com" class="cbar-item">
-          <div class="cbar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2">
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="m2 7 10 7 10-7" />
-            </svg></div>
-          alaabadawii404@gmail.com
-        </a>
-        <div class="cbar-item cbar-item-static">
-          <div class="cbar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg></div>
-          Egypt · Cairo
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <span>© 2026 <span class="footer-grad">Alaa Badawii</span>. All rights reserved.</span>
-    <span>Software &amp; AI Engineer · Egypt</span>
-  </footer>
-
-  <!-- ============ Abu Prompt — floating launcher + grounded assistant drawer ============ -->
-  <button type="button" class="abu-launcher" id="abu-launcher" data-abu-open aria-haspopup="dialog"
-    aria-controls="abu-drawer" aria-expanded="false">
-    <img class="abu-launcher-avatar" src="images/abu/abu-idle.jpg" alt="">
-    <span class="abu-launcher-label">Ask Abu</span>
-  </button>
-
-  <div class="abu-backdrop" id="abu-backdrop" data-abu-close hidden></div>
-
-  <div class="abu-drawer" id="abu-drawer" role="dialog" aria-modal="true" aria-labelledby="abu-drawer-title"
-    aria-describedby="abu-state-msg" aria-busy="false" tabindex="-1" hidden>
-    <header class="abu-drawer-head">
-      <div class="abu-stage abu-stage-drawer" aria-hidden="true">
-        <img class="abu-stage-img" data-abu-state="greeting" src="images/abu/abu-wave.jpg" alt="" loading="lazy">
-        <img class="abu-stage-img" data-abu-state="idle" src="images/abu/abu-idle.jpg" alt="" loading="lazy">
-        <img class="abu-stage-img" data-abu-state="thinking" src="images/abu/abu-thinking.jpg" alt=""
-          loading="lazy">
-        <img class="abu-stage-img" data-abu-state="explaining" src="images/abu/abu-explaining.jpg" alt=""
-          loading="lazy">
-        <img class="abu-stage-img" data-abu-state="uncertain" src="images/abu/abu-uncertain.jpg" alt=""
-          loading="lazy">
-      </div>
-      <div class="abu-head-meta">
-        <h2 class="abu-head-title" id="abu-drawer-title">Abu Prompt</h2>
-        <p class="abu-head-badge"><span class="abu-badge-dot" aria-hidden="true">&#9679;</span> Grounded
-          Knowledge Companion</p>
-        <p class="abu-state-msg" id="abu-state-msg" role="status" aria-live="polite" aria-atomic="true">Welcome!
-          Ask me about Alaa's projects, architecture decisions, or the original PersonalBrandingAgent RAG +
-          SQLite codebase.</p>
-      </div>
-      <button type="button" class="abu-close" data-abu-close aria-label="Close Abu Prompt companion">&times;</button>
-    </header>
-    <div class="abu-msgs" id="abu-msgs" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <div class="abu-drawer-chips" role="group" aria-label="Quick prompts">
-      <button type="button" class="abu-chip" data-abu-ask="How are you (Abu Prompt) architected?">Abu Prompt
-        architecture</button>
-      <button type="button" class="abu-chip" data-abu-ask="How did Alaa achieve 130/130 RAG citations?">130/130
-        citations</button>
-      <button type="button" class="abu-chip" data-abu-ask="What makes Quizey concurrency-safe?">Quizey
-        concurrency</button>
-    </div>
-    <form class="abu-input-row" id="abu-form" autocomplete="off">
-      <label class="abu-sr-only" for="abu-input">Ask a question about Alaa's portfolio</label>
-      <input class="abu-input" id="abu-input" type="text" aria-describedby="abu-state-msg"
-        placeholder="Ask about projects, architecture, tests…">
-      <button type="submit" class="btn-primary abu-send">Ask</button>
-    </form>
+    <img class="about-art" src="assets/about-collage.webp" alt="" width="382" height="465" loading="lazy" decoding="async">
   </div>
-
-  <script src="signature.js" defer></script>
-  <script src="abu.js" defer></script>
-  <script>
-    const nav = document.querySelector('nav');
-    const navToggle = document.querySelector('.nav-toggle');
-    const navLinks = document.querySelector('.nav-links');
-
-    if (nav && navToggle && navLinks) {
-      navToggle.addEventListener('click', () => {
-        const isOpen = nav.classList.toggle('nav-open');
-        navToggle.setAttribute('aria-expanded', String(isOpen));
-      });
-
-      navLinks.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          nav.classList.remove('nav-open');
-          navToggle.setAttribute('aria-expanded', 'false');
-        });
-      });
-
-      window.addEventListener('resize', () => {
-        if (window.innerWidth > 768) {
-          nav.classList.remove('nav-open');
-          navToggle.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
-
-    const qphaseTabs = document.querySelectorAll('.qphase-tab');
-    const qphasePanels = document.querySelectorAll('.quizey-phase');
-
-    qphaseTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const phase = tab.getAttribute('data-phase');
-        qphaseTabs.forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle('active', active);
-          t.setAttribute('aria-selected', String(active));
-        });
-        qphasePanels.forEach((panel) => {
-          const match = panel.id === 'qphase-' + phase;
-          panel.hidden = !match;
-          panel.classList.toggle('quizey-phase-active', match);
-        });
-      });
-    });
-  </script>
-
+  <a class="section-next" href="#projects"><span>Selected work</span><span class="line"></span><span aria-hidden="true">→</span></a>
+</section>
+<section class="editorial projects-section" id="projects" aria-labelledby="projects-title">
+  <div class="section-heading"><h2 class="editorial-title" id="projects-title">Selected work.</h2><img class="work-moon" src="assets/clipped-moon.webp" alt="" loading="lazy" decoding="async" width="420" height="385"></div>
+  <article class="project-row" id="quizey-project">
+    <h3>Quizey</h3>
+    <div class="row-copy">
+      <p>Assess skills before choosing what to learn next. Make progress something learners can measure.</p>
+      <div class="row-bottom"><strong>1,100+ automated tests</strong><button type="button" class="case-link" data-dialog="quizey">Read case study <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <img class="project-art" src="assets/quizey-art.webp" alt="" width="418" height="316" loading="lazy" decoding="async">
+  </article>
+  <article class="project-row" id="clinical-project">
+    <h3>Clinical<br> Guidance Q&amp;A</h3>
+    <div class="row-copy">
+      <p>Question answering over the NICE NG217 clinical guideline, with traceable evidence.</p>
+      <div class="row-bottom"><strong>35% → 85% Precision@1</strong><button type="button" class="case-link" data-dialog="clinical">Read case study <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <img class="project-art" src="assets/clinical-art.webp" alt="" width="463" height="201" loading="lazy" decoding="async">
+  </article>
+  <article class="project-row" id="resume-project">
+    <h3>Resume<br> Assistant</h3>
+    <div class="row-copy">
+      <p>Job-specific résumé preparation grounded in the candidate's actual experience and evidence.</p>
+      <div class="row-bottom"><strong>Factual grounding · PDF checks</strong><button type="button" class="case-link" data-dialog="resume-case">Read case study <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <img class="project-art" src="assets/resume-art.webp" alt="" width="407" height="339" loading="lazy" decoding="async">
+  </article>
+  <a class="github-more" href="https://github.com/AlaaBadawii?tab=repositories" target="_blank" rel="noopener noreferrer">More experiments on GitHub <span aria-hidden="true">↗</span></a>
+</section>
+<section class="editorial journey-section" aria-label="Journey and engineering notes">
+  <div class="journey-layout">
+    <section class="journey-column" id="journey" aria-labelledby="journey-title">
+      <h2 class="editorial-title" id="journey-title">My journey.</h2>
+      <div class="yellow-rule" aria-hidden="true"></div>
+      <ol class="timeline">
+        <li><time>2023–2024</time><span>ALX Africa — Software Engineering, backend specialization.</span></li>
+        <li><time>2024–2026</time><span>Military service — completed.</span></li>
+        <li><time>2026–Present</time><span>Independent software and AI engineering projects.</span></li>
+      </ol>
+      <p class="education">B.S. in Management Information Systems<br><span>Modern Academy</span></p>
+    </section>
+    <section class="notes-column" id="journal" aria-labelledby="journal-title">
+      <div class="notes-heading"><h2 class="editorial-title" id="journal-title">Engineering<br>notes.</h2><img class="journal-art" src="assets/journal-art.webp" alt="" width="363" height="334" loading="lazy" decoding="async"></div>
+      <div class="yellow-rule" aria-hidden="true"></div>
+      <article class="note"><h3>The submission that arrived twice</h3><p>What happens when a student submits twice?</p><button type="button" class="read-link" data-dialog="note-submission">Read <span aria-hidden="true">→</span></button></article>
+      <article class="note"><h3>Choosing to fail closed</h3><p>Why I prefer safe defaults when a dependency fails.</p><button type="button" class="read-link" data-dialog="note-failclosed">Read <span aria-hidden="true">→</span></button></article>
+      <a class="read-link" href="simulator.html">Try my engineering decision simulator <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</section>
+</main>
+<footer class="editorial contact-section" id="contact" aria-labelledby="contact-title">
+  <div class="contact-layout">
+    <h2 class="editorial-title" id="contact-title">Let's talk.</h2>
+    <div class="contact-links">
+      <a href="mailto:alaabadawii404@gmail.com"><span class="contact-icon" aria-hidden="true">@</span>alaabadawii404@gmail.com</a>
+      <a href="https://github.com/AlaaBadawii" target="_blank" rel="noopener noreferrer"><span class="contact-icon" aria-hidden="true">GH</span>GitHub <span class="contact-arrow" aria-hidden="true">↗</span></a>
+      <a href="https://www.linkedin.com/in/alaabadawii/" target="_blank" rel="noopener noreferrer"><span class="contact-icon linkedin" aria-hidden="true">in</span>LinkedIn <span class="contact-arrow" aria-hidden="true">↗</span></a>
+      <button type="button" class="abu-link" data-abu-open aria-haspopup="dialog" aria-controls="abu-dialog">Ask Abu Prompt <span aria-hidden="true">↗</span></button>
+    </div>
+    <img class="contact-art" src="assets/contact-moon.webp" alt="" width="395" height="349" loading="lazy" decoding="async">
+  </div>
+  <div class="footer-end"><span>© 2026 Alaa Badawii</span><a href="#home">Back to top ↑</a></div>
+</footer>
+</div>
+<dialog id="quizey" aria-labelledby="quizey-title"><form method="dialog"><button class="close" aria-label="Close Quizey">×</button></form><h2 id="quizey-title">Quizey</h2><p>I want people to assess their skills before jumping into courses, then use that result to decide what to learn and measure progress.</p><h3>What exists today</h3><p>A Python REST API for question banks, assessment publishing, immutable exam attempts, grading and results. Independent learning and AI-powered feedback are planned experiences, not shipped features.</p><h3>Engineering decision</h3><p>Published assessments use copy-on-write revisions; a student already taking an exam keeps the original paper. Database-backed idempotency and atomic transactions protect submission retries from grading twice.</p><p><strong>1,100+ automated tests</strong> documented in my existing portfolio.</p><a class="detail-link" href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener noreferrer">Read the project repository ↗</a></dialog>
+<dialog id="clinical" aria-labelledby="clinical-title"><form method="dialog"><button class="close" aria-label="Close Clinical Guidance">×</button></form><h2 id="clinical-title">Clinical Guidance Q&amp;A</h2><p>How can a question-answering system show exactly which evidence supports its answer?</p><h3>Engineering decision</h3><p>Hybrid dense and BM25 retrieval finds candidate evidence; a cross-encoder reranks it. Generated claims link to source chunks and page metadata, and deterministic checks validate citations.</p><h3>Evaluation</h3><p>The benchmark reports 85% Precision@1 and 87.9% MRR; the independent holdout reports 81.5% Precision@1. These are retrieval metrics, not clinical outcome or answer-accuracy measures.</p><p>Research/engineering prototype over NICE NG217, not a clinical decision tool.</p><a class="detail-link" href="https://github.com/AlaaBadawii/grounded-rag-ng217" target="_blank" rel="noopener noreferrer">Read the project repository ↗</a></dialog>
+<dialog id="resume-case" aria-labelledby="resume-title"><form method="dialog"><button class="close" aria-label="Close Resume Assistant">×</button></form><h2 id="resume-title">Resume Assistant</h2><p>Tailoring a résumé should surface relevant evidence, not fabricate a better candidate.</p><h3>Engineering direction</h3><p>The workflow selects experience for a job, checks factual support against the source profile, and uses local document rendering and validation gates to help preserve content and layout.</p><p>The core implementation is private. A public showcase is being prepared; this prototype does not expose the private repository or claim the showcase is live.</p></dialog>
+<dialog id="note-submission" aria-labelledby="submission-title"><form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form><h2 id="submission-title">The submission that arrived twice</h2><p>A retry after a timeout is normal. Correctness should never depend on a client only sending one request.</p><p>In Quizey, database-backed idempotency keys, atomic transactions and frozen attempt papers make duplicate submissions safe. A retry can report an in-progress request or return the saved result instead of grading twice.</p><a class="detail-link" href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener noreferrer">See Quizey ↗</a></dialog>
+<dialog id="note-failclosed" aria-labelledby="failclosed-title"><form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form><h2 id="failclosed-title">Choosing to fail closed</h2><p>When JWT revocation relies on Redis, an outage leaves the application with a difficult choice: allow requests whose revocation status is unknown, or reject them.</p><p>I prefer to reject those requests rather than risk honoring a revoked token. Expiration-aware TTLs and outage tests support that decision.</p><a class="detail-link" href="journal.html">Read the existing engineering log ↗</a></dialog>
+<dialog id="abu-dialog" class="abu-dialog" aria-labelledby="abu-dialog-title" aria-describedby="abu-state-msg" aria-busy="false">
+  <header class="abu-head">
+    <div class="abu-head-copy">
+      <p class="abu-kicker"><span class="abu-dot" data-abu-dot aria-hidden="true"></span>Grounded Knowledge Companion</p>
+      <h2 id="abu-dialog-title">Abu Prompt</h2>
+      <p class="abu-state-msg" id="abu-state-msg" role="status" aria-live="polite" aria-atomic="true">Welcome! Ask about Alaa's projects, architecture decisions, or the PersonalBrandingAgent codebase.</p>
+    </div>
+    <button type="button" class="close" data-abu-close aria-label="Close Abu Prompt">×</button>
+  </header>
+  <div class="abu-msgs" id="abu-msgs" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <div class="abu-chips" role="group" aria-label="Quick prompts">
+    <button type="button" class="abu-chip" data-abu-ask="How are you (Abu Prompt) architected?">Abu Prompt architecture</button>
+    <button type="button" class="abu-chip" data-abu-ask="How is Clinical Guidance Q&amp;A evaluated?">Clinical Guidance Q&amp;A</button>
+    <button type="button" class="abu-chip" data-abu-ask="What makes Quizey concurrency-safe?">Quizey concurrency</button>
+    <button type="button" class="abu-chip" data-abu-ask="How does Resume Assistant work?">Resume Assistant</button>
+  </div>
+  <form class="abu-form" id="abu-form" autocomplete="off">
+    <label class="sr-only" for="abu-input">Ask a question about Alaa's portfolio</label>
+    <input class="abu-input" id="abu-input" type="text" aria-describedby="abu-state-msg" placeholder="Ask about Quizey, Clinical Guidance Q&amp;A, Resume Assistant…">
+    <button type="submit" class="abu-send">Ask</button>
+  </form>
+</dialog>
+<script src="script.js" defer></script>
+<script src="abu.js" defer></script>
 </body>
-
 </html>

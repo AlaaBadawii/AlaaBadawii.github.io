@@ -1,24 +1,13 @@
 /*
- * Signature experience — The Engineering Behind the Intelligence
+ * Engineering decision simulator
  * Vanilla JS. No dependencies.
- *
- * 1. "Inside My Engineering Mind" decision simulator  → SCENARIOS data + free-navigation state machine
- *    (prev/next between scenarios, skip without answering, change earlier answers, exit + resume)
- * 2. "The Builder's Log" filtering                    → static entries in index.html
- * 3. Chapter scrollspy for the signature nav           → IntersectionObserver
- *
- * To add a simulator scenario: append an object to SCENARIOS below.
- * Each option needs { text, correct, note }; each scenario needs
- * { context, situation, options, realWorld }.
  */
 (function () {
   'use strict';
 
-  /* ================= SIMULATOR SCENARIO DATA ================= */
-
   var SCENARIOS = [
     {
-      context: 'Quizey — AI-first assessment platform · 1,100+ automated tests guard the exam lifecycle.',
+      context: 'Quizey — Python assessment API · 1,100+ automated tests guard the exam lifecycle.',
       situation: 'A student hits Submit. The network times out, the client retries, and a second submission request arrives while the first transaction is still open. How do you guarantee the exam is graded exactly once?',
       options: [
         {
@@ -37,7 +26,7 @@
           note: 'A lock without transactional semantics still leaves a window, and it adds a new dependency that can fail exactly when you need it.'
         }
       ],
-      realWorld: 'In Quizey, every submission carries a database-backed idempotency key. Atomic transactions and frozen attempt papers make one-time submission a database invariant — race conditions are covered explicitly in the test suite.'
+      realWorld: 'In Quizey, every submission carries a database-backed idempotency key. Atomic transactions, copy-on-write revisions, and frozen attempt papers make duplicate submissions safe — a retry reports an in-progress request or returns the saved result instead of grading twice.'
     },
     {
       context: 'Quizey — JWT revocation is cached in Redis with expiration-aware TTLs.',
@@ -59,21 +48,21 @@
           note: 'That ignores revocation entirely — the token stays locally valid until its TTL, which is the whole problem revocation solves.'
         }
       ],
-      realWorld: 'Quizey\'s Redis-backed JWT revocation fails closed during cache outages, with expiration-aware TTLs — and the fail-closed path itself is covered by automated tests.'
+      realWorld: 'Quizey\'s Redis-backed JWT revocation fails closed during cache outages, with expiration-aware TTLs — and the fail-closed path itself is covered by outage tests.'
     },
     {
-      context: 'Clinical RAG over the NICE NG217 guideline — where a wrong citation is worse than no answer.',
+      context: 'Clinical Guidance Q&A over NICE NG217 — research/engineering prototype where claims must trace to evidence.',
       situation: 'The LLM produces a fluent clinical recommendation, but two of its claims don\'t map to any retrieved passage. The user is waiting. What happens next?',
       options: [
         {
           text: 'Ship it — the answer reads well and the model is usually right',
           correct: false,
-          note: 'Fluency is not evidence. In a clinical context, an untraceable claim is a hallucination wearing a confident tone.'
+          note: 'Fluency is not evidence. An untraceable claim is a hallucination wearing a confident tone.'
         },
         {
-          text: 'Block it at a deterministic citation-validation gate until every claim maps to a retrieved source',
+          text: 'Block it at a deterministic citation-validation gate until every claim maps to a retrieved source chunk',
           correct: true,
-          note: 'Deterministic validation doesn\'t care how confident the model sounds — either the sources are there or the answer doesn\'t ship.'
+          note: 'Deterministic validation doesn\'t care how confident the model sounds — either the source chunks and page metadata are there or the answer doesn\'t ship.'
         },
         {
           text: 'Re-prompt the model to "only use the context" and send whatever comes back',
@@ -81,10 +70,10 @@
           note: 'Prompting raises the odds; it guarantees nothing. Guarantees live in code, not in instructions.'
         }
       ],
-      realWorld: 'Every generation in the clinical RAG pipeline passes deterministic citation validation — which is how the system holds 100% grounded responses and 130/130 traceable citations: the check is code, not a prompt.'
+      realWorld: 'Generated claims in Clinical Guidance Q&A link to source chunks and page metadata, and deterministic checks validate citations before a response is accepted — keeping the verification rule in code rather than a prompt.'
     },
     {
-      context: 'Clinical RAG hybrid retrieval — dense vectors + BM25 fused via RRF, then cross-encoder reranking.',
+      context: 'Clinical Guidance Q&A — hybrid dense + BM25 retrieval fused via RRF, then cross-encoder reranking.',
       situation: 'A query uses precise clinical shorthand that the embedding model maps to the wrong neighborhood. Dense-only retrieval returns confident, irrelevant passages. What do you change?',
       options: [
         {
@@ -103,10 +92,10 @@
           note: 'You would trade one blind spot for another — paraphrased queries with no exact term overlap now fail instead.'
         }
       ],
-      realWorld: 'That is the pipeline we shipped: hybrid dense + BM25 retrieval via RRF with cross-encoder reranking — 85% Precision@1, 87.9% MRR, and 100% candidate recall on the evaluation set.'
+      realWorld: 'Moving to hybrid dense + BM25 retrieval with cross-encoder reranking lifted benchmark retrieval from 35% to 85% Precision@1 and 87.9% MRR, with 81.5% Precision@1 on the independent holdout.'
     },
     {
-      context: 'Evaluation harness — retrieval metrics (P@1, MRR, Recall) plus generation metrics (Groundedness, Answer Correctness).',
+      context: 'Clinical Guidance Q&A evaluation — fixed benchmark plus independent holdout retrieval metrics.',
       situation: 'You tune the reranker and the answers "feel" sharper after three spot checks. How do you know the change is actually an improvement?',
       options: [
         {
@@ -115,20 +104,20 @@
           note: 'Three anecdotes measure your memory of the last run, not the system. Regressions hide in the queries you did not re-check.'
         },
         {
-          text: 'Run the evaluation harness against the fixed test set: retrieval metrics plus Groundedness and Answer Correctness',
+          text: 'Run the fixed benchmark and independent holdout retrieval evaluation, reporting what the metrics actually measure',
           correct: true,
-          note: 'Same set, same numbers, every change — now "better" is a measurement instead of a feeling.'
+          note: 'Same evaluation sets, same retrieval metrics, and clear scope — Precision@1 and MRR measure retrieval quality, not clinical outcomes.'
         },
         {
           text: 'Ask an LLM to grade its own answers and ship on the average',
           correct: false,
-          note: 'LLM-as-a-judge belongs in the harness, but alone it is uncalibrated — it needs deterministic retrieval metrics and groundedness checks alongside it.'
+          note: 'An uncalibrated self-grade cannot replace deterministic retrieval metrics on fixed benchmark and holdout splits.'
         }
       ],
-      realWorld: 'The clinical RAG project runs exactly this harness: P@1, MRR, candidate recall, groundedness, and answer correctness. The 85% P@1 and 75% Answer Correctness figures come from it, and every pipeline change is measured against the same set.'
+      realWorld: 'Clinical Guidance Q&A tracks benchmark retrieval (35% → 85% Precision@1, 87.9% MRR) alongside an independent holdout (81.5% Precision@1) and explicitly separates retrieval evaluation from clinical outcome or answer-accuracy claims.'
     },
     {
-      context: 'Abu Prompt (PersonalBrandingAgent) — autonomous branding agent · Chroma RAG + SQLite state + pre-publish guardrails.',
+      context: 'Abu Prompt (PersonalBrandingAgent) — scheduled Python agent · Chroma RAG + SQLite state + pre-publish guardrails.',
       situation: 'Two cron-triggered branding runs overlap and both prepare the same content hash. What guarantee prevents both from publishing?',
       options: [
         {
@@ -147,11 +136,11 @@
           note: 'Overuse erodes credibility, and the coverage ledger exists specifically to stop leaning on the same project or evidence inside 14 days.'
         }
       ],
-      realWorld: 'DuplicateDetector\'s default workflow actively checks exact hashes and 14-day overuse; SQLite enforces one non-failed intent per content hash and one publication per intent; and each cron-triggered branding run holds a per-workflow lock. A cosine near-duplicate detector (threshold >= 0.90 over up to 50 records from the same 14-day window) exists in the codebase but is not active until an embedder is wired, so it is treated as a capability, not a shipped guarantee.'
+      realWorld: 'The default workflow actively checks exact SHA-256 hashes and 14-day overuse; SQLite enforces one non-failed intent per content hash and one publication per intent; and each scheduled run holds a per-workflow lock. A cosine near-duplicate detector (threshold >= 0.90 over up to 50 records) exists in the codebase but stays inactive until an embedder is wired.'
     },
     {
       context: 'Abu Prompt verification — deterministic pre-publish gates decide what ships; the LLM judge only advises.',
-      situation: 'A draft claims a metric that appears in the portfolio\'s positioning docs but has no verified evidence item behind it. The rewriter offers to rephrase it until it "sounds supported." What does the gate do?',
+      situation: 'A draft claims a metric that appears in positioning docs but has no verified evidence item behind it. The rewriter offers to rephrase it until it "sounds supported." What does the gate do?',
       options: [
         {
           text: 'Revise — let the model rephrase until the claim maps to something in the context',
@@ -169,18 +158,16 @@
           note: 'A disclaimer does not make an ungrounded claim grounded; the gate exists so nobody has to audit the agent\'s confidence by hand.'
         }
       ],
-      realWorld: 'The verifier runs deterministic checks — citation exists, evidence available, evidence state strong enough, references validated — with GUIDANCE_AS_EVIDENCE and the forbidden-inference rules transcribed from the corpus policy. Advisory judge findings can force revision, but they cannot turn a deterministic failure into a pass or issue terminal rejection: ungrounded posts still fail closed.'
+      realWorld: 'The verifier runs deterministic checks — citation exists, evidence available, evidence state strong enough, references validated — with GUIDANCE_AS_EVIDENCE and never-infer rules. Advisory judge findings can force revision, but cannot turn a deterministic failure into a pass.'
     }
   ];
 
   var SCORE_MESSAGES = [
-    { min: 7, text: 'Perfect read. You think in guarantees — that is the bar the shipped systems are held to.' },
+    { min: 7, text: 'Perfect read. You think in guarantees — that is the bar these systems are held to.' },
     { min: 5, text: 'Strong instincts. These trade-offs are subtle by design; production is where they get paid.' },
-    { min: 3, text: 'Half the battle. The explanations above are exactly the reasoning behind the real implementations.' },
-    { min: 0, text: 'These scenarios took real iteration to get right — the Builder\'s Log below has the full story.' }
+    { min: 3, text: 'Half the battle. The explanations above capture the reasoning behind the real implementations.' },
+    { min: 0, text: 'These scenarios took real iteration to get right — the engineering log has more context.' }
   ];
-
-  /* ================= SIMULATOR ================= */
 
   var simRoot = document.getElementById('simulator');
   var mindRoot = document.getElementById('mind');
@@ -193,8 +180,6 @@
     return answers;
   }
 
-  // phase: 'intro' | 'scenario' | 'summary' | 'reveal'
-  // answers[i]: -1 = unanswered, otherwise the chosen option index
   var simState = { phase: 'intro', index: 0, answers: freshAnswers(), started: false, revealReturn: null };
 
   function optionKey(i) {
@@ -224,19 +209,17 @@
   function introHtml() {
     var html = '' +
       '<div class="sim-intro-screen">' +
-      '<div class="sim-intro-title">How do you decide under pressure?</div>' +
+      '<h2 class="sim-intro-title">How do you decide under pressure?</h2>' +
       '<p class="sim-intro-text">' + SCENARIOS.length + ' scenarios drawn from real projects — Quizey\'s ' +
-      'concurrency and security guarantees, the clinical RAG pipeline\'s grounding, retrieval, and evaluation ' +
-      'design, and Abu Prompt\'s autonomous publish guardrails (Chroma RAG + SQLite state + deterministic ' +
-      'pre-publish validation). Pick a path; you get the engineering reasoning either way. Move freely: jump ' +
-      'between scenarios with the pills above, skip ahead, go back, or hit "Reveal Architecture &amp; ' +
-      'Trade-offs" to inspect every solution in one click — your answers stay where you left them.</p>' +
+      'concurrency and security guarantees, Clinical Guidance Q&amp;A\'s retrieval, grounding, and evaluation ' +
+      'design, and Abu Prompt\'s autonomous publish guardrails. Move freely: jump between scenarios above, skip ' +
+      'ahead, go back, or reveal all trade-offs in one click.</p>' +
       '<div class="sim-actions">';
     if (hasProgress()) {
-      html += '<button type="button" class="btn-primary" data-action="resume">Resume the simulator</button>' +
-        '<button type="button" class="btn-outline" data-action="start">Start over</button>';
+      html += '<button type="button" class="ed-btn" data-action="resume">Resume simulator</button>' +
+        '<button type="button" class="ed-btn-outline" data-action="start">Start over</button>';
     } else {
-      html += '<button type="button" class="btn-primary" data-action="start">Start the simulator</button>';
+      html += '<button type="button" class="ed-btn" data-action="start">Start simulator</button>';
     }
     html += '</div></div>';
     return html;
@@ -253,7 +236,7 @@
       '<div class="sim-dots" aria-hidden="true">' + dotsHtml() + '</div>' +
       '</div>' +
       '<div class="sim-context">' + s.context + '</div>' +
-      '<h3 class="sim-situation" tabindex="-1">' + s.situation + '</h3>' +
+      '<h2 class="sim-situation" tabindex="-1">' + s.situation + '</h2>' +
       '<div class="sim-options" role="group" aria-label="Decision options">';
 
     for (var i = 0; i < s.options.length; i++) {
@@ -286,11 +269,11 @@
     }
 
     html += '<div class="sim-nav">' +
-      '<button type="button" class="btn-outline sim-nav-btn" data-action="prev"' +
+      '<button type="button" class="ed-btn-outline" data-action="prev"' +
       (simState.index === 0 ? ' disabled' : '') + '>← Previous</button>' +
       '<button type="button" class="sim-nav-exit" data-action="exit">Exit</button>' +
-      '<button type="button" class="btn-primary sim-nav-btn" data-action="next">' +
-      (last ? 'See your results' : 'Next →') + '</button>' +
+      '<button type="button" class="ed-btn" data-action="next">' +
+      (last ? 'See results' : 'Next →') + '</button>' +
       '</div>';
 
     return html;
@@ -325,25 +308,23 @@
     var html = '' +
       '<div class="sim-summary">' +
       '<div class="sim-summary-score">' + counts.correct + ' / ' + SCENARIOS.length + '</div>' +
-      '<div class="sim-summary-title" tabindex="-1">Sound decisions</div>' +
+      '<h2 class="sim-summary-title" tabindex="-1">Sound decisions</h2>' +
       '<div class="sim-summary-metrics">' +
-      '<span class="sim-metric ok">' + counts.correct + ' correct</span>' +
-      '<span class="sim-metric no">' + counts.incorrect + ' incorrect</span>' +
-      (counts.unanswered > 0 ?
-        '<span class="sim-metric skip">' + counts.unanswered + ' unanswered</span>' : '') +
+      '<span>' + counts.correct + ' correct</span>' +
+      '<span>' + counts.incorrect + ' incorrect</span>' +
+      (counts.unanswered > 0 ? '<span>' + counts.unanswered + ' unanswered</span>' : '') +
       '</div>' +
       '<p class="sim-summary-text">' + msg + '</p>';
 
     if (counts.unanswered > 0) {
       html += '<p class="sim-summary-note">' + counts.unanswered +
         (counts.unanswered === 1 ? ' scenario was' : ' scenarios were') +
-        ' left unanswered — skipped work is listed above, never scored as right or wrong. ' +
-        'Review answers drops you on the first one.</p>';
+        ' left unanswered — review answers drops you on the first skipped scenario.</p>';
     }
 
     html += '<div class="sim-actions">' +
-      '<button type="button" class="btn-primary" data-action="restart">Run it again</button>' +
-      '<button type="button" class="btn-outline" data-action="review">Review answers</button>' +
+      '<button type="button" class="ed-btn" data-action="restart">Run again</button>' +
+      '<button type="button" class="ed-btn-outline" data-action="review">Review answers</button>' +
       '</div></div>';
     return html;
   }
@@ -355,11 +336,10 @@
   function revealHtml() {
     var html = '' +
       '<div class="sim-reveal">' +
-      '<div class="sim-reveal-head">' +
-      '<div class="sim-reveal-title" tabindex="-1">Architecture &amp; Trade-offs — all ' + SCENARIOS.length +
-      ' scenarios</div>' +
-      '<p class="sim-reveal-sub">The shipped decision and the reasoning behind every rejection — the full ' +
-      'engineering solution, no playthrough required.</p>' +
+      '<div>' +
+      '<h2 class="sim-reveal-title" tabindex="-1">Architecture &amp; trade-offs — all ' + SCENARIOS.length +
+      ' scenarios</h2>' +
+      '<p class="sim-reveal-sub">The shipped decision and the reasoning behind every rejected option, no playthrough required.</p>' +
       '</div>';
 
     for (var i = 0; i < SCENARIOS.length; i++) {
@@ -370,7 +350,7 @@
       }
       html += '<article class="sim-reveal-card">' +
         '<div class="sim-reveal-num">Scenario ' + pad2(i + 1) + ' · ' + s.context + '</div>' +
-        '<p class="sim-reveal-q">' + s.situation + '</p>' +
+        '<h3 class="sim-reveal-q">' + s.situation + '</h3>' +
         '<div class="sim-reveal-solution"><span class="sim-reveal-label">Shipped decision</span>' +
         correct.text + '</div>' +
         '<div class="sim-reveal-real"><span class="sim-feedback-real-label">In the real system</span>' +
@@ -380,13 +360,13 @@
         if (!s.options[k].correct) html += '<li>' + s.options[k].note + '</li>';
       }
       html += '</ul></div>' +
-        '<button type="button" class="btn-outline sim-reveal-open" data-action="reveal-jump" data-index="' +
+        '<button type="button" class="ed-btn-outline" data-action="reveal-jump" data-index="' +
         i + '">Open scenario ' + pad2(i + 1) + '</button>' +
         '</article>';
     }
 
-    html += '<div class="sim-actions sim-reveal-actions">' +
-      '<button type="button" class="btn-primary" data-action="reveal-back">Back to the simulator</button>' +
+    html += '<div class="sim-actions">' +
+      '<button type="button" class="ed-btn" data-action="reveal-back">Back to simulator</button>' +
       '</div></div>';
     return html;
   }
@@ -397,12 +377,10 @@
   }
 
   function syncMindControls() {
-    if (jumpButtons.length) {
-      for (var i = 0; i < jumpButtons.length; i++) {
-        var active = simState.phase === 'scenario' && i === simState.index;
-        jumpButtons[i].classList.toggle('active', active);
-        jumpButtons[i].classList.toggle('answered', simState.answers[i] >= 0);
-      }
+    for (var i = 0; i < jumpButtons.length; i++) {
+      var active = simState.phase === 'scenario' && i === simState.index;
+      jumpButtons[i].classList.toggle('active', active);
+      jumpButtons[i].classList.toggle('answered', simState.answers[i] >= 0);
     }
     if (revealBtn) {
       revealBtn.setAttribute('aria-pressed', simState.phase === 'reveal' ? 'true' : 'false');
@@ -514,62 +492,5 @@
       if (!btn || !clickHost.contains(btn)) return;
       handleSimAction(btn.getAttribute('data-action'), parseInt(btn.getAttribute('data-index'), 10));
     });
-  }
-
-  /* ================= BUILDER'S LOG FILTER ================= */
-
-  var filterButtons = document.querySelectorAll('.log-filter');
-  var logEntries = document.querySelectorAll('.log-entry');
-  var logCount = document.getElementById('log-count');
-
-  function applyLogFilter(filter) {
-    var shown = 0;
-    for (var i = 0; i < logEntries.length; i++) {
-      var entry = logEntries[i];
-      var cats = (entry.getAttribute('data-category') || '').split(/\s+/);
-      var match = filter === 'all' || cats.indexOf(filter) !== -1;
-      entry.hidden = !match;
-      if (match) shown++;
-    }
-    for (var j = 0; j < filterButtons.length; j++) {
-      var b = filterButtons[j];
-      var active = b.getAttribute('data-filter') === filter;
-      b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      if (active) b.classList.add('active');
-      else b.classList.remove('active');
-    }
-    if (logCount) {
-      logCount.textContent = 'Showing ' + shown + ' of ' + logEntries.length + ' entries';
-    }
-  }
-
-  for (var f = 0; f < filterButtons.length; f++) {
-    filterButtons[f].addEventListener('click', function () {
-      applyLogFilter(this.getAttribute('data-filter'));
-    });
-  }
-
-  /* ================= CHAPTER SCROLLSPY ================= */
-
-  var chapterLinks = document.querySelectorAll('.sig-nav-link');
-
-  function setActiveChapter(id) {
-    for (var i = 0; i < chapterLinks.length; i++) {
-      if (chapterLinks[i].getAttribute('data-chapter') === id) {
-        chapterLinks[i].setAttribute('aria-current', 'true');
-      } else {
-        chapterLinks[i].removeAttribute('aria-current');
-      }
-    }
-  }
-
-  if (typeof IntersectionObserver === 'function' && chapterLinks.length) {
-    var chapters = document.querySelectorAll('.sig-chapter');
-    var observer = new IntersectionObserver(function (observed) {
-      for (var i = 0; i < observed.length; i++) {
-        if (observed[i].isIntersecting) setActiveChapter(observed[i].target.id);
-      }
-    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
-    for (var c = 0; c < chapters.length; c++) observer.observe(chapters[c]);
   }
 })();
