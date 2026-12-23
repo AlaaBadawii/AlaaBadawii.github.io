@@ -40,7 +40,19 @@
     }
   }
 
+  function clearPendingOpen(dialog) {
+    if (dialog._openRaf1) {
+      cancelAnimationFrame(dialog._openRaf1);
+      dialog._openRaf1 = 0;
+    }
+    if (dialog._openRaf2) {
+      cancelAnimationFrame(dialog._openRaf2);
+      dialog._openRaf2 = 0;
+    }
+  }
+
   function clearPendingClose(dialog) {
+    clearPendingOpen(dialog);
     if (dialog._closeTimer) {
       clearTimeout(dialog._closeTimer);
       dialog._closeTimer = null;
@@ -126,16 +138,25 @@
       return;
     }
 
-    // Force style flush so the browser transitions cleanly from initial offset/scale to resting state.
-    void dialog.offsetWidth;
-    dialog.classList.add('is-open');
+    // Commit and paint the initial hidden/offset frame first, then activate the opening transition.
+    dialog._openRaf1 = requestAnimationFrame(function () {
+      dialog._openRaf1 = 0;
+      dialog._openRaf2 = requestAnimationFrame(function () {
+        dialog._openRaf2 = 0;
+        if (dialog.open && !dialog._closing) {
+          dialog.classList.add('is-open');
+        }
+      });
+    });
   }
 
   function closeModal(dialog, skipFocusRestore, onClosed) {
     if (!dialog || !dialog.open || dialog._closing) return;
     var opener = skipFocusRestore ? null : dialog._lastOpener;
+    var hadOpened = dialog.classList.contains('is-open');
+    clearPendingOpen(dialog);
 
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || !hadOpened) {
       finishClose(dialog, opener, onClosed);
       return;
     }
