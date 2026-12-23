@@ -4,6 +4,11 @@
   var boundDialogs = typeof WeakSet === 'function' ? new WeakSet() : null;
   var scrollLocked = false;
   var savedScrollY = 0;
+  var CLOSE_DURATION_MS = 220;
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
   function lockScroll() {
     if (scrollLocked) return;
@@ -35,6 +40,28 @@
     }
   }
 
+  function clearPendingClose(dialog) {
+    if (dialog._closeTimer) {
+      clearTimeout(dialog._closeTimer);
+      dialog._closeTimer = null;
+    }
+    if (dialog._onTransitionEnd) {
+      dialog.removeEventListener('transitionend', dialog._onTransitionEnd);
+      dialog._onTransitionEnd = null;
+    }
+    dialog._closing = false;
+  }
+
+  function finishClose(dialog, opener, onClosed) {
+    clearPendingClose(dialog);
+    dialog.classList.remove('is-open', 'is-closing');
+    dialog._skipFocusRestore = true;
+    dialog._lastOpener = null;
+    if (dialog.open) dialog.close();
+    unlockScrollIfNoneOpen(opener);
+    if (typeof onClosed === 'function') onClosed();
+  }
+
   function bindDialog(dialog) {
     if (boundDialogs) {
       if (boundDialogs.has(dialog)) return;
@@ -55,7 +82,7 @@
         event.clientY < rect.top ||
         event.clientY > rect.bottom
       ) {
-        dialog.close();
+        closeModal(dialog, false);
       }
     });
 
@@ -73,6 +100,8 @@
     });
 
     dialog.addEventListener('close', function () {
+      clearPendingClose(dialog);
+      dialog.classList.remove('is-open', 'is-closing');
       var opener = dialog._skipFocusRestore ? null : dialog._lastOpener;
       dialog._skipFocusRestore = false;
       dialog._lastOpener = null;
@@ -83,21 +112,52 @@
   function openModal(dialog, opener) {
     if (!dialog || typeof dialog.showModal !== 'function') return;
     bindDialog(dialog);
+    clearPendingClose(dialog);
+    dialog.classList.remove('is-closing', 'is-open');
     dialog._lastOpener = opener || document.activeElement || null;
     dialog._skipFocusRestore = false;
     lockScroll();
     if (!dialog.open) dialog.showModal();
     var body = dialog.querySelector('.sim-dialog-body');
     if (body) body.scrollTop = 0;
+
+    if (prefersReducedMotion()) {
+      dialog.classList.add('is-open');
+      return;
+    }
+
+    // Force style flush so the browser transitions cleanly from initial offset/scale to resting state.
+    void dialog.offsetWidth;
+    dialog.classList.add('is-open');
   }
 
-  function closeModal(dialog, skipFocusRestore) {
-    if (!dialog || !dialog.open) return;
+  function closeModal(dialog, skipFocusRestore, onClosed) {
+    if (!dialog || !dialog.open || dialog._closing) return;
     var opener = skipFocusRestore ? null : dialog._lastOpener;
-    dialog._skipFocusRestore = true;
-    dialog._lastOpener = null;
-    dialog.close();
-    unlockScrollIfNoneOpen(opener);
+
+    if (prefersReducedMotion()) {
+      finishClose(dialog, opener, onClosed);
+      return;
+    }
+
+    dialog._closing = true;
+    dialog.classList.remove('is-open');
+    dialog.classList.add('is-closing');
+
+    var done = false;
+    function complete() {
+      if (done) return;
+      done = true;
+      finishClose(dialog, opener, onClosed);
+    }
+
+    dialog._onTransitionEnd = function (event) {
+      if (event.target === dialog && event.propertyName === 'opacity') {
+        complete();
+      }
+    };
+    dialog.addEventListener('transitionend', dialog._onTransitionEnd);
+    dialog._closeTimer = setTimeout(complete, CLOSE_DURATION_MS + 50);
   }
 
   window.__portfolioModal = {

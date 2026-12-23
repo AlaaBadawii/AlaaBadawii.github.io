@@ -520,16 +520,17 @@
     }, GREETING_HOLD_MS);
   }
 
-  function closeDialog(restoreFocus) {
+  function closeDialog(restoreFocus, onClosed) {
     if (restoreFocus === undefined) restoreFocus = true;
     clearTimeout(greetTimer);
     if (window.__portfolioModal) {
-      window.__portfolioModal.close(dialog, !restoreFocus);
+      window.__portfolioModal.close(dialog, !restoreFocus, onClosed);
     } else if (dialog.open) {
       dialog.close();
       if (restoreFocus && lastOpener && typeof lastOpener.focus === 'function') {
         lastOpener.focus({ preventScroll: true });
       }
+      if (typeof onClosed === 'function') onClosed();
     }
     lastOpener = null;
   }
@@ -573,14 +574,15 @@
       var href = cite.getAttribute('href') || '';
       if (href.charAt(0) === '#') {
         var target = document.getElementById(href.slice(1));
-        closeDialog(false);
-        if (target && target.scrollIntoView) {
-          var reduce = window.matchMedia &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-          target.setAttribute('tabindex', '-1');
-          target.focus({ preventScroll: true });
-        }
+        closeDialog(false, function () {
+          if (target && target.scrollIntoView) {
+            var reduce = window.matchMedia &&
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+            target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+          }
+        });
       }
       return;
     }
