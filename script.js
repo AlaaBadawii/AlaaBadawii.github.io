@@ -59,6 +59,19 @@
       }
     });
 
+    dialog.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      closeModal(dialog, false);
+    });
+
+    dialog.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (form && form.getAttribute && form.getAttribute('method') === 'dialog') {
+        event.preventDefault();
+        closeModal(dialog, false);
+      }
+    });
+
     dialog.addEventListener('close', function () {
       var opener = dialog._skipFocusRestore ? null : dialog._lastOpener;
       dialog._skipFocusRestore = false;
@@ -80,8 +93,11 @@
 
   function closeModal(dialog, skipFocusRestore) {
     if (!dialog || !dialog.open) return;
-    dialog._skipFocusRestore = !!skipFocusRestore;
+    var opener = skipFocusRestore ? null : dialog._lastOpener;
+    dialog._skipFocusRestore = true;
+    dialog._lastOpener = null;
     dialog.close();
+    unlockScrollIfNoneOpen(opener);
   }
 
   window.__portfolioModal = {
