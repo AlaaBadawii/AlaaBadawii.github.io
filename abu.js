@@ -1,78 +1,32 @@
 /*
- * Abu Prompt — grounded knowledge companion
+ * Abu Prompt — grounded knowledge companion (text-only native <dialog>)
  * Vanilla JS. No dependencies.
  *
- * 1. Floating launcher + accessible slide-over drawer
- *    (role=dialog, aria-modal, Escape to close, focus restore + Tab trap)
- * 2. Dynamic 5-state character header
- *    (GREETING → IDLE → THINKING 600ms → EXPLAINING / UNCERTAIN, crossfading
- *    the five images in images/abu/)
- * 3. Grounded knowledge engine — explicit Abu architecture routing followed by
- *    keyword-scored intents over verified portfolio data, citation pills that
- *    smooth-scroll to sections, and a fail-closed UNCERTAIN state.
- *
- * To add a knowledge entry: push to KB below with
- * { keys: [...], text: 'answer', cites: [['Label', '#anchor'], ...] }.
- * Off-topic coding tasks fail closed first; explicit architecture asks then
- * win over topic guards. Known out-of-scope topics and empty scores also fall
- * through to UNCERTAIN.
+ * 1. Accessible native <dialog> triggered exclusively from Contact's "Ask Abu Prompt" link
+ * 2. 5-state text status indicator (greeting -> idle -> thinking -> explaining / uncertain)
+ * 3. Deterministic local intent router over facts synchronized with v0.5.1 content,
+ *    clickable citations to verified sections/dialogs/pages, and fail-closed UNCERTAIN guardrail.
  */
 (function () {
   'use strict';
 
-  var drawer = document.getElementById('abu-drawer');
-  if (!drawer) return;
-
-  var backdrop = document.getElementById('abu-backdrop');
-  var launcher = document.getElementById('abu-launcher');
-  var stateMsg = document.getElementById('abu-state-msg');
-  var msgs = document.getElementById('abu-msgs');
-  var form = document.getElementById('abu-form');
-  var input = document.getElementById('abu-input');
-  var stageImgs = document.querySelectorAll('[data-abu-state]');
-
-  var FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-  /* ================= 5-STATE CHARACTER HEADER ================= */
+  /* ================= GROUNDED KNOWLEDGE ENGINE ================= */
 
   var STATES = {
-    greeting: 'Welcome! Ask me about Alaa\'s projects, architecture decisions, or the original ' +
-      'PersonalBrandingAgent RAG + SQLite codebase.',
-    idle: 'Listening — pick a prompt chip or type a question.',
-    thinking: 'Matching your question against verified portfolio evidence...',
-    explaining: 'Grounded response matched to verified portfolio & repository facts.',
+    greeting: 'Welcome! Ask about Alaa\'s projects, architecture decisions, or the PersonalBrandingAgent codebase.',
+    idle: 'Ready — pick a prompt chip or type a question.',
+    thinking: 'Matching your question against verified portfolio facts...',
+    explaining: 'Grounded response matched to verified portfolio facts.',
     uncertain: 'Out of verified scope — deterministic guardrail active.'
   };
 
-  var GREETING_HOLD_MS = 2200;
-  var THINKING_MS = 600;
-
-  var state = 'greeting';
-  var greetTimer = null;
-  var thinkTimer = null;
-  var lastOpener = null;
-  var pending = false;
-
-  function setState(name) {
-    state = name;
-    for (var i = 0; i < stageImgs.length; i++) {
-      var img = stageImgs[i];
-      img.classList.toggle('active', img.getAttribute('data-abu-state') === name);
-    }
-    if (stateMsg) stateMsg.textContent = STATES[name];
-    drawer.setAttribute('aria-busy', name === 'thinking' ? 'true' : 'false');
-    if (input) input.disabled = name === 'thinking';
-  }
-
-  /* ================= GROUNDED KNOWLEDGE ENGINE ================= */
-
   var UNCERTAIN = {
     text: 'Out of verified scope — deterministic guardrail active. My knowledge base covers only Alaa\'s ' +
-      'verified portfolio and GitHub specs; I won\'t guess beyond them — that is the same fail-closed ' +
+      'verified portfolio and repository facts; I won\'t guess beyond them — that is the same fail-closed ' +
       'philosophy his systems ship with.',
     suggests: [
       'How are you (Abu Prompt) architected?',
-      'How did Alaa achieve 130/130 RAG citations?',
+      'How is Clinical Guidance Q&A evaluated?',
       'What makes Quizey concurrency-safe?'
     ]
   };
@@ -106,9 +60,7 @@
     'education', 'academic', 'academic background', 'degree', 'bachelor', 'bachelors',
     'b s', 'management information systems', 'mis', 'modern academy', 'university',
     'college', 'study', 'studied', 'certificate', 'certificates', 'certification',
-    'certifications', 'credential', 'credentials', 'course', 'courses', 'coursera',
-    'ibm', 'packt', 'vanderbilt', 'manara', 'training', 'bootcamp',
-    'system design certificate', 'devops training'
+    'certifications', 'credential', 'credentials', 'course', 'courses', 'training', 'bootcamp'
   ];
 
   var DEPLOYMENT_TERMS = [
@@ -118,10 +70,18 @@
   ];
 
   var CLINICAL_RAG_TERMS = [
-    'ng217', 'nice', 'clinical rag', 'grounded clinical rag', 'clinical guideline'
+    'ng217', 'nice', 'clinical rag', 'grounded clinical rag', 'clinical guideline',
+    'clinical guidance', 'clinical q a', 'clinical qa'
   ];
 
   var QUIZEY_TERMS = ['quizey'];
+
+  var RESUME_ASSISTANT_TERMS = [
+    'resume assistant', 'résumé assistant', 'resume tailoring', 'tailoring a resume',
+    'pdf checks', 'factual grounding'
+  ];
+
+  var JOURNEY_TERMS = ['journey', 'timeline', 'alx', 'military service'];
 
   var SKILL_CONTEXT_TERMS = ['skills', 'stack', 'technologies', 'technology', 'does alaa know', 'alaa use'];
 
@@ -176,7 +136,7 @@
 
   var PORTFOLIO_CONTEXT_TERMS = [
     'alaa', 'abu prompt', 'abu', 'personalbrandingagent', 'quizey', 'ng217', 'nice',
-    'clinical rag'
+    'clinical rag', 'clinical guidance', 'resume assistant'
   ];
 
   var NON_CODING_WRITING_TERMS = [
@@ -187,48 +147,56 @@
   var CODE_REVIEW_MARKERS = ['this code', 'my code', 'code snippet', 'pull request'];
 
   var ABU_ARCHITECTURE = {
-    text: 'The portfolio companion you are using is a dependency-free JavaScript intent router over verified ' +
-      'answer templates. The original PersonalBrandingAgent behind Abu Prompt is a scheduled Python system: ' +
-      'its curated core is version-controlled Markdown, with configurable chunking defaults of 1,000 ' +
-      'characters and 200 overlap, local all-MiniLM-L6-v2 embeddings, and persistent Chroma storage. Generic ' +
-      'retrieval fuses dense and BM25 ranks with Reciprocal Rank Fusion (k=60); scheduled branding instead ' +
-      'builds a category-stratified 12-document evidence budget plus guidance. Operational state uses ' +
-      'SQLite/WAL, forward-only migrations, and database constraints around workflow, intent, and publication ' +
-      'state. Gemini model selection is configuration-driven and structured outputs are schema-enforced.',
-    cites: [['Abu Prompt project', '#projects'], ['Engineering signature', '#signature'], ['Skills', '#skills']]
+    intent: 'abu-architecture',
+    text: 'This portfolio companion is a dependency-free JavaScript intent router over verified answer templates. ' +
+      'The original PersonalBrandingAgent behind Abu Prompt is a scheduled Python system: its curated core is ' +
+      'version-controlled Markdown, with configurable chunking defaults of 1,000 characters and 200 overlap, ' +
+      'local all-MiniLM-L6-v2 embeddings, and persistent Chroma storage. Generic retrieval fuses dense and BM25 ' +
+      'ranks with Reciprocal Rank Fusion (k=60); scheduled branding instead builds a category-stratified ' +
+      '12-document evidence budget plus guidance. Operational state uses SQLite/WAL, forward-only migrations, ' +
+      'and database constraints around workflow, intent, and publication state.',
+    cites: [['Engineering notes', '#journal'], ['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
   };
 
   var COMPANION_IMPLEMENTATION = {
+    intent: 'companion-implementation',
     text: 'This in-page companion is intentionally local and deterministic: dependency-free JavaScript ' +
-      'normalizes each question, applies high-specificity intent and safety rules, and selects a verified ' +
-      'answer template. It does not call Chroma, SQLite, Gemini, or any remote model in the browser. Those ' +
-      'systems belong to the original scheduled PersonalBrandingAgent represented by Abu Prompt.',
-    cites: [['Companion', '#hero'], ['Abu Prompt project', '#projects'], ['Engineering signature', '#signature']]
+      'normalizes each question, applies explicit intent and safety rules, and selects a verified answer ' +
+      'template. It does not call Chroma, SQLite, Gemini, or any remote model in the browser. Those systems ' +
+      'belong to the original scheduled PersonalBrandingAgent represented by Abu Prompt.',
+    cites: [['Engineering notes', '#journal'], ['Decision simulator', 'dialog:simulator-dialog']]
   };
 
   var DEPLOYMENT = {
     intent: 'deployment',
     keys: DEPLOYMENT_TERMS,
-    text: 'Project 1 — Grounded Clinical RAG over NICE NG217 — has its FastAPI stack containerized with Docker ' +
-      'and Docker Compose. The portfolio documents containerization, not a completed public production host ' +
-      'or live deployment; production deployment and observability remain roadmap items. Docker/Compose and ' +
-      'AWS EC2 are also listed in Alaa\'s DevOps skill set.',
-    cites: [['Containerized RAG', '#projects'], ['DevOps skills', '#skills'], ['Deployment roadmap', '#vision']]
+    text: 'Clinical Guidance Q&A over NICE NG217 exposes its FastAPI retrieval and generation workflow via ' +
+      'Docker and Docker Compose. It is documented as a containerized research and engineering prototype, not a ' +
+      'publicly hosted clinical decision tool.',
+    cites: [['Clinical Guidance Q&A', 'dialog:clinical'], ['Engineering log', 'journal.html']]
   };
 
   var KB = [
     DEPLOYMENT,
     {
+      intent: 'resume-assistant',
+      keys: RESUME_ASSISTANT_TERMS,
+      text: 'Resume Assistant focuses on evidence-grounded, job-specific résumé preparation: it selects relevant ' +
+        'experience for a job, checks factual support against the source profile, and uses local document ' +
+        'rendering and PDF validation gates to preserve content and layout. The core implementation is private ' +
+        'and a public showcase is being prepared.',
+      cites: [['Resume Assistant', '#resume-project'], ['Read case study', 'dialog:resume-case']]
+    },
+    {
       intent: 'abu-duplicates',
       keys: ['duplicate', 'duplicates', 'repost', 'overuse', 'publish', 'publishing', 'scheduled',
         'scheduler', 'autonomous', 'cron', 'double'],
-      text: 'The active default workflow checks exact SHA-256 duplicates and 14-day topic, project, and ' +
-        'evidence overuse. A cosine near-duplicate detector (threshold >= 0.90 over up to 50 records from the ' +
-        'same 14-day window) exists in the codebase, but it is not active until an embedder is wired into ' +
-        'production. SQLite ' +
-        'enforces one non-failed intent per content hash and one publication per intent, while a per-workflow ' +
-        'lock prevents overlapping branding invocations from entering together.',
-      cites: [['Abu Prompt project', '#projects'], ['Engineering trade-offs', '#mind']]
+      text: 'In PersonalBrandingAgent, the active default workflow checks exact SHA-256 duplicates and 14-day ' +
+        'topic, project, and evidence overuse. A cosine near-duplicate detector (threshold >= 0.90 over up to ' +
+        '50 records from the same 14-day window) exists in the codebase, but is inactive until an embedder is ' +
+        'wired into production. SQLite enforces one non-failed intent per content hash and one publication per ' +
+        'intent, while a per-workflow lock prevents overlapping runs from colliding.',
+      cites: [['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
     },
     {
       intent: 'abu-guardrails',
@@ -237,115 +205,108 @@
       text: 'Nothing ships until deterministic gates pass: citation exists, cited evidence available, evidence ' +
         'state strong enough, references validated — plus GUIDANCE_AS_EVIDENCE (positioning docs are guidance, ' +
         'not evidence) and the corpus\'s never-infer rules. Wording findings can revise; evidence and provenance ' +
-        'failures reject. The advisory judge can request revision but cannot turn a deterministic failure into a ' +
-        'pass or issue terminal rejection; publish still requires a deterministic verified result.',
-      cites: [['Philosophy', '#philosophy'], ['Abu Prompt project', '#projects'],
-        ['Engineering trade-offs', '#mind']]
+        'failures reject. An advisory judge can request revision but cannot turn a deterministic failure into a ' +
+        'pass.',
+      cites: [['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
     },
     {
       intent: 'clinical-rag',
-      keys: ['130', 'citations', 'citation', 'ng217', 'nice', 'clinical', 'guideline',
-        'grounded rag', 'clinical rag'],
-      text: 'Project 1 is an end-to-end Grounded Clinical RAG system over NICE NG217: dense retrieval plus ' +
-        'BM25 fused with RRF, cross-encoder reranking, LLM generation through FastAPI, and deterministic ' +
-        'citation validation. Evaluation reports 85% Precision@1, 87.9% MRR, 100% candidate recall, 100% ' +
-        'grounded responses, 130/130 traceable citations, and 75% answer correctness.',
-      cites: [['Clinical RAG', '#projects'], ['Hackathon experience', '#experience'], ['Evaluation log', '#log']]
+      keys: ['precision', 'mrr', 'holdout', 'citations', 'citation', 'ng217', 'nice', 'clinical', 'guideline',
+        'grounded rag', 'clinical rag', 'clinical guidance'],
+      text: 'Clinical Guidance Q&A is a research and engineering prototype over the NICE NG217 clinical ' +
+        'guideline. Hybrid dense and BM25 retrieval finds candidate evidence and a cross-encoder reranks it; ' +
+        'generated claims link to source chunks and page metadata, and deterministic checks validate citations. ' +
+        'The benchmark improves from 35% to 85% Precision@1 with 87.9% MRR, and the independent holdout reports ' +
+        '81.5% Precision@1. These are retrieval metrics, not clinical outcome or answer-accuracy measures.',
+      cites: [['Clinical Guidance Q&A', '#clinical-project'], ['Read case study', 'dialog:clinical'], ['Decision simulator', 'dialog:simulator-dialog']]
     },
     {
       intent: 'quizey',
       keys: ['quizey', 'exam', 'submission', 'submissions', 'submit', 'race', 'concurrency', 'concurrent',
-        'idempotency', 'rbac', 'grading'],
-      text: 'One-time submission is a database invariant: database-backed idempotency keys inside atomic ' +
-        'transactions, frozen attempt papers, and copy-on-write exam versioning — correctness never depends on ' +
-        'the client behaving itself. JWT revocation lives in Redis with expiration-aware TTLs and fails closed ' +
-        'during cache outages. Race conditions and the fail-closed path itself are covered in the 1,100+ ' +
-        'automated tests. AI features are planned for Phase 3; they are not in the current backend.',
-      cites: [['Quizey case study', '#quizey'], ['Flagship projects', '#projects'], ['Builder\'s log', '#log']]
+        'idempotency', 'rbac', 'grading', 'redis', 'fail closed', 'revocation'],
+      text: 'Quizey is a Python REST API for question banks, assessment publishing, immutable exam attempts, ' +
+        'grading, and results — backed by 1,100+ automated tests. Published assessments use copy-on-write ' +
+        'revisions so a student already taking an exam keeps the original paper. Database-backed idempotency ' +
+        'keys, atomic transactions, and frozen attempt papers protect retries from grading twice, and ' +
+        'Redis-backed JWT revocation fails closed during cache outages. Independent learning and AI-powered ' +
+        'feedback are planned experiences, not shipped features.',
+      cites: [['Quizey', '#quizey-project'], ['Read case study', 'dialog:quizey'], ['Engineering notes', '#journal']]
     },
     {
       intent: 'evaluation',
-      keys: ['evaluation', 'evaluate', 'metrics', 'precision', 'mrr', 'harness', 'measured', 'judge'],
-      text: 'A fixed evaluation harness, run before and after every change: retrieval — Precision@1, MRR, ' +
-        'candidate recall; generation — Groundedness and Answer Correctness, with an advisory LLM-as-a-judge ' +
-        'next to the deterministic checks. Baselines from the clinical pipeline: 85% P@1, 87.9% MRR, 75% ' +
-        'Answer Correctness — improvements are numbers, not vibes.',
-      cites: [['Signature experience', '#signature'], ['Builder\'s log', '#log']]
+      keys: ['evaluation', 'evaluate', 'metrics', 'harness', 'measured', 'benchmark', 'judge'],
+      text: 'Evaluation measures retrieval changes against fixed benchmarks rather than spot checks. For Clinical ' +
+        'Guidance Q&A over NICE NG217, the benchmark improves from 35% to 85% Precision@1 with 87.9% MRR, and ' +
+        'the independent holdout reports 81.5% Precision@1 — explicitly tracked as retrieval metrics alongside ' +
+        'deterministic citation checks, not clinical outcome or answer-accuracy claims.',
+      cites: [['Clinical Guidance Q&A', 'dialog:clinical'], ['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
     },
     {
       intent: 'skills',
       keys: ['skills', 'stack', 'technologies', 'technology', 'fastapi', 'flask', 'langchain', 'python',
         'bm25', 'rrf', 'chroma', 'embedding', 'embeddings', 'reranking', 'sqlalchemy', 'sqlmodel',
-        'pydantic', 'redis', 'mysql', 'postgresql', 'mongodb', 'sqlite', 'pytest', 'aws', 'ec2',
-        'linux', 'git', 'github'],
-      text: 'Four clusters: AI & RAG (hybrid dense + BM25 + RRF, cross-encoder reranking, Chroma, embeddings, ' +
-        'prompt engineering, citation validation); agentic systems (LangChain, LangGraph, CrewAI, tool calling, ' +
-        'ReAct, stateful workflows); backend (Python, FastAPI, Flask, SQLAlchemy, JWT & RBAC, Redis, ' +
-        'MySQL/PostgreSQL, SQLite, atomic transactions, idempotency); reliability & DevOps (pytest, retrieval ' +
-        'evaluation, deterministic validation, LLM-as-a-judge, Docker, AWS EC2, Linux, Git).',
-      cites: [['Skills', '#skills']]
+        'pydantic', 'mysql', 'postgresql', 'mongodb', 'sqlite', 'pytest', 'linux', 'git', 'github'],
+      text: 'Alaa\'s work spans Python backend engineering (REST APIs, FastAPI, Flask, SQLAlchemy, relational ' +
+        'databases, Redis, atomic transactions, idempotency, automated testing with pytest) and applied AI ' +
+        'engineering (hybrid dense + BM25 retrieval, Reciprocal Rank Fusion, cross-encoder reranking, ' +
+        'deterministic citation and factual-grounding checks, and stateful agent workflows).',
+      cites: [['Selected work', '#projects'], ['Decision simulator', 'dialog:simulator-dialog']]
     },
     {
       intent: 'experience',
-      keys: ['experience', 'hackathon', 'creativa', 'team lead', 'career', 'alx', 'worked'],
-      text: 'Team Lead of a 5-person cross-functional team at the Creativa AI Hackathon — 40+ hours to a ' +
-        'clinical RAG system on NICE NG217, owning architecture, the FastAPI backend, hybrid retrieval, and ' +
-        'evaluation: 85% P@1, 87.9% MRR, 130/130 citations. Before that, ALX Africa\'s 12-month Software ' +
-        'Engineering programme — nine months full-stack, three months backend — certified Sep 2024.',
-      cites: [['Experience', '#experience'], ['Flagship projects', '#projects']]
+      keys: ['experience', 'journey', 'timeline', 'career', 'alx', 'military', 'worked', 'hackathon'],
+      text: 'Journey: 2023–2024 ALX Africa (Software Engineering, backend specialization); 2024–2026 Military ' +
+        'service completed; 2026–Present independent software and AI engineering projects, including Quizey, ' +
+        'Clinical Guidance Q&A over NICE NG217, and Resume Assistant.',
+      cites: [['My journey', '#journey'], ['Selected work', '#projects']]
     },
     {
       intent: 'education',
       keys: EDUCATION_TERMS,
-      text: 'Academic background: B.S. in Management Information Systems from Modern Academy, Oct 2019 to ' +
-        'Jul 2023. The portfolio features seven professional credential cards: six completed and the IBM RAG ' +
-        'and Agentic AI Professional Certificate in progress (7/10 courses, expected Nov 2026). Completed ' +
-        'featured credentials cover LangChain/LangGraph, DevOps, FastAPI/backend, Python agentic AI, system ' +
-        'design, and ALX backend engineering; additional certificates and credentials are also listed.',
-      cites: [['Education and certificates', '#certs']]
+      text: 'Alaa holds a B.S. in Management Information Systems from Modern Academy and completed ALX Africa\'s ' +
+        'Software Engineering program with a backend specialization (2023–2024).',
+      cites: [['My journey', '#journey'], ['Engineering log', 'journal.html']]
     },
     {
       intent: 'contact',
-      keys: ['contact', 'hiring', 'hire', 'email', 'reach', 'resume', 'cv', 'phone', 'available'],
-      text: 'Channels: alaabadawii404@gmail.com · +20 102 917 1634 · linkedin.com/in/alaabadawii · ' +
-        'github.com/AlaaBadawii — and the resume PDF is one click away in the hero. Available for AI and ' +
-        'backend roles; usually replies within 24 hours.',
-      cites: [['Contact', '#contact'], ['Hero', '#hero']]
+      keys: ['contact', 'hiring', 'hire', 'email', 'reach', 'linkedin', 'talk'],
+      text: 'You can reach Alaa at alaabadawii404@gmail.com, on GitHub (github.com/AlaaBadawii), or on ' +
+        'LinkedIn (linkedin.com/in/alaabadawii).',
+      cites: [['Let\'s talk', '#contact']]
     },
     {
       intent: 'projects',
-      keys: ['projects', 'project', 'flagship', 'flagships', 'portfolio'],
-      text: 'Three flagships: (1) Grounded Clinical RAG over NICE NG217 — 85% P@1, 130/130 traceable ' +
-        'citations, FastAPI + Docker; (2) Quizey — AI-first assessment platform, 1,100+ automated tests, ' +
-        'idempotent grading, fail-closed auth; (3) Abu Prompt — the autonomous branding agent that became me: ' +
-        'Chroma RAG, SQLite state, deterministic pre-publish guardrails, published end-to-end through LinkedIn.',
-      cites: [['Flagship projects', '#projects'], ['Quizey case study', '#quizey']]
+      keys: ['projects', 'project', 'selected work', 'work', 'flagship', 'flagships', 'portfolio'],
+      text: 'Selected work features three projects: (1) Quizey — Python assessment API with copy-on-write ' +
+        'revisions, idempotent grading, and 1,100+ automated tests; (2) Clinical Guidance Q&A — hybrid dense + ' +
+        'BM25 retrieval over NICE NG217 reaching 35% to 85% Precision@1 (81.5% independent holdout); and (3) ' +
+        'Resume Assistant — evidence-grounded résumé preparation with factual checks and PDF validation gates ' +
+        '(private core, public showcase in preparation). More experiments live on GitHub.',
+      cites: [['Selected work', '#projects'], ['Quizey', 'dialog:quizey'], ['Clinical Guidance Q&A', 'dialog:clinical']]
     },
     {
       intent: 'about',
-      keys: ['alaa', 'badawii', 'who is alaa', 'about alaa'],
-      text: 'Alaa Badawii — Software & AI Engineer in Cairo, Egypt: production-grade RAG pipelines, agentic ' +
-        'systems, and high-reliability Python backends. Led a 5-person hackathon team to 130/130 clinical ' +
-        'citations, is building Quizey\'s 1,100+ test backend, and ships autonomous agents — like me. ' +
-        'Available for AI and backend roles.',
-      cites: [['About', '#about'], ['Contact', '#contact']]
+      keys: ['alaa', 'badawii', 'who is alaa', 'about alaa', 'values', 'hobbies', 'egypt'],
+      text: 'Alaa Badawii is a software and AI engineer from Egypt focused on solving real problems and building ' +
+        'reliable systems that last and earn trust. His guiding principles: build things that last, be realistic ' +
+        'about what we can deliver, and deliver on time without cutting corners. Away from work, he enjoys the ' +
+        'gym, cooking, football, anime, and PlayStation.',
+      cites: [['A little about me', '#about'], ['My journey', '#journey']]
     },
     {
       intent: 'abu-identity',
       keys: ['who are you', 'what are you', 'what is abu prompt', 'who is abu prompt', 'your name', 'yourself'],
-      text: 'I\'m Abu Prompt — born as Alaa\'s autonomous RAG branding agent (PersonalBrandingAgent), now the ' +
+      text: 'I\'m Abu Prompt — born as Alaa\'s autonomous branding agent (PersonalBrandingAgent), now the ' +
         'grounded knowledge companion for this portfolio. This browser companion is a deterministic JavaScript ' +
-        'router; the original agent is the scheduled Python RAG system. I answer only from verified portfolio ' +
-        'and repository facts; outside that scope I refuse rather than hallucinate.',
-      cites: [['Flagship projects', '#projects'], ['Hero', '#hero']]
+        'router; I answer only from verified portfolio and repository facts and refuse outside that scope.',
+      cites: [['Selected work', '#projects'], ['Engineering notes', '#journal']]
     },
     {
       intent: 'greeting',
       keys: ['hello', 'hi', 'hey', 'greetings', 'salam', 'thank you', 'thanks'],
-      text: 'Welcome! Ask me about Alaa\'s projects, architecture decisions, metrics, or the original ' +
-        'PersonalBrandingAgent RAG + SQLite codebase — every answer stays within verified portfolio and ' +
-        'repository facts.',
-      cites: [['Flagship projects', '#projects']]
+      text: 'Welcome! Ask me about Quizey, Clinical Guidance Q&A, Resume Assistant, Alaa\'s journey, or how ' +
+        'Abu Prompt is architected — every answer stays within verified portfolio facts.',
+      cites: [['Selected work', '#projects'], ['Engineering notes', '#journal']]
     }
   ];
 
@@ -404,8 +365,10 @@
     if (asksForOffTopicCoding(padded)) return null;
     if (hasAny(padded, EDUCATION_TERMS)) return entryForIntent('education');
     if (hasAny(padded, DEPLOYMENT_TERMS)) return DEPLOYMENT;
+    if (hasAny(padded, RESUME_ASSISTANT_TERMS)) return entryForIntent('resume-assistant');
     if (hasAny(padded, QUIZEY_TERMS)) return entryForIntent('quizey');
     if (hasAny(padded, CLINICAL_RAG_TERMS)) return entryForIntent('clinical-rag');
+    if (hasAny(padded, JOURNEY_TERMS)) return entryForIntent('experience');
     if (asksAboutCompanionImplementation(padded)) return COMPANION_IMPLEMENTATION;
     if (asksAboutAbuArchitecture(padded)) return ABU_ARCHITECTURE;
     if (hasAny(padded, COMPANION_IDENTITY_PHRASES)) return entryForIntent('abu-identity');
@@ -417,6 +380,7 @@
     var tied = false;
     for (var i = 0; i < KB.length; i++) {
       var entry = KB[i];
+      if (!entry.keys) continue;
       var score = 0;
       for (var k = 0; k < entry.keys.length; k++) {
         var key = normalize(entry.keys[k]).trim();
@@ -431,6 +395,46 @@
       }
     }
     return tied ? null : best;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      answerFor: answerFor,
+      KB: KB,
+      ABU_ARCHITECTURE: ABU_ARCHITECTURE,
+      COMPANION_IMPLEMENTATION: COMPANION_IMPLEMENTATION,
+      UNCERTAIN: UNCERTAIN
+    };
+  }
+
+  if (typeof document === 'undefined') return;
+
+  /* ================= DIALOG UI ================= */
+
+  var dialog = document.getElementById('abu-dialog');
+  if (!dialog) return;
+
+  var stateMsg = document.getElementById('abu-state-msg');
+  var dot = dialog.querySelector('[data-abu-dot]');
+  var msgs = document.getElementById('abu-msgs');
+  var form = document.getElementById('abu-form');
+  var input = document.getElementById('abu-input');
+
+  var GREETING_HOLD_MS = 2200;
+  var THINKING_MS = 600;
+
+  var state = 'greeting';
+  var greetTimer = null;
+  var thinkTimer = null;
+  var lastOpener = null;
+  var pending = false;
+
+  function setState(name) {
+    state = name;
+    if (stateMsg) stateMsg.textContent = STATES[name];
+    if (dot) dot.setAttribute('data-state', name);
+    dialog.setAttribute('aria-busy', name === 'thinking' ? 'true' : 'false');
+    if (input) input.disabled = name === 'thinking';
   }
 
   function escapeHtml(s) {
@@ -467,10 +471,18 @@
       return;
     }
     setState('explaining');
-    var b = escapeHtml(res.text) + '<div class="abu-cites">';
+    var b = '<p>' + escapeHtml(res.text) + '</p><div class="abu-cites">';
     for (var c = 0; c < res.cites.length; c++) {
-      b += '<a class="abu-cite" href="' + res.cites[c][1] + '" data-abu-cite>' +
-        escapeHtml(res.cites[c][0]) + '</a>';
+      var label = res.cites[c][0];
+      var target = res.cites[c][1];
+      if (target.indexOf('dialog:') === 0) {
+        b += '<button type="button" class="abu-cite" data-abu-open-dialog="' +
+          escapeHtml(target.slice(7)) + '">' + escapeHtml(label) + ' ↗</button>';
+      } else {
+        b += '<a class="abu-cite" href="' + escapeHtml(target) + '"' +
+          (target.charAt(0) === '#' ? ' data-abu-cite' : '') + '>' +
+          escapeHtml(label) + ' ↗</a>';
+      }
     }
     appendMsg('bot', b + '</div>');
   }
@@ -489,88 +501,71 @@
     }, THINKING_MS);
   }
 
-  /* ================= DRAWER OPEN / CLOSE (focus management) ================= */
-
-  function openDrawer(opener) {
+  function openDialog(opener) {
     lastOpener = opener || null;
-    drawer.hidden = false;
-    if (backdrop) backdrop.hidden = false;
-    if (launcher) {
-      launcher.hidden = true;
-      launcher.setAttribute('aria-expanded', 'true');
+    if (window.__portfolioModal) {
+      window.__portfolioModal.open(dialog, opener);
+    } else if (!dialog.open && typeof dialog.showModal === 'function') {
+      dialog.showModal();
     }
-    if (lastOpener) lastOpener.setAttribute('aria-expanded', 'true');
     clearTimeout(greetTimer);
     if (pending) {
       setState('thinking');
-      drawer.focus();
       return;
     }
     setState('greeting');
-    if (input) input.focus();
+    if (input) input.focus({ preventScroll: true });
     greetTimer = setTimeout(function () {
       if (state === 'greeting') setState('idle');
     }, GREETING_HOLD_MS);
   }
 
-  function closeDrawer(restoreFocus) {
+  function closeDialog(restoreFocus, onClosed) {
     if (restoreFocus === undefined) restoreFocus = true;
-    drawer.hidden = true;
-    if (backdrop) backdrop.hidden = true;
-    if (launcher) {
-      launcher.hidden = false;
-      launcher.setAttribute('aria-expanded', 'false');
-    }
     clearTimeout(greetTimer);
-    if (lastOpener) lastOpener.setAttribute('aria-expanded', 'false');
-    if (restoreFocus && lastOpener && typeof lastOpener.focus === 'function') lastOpener.focus();
+    if (window.__portfolioModal) {
+      window.__portfolioModal.close(dialog, !restoreFocus, onClosed);
+    } else if (dialog.open) {
+      dialog.close();
+      if (restoreFocus && lastOpener && typeof lastOpener.focus === 'function') {
+        lastOpener.focus({ preventScroll: true });
+      }
+      if (typeof onClosed === 'function') onClosed();
+    }
     lastOpener = null;
   }
 
-  function isOpen() {
-    return !drawer.hidden;
-  }
-
-  function onKeydown(e) {
-    if (!isOpen()) return;
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      closeDrawer();
-      return;
-    }
-    if (e.key === 'Tab') {
-      var all = drawer.querySelectorAll(FOCUSABLE);
-      var f = [];
-      for (var i = 0; i < all.length; i++) {
-        if (!all[i].disabled) f.push(all[i]);
-      }
-      if (!f.length) return;
-      var first = f[0];
-      var last = f[f.length - 1];
-      var active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !drawer.contains(active)) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (active === last || !drawer.contains(active)) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  }
+  dialog.addEventListener('cancel', function () {
+    clearTimeout(greetTimer);
+  });
 
   document.addEventListener('click', function (e) {
     var openBtn = e.target.closest('[data-abu-open]');
     if (openBtn) {
-      openDrawer(openBtn);
+      openDialog(openBtn);
       return;
     }
     var askBtn = e.target.closest('[data-abu-ask]');
     if (askBtn) {
       var q = askBtn.getAttribute('data-abu-ask');
-      if (!isOpen()) openDrawer(askBtn);
+      if (!dialog.open) openDialog(askBtn);
       ask(q);
+      return;
+    }
+    var dlgCite = e.target.closest('[data-abu-open-dialog]');
+    if (dlgCite) {
+      var targetId = dlgCite.getAttribute('data-abu-open-dialog');
+      var targetDialog = targetId ? document.getElementById(targetId) : null;
+      var openerForTarget = lastOpener;
+      if (targetDialog && window.__portfolioModal) {
+        window.__portfolioModal.open(targetDialog, openerForTarget);
+        closeDialog(false);
+      } else {
+        closeDialog(false);
+        if (targetDialog && typeof targetDialog.showModal === 'function') {
+          targetDialog.showModal();
+        }
+      }
       return;
     }
     var cite = e.target.closest('[data-abu-cite]');
@@ -578,28 +573,26 @@
       e.preventDefault();
       var href = cite.getAttribute('href') || '';
       if (href.charAt(0) === '#') {
-        var target = document.getElementById(href.slice(1));
-        if (target && target.scrollIntoView) {
-          var reduce = window.matchMedia &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-          target.setAttribute('tabindex', '-1');
-          if (window.history && typeof window.history.replaceState === 'function') {
-            window.history.replaceState(null, '', href);
+        closeDialog(false, function () {
+          if (window.__portfolioModal && typeof window.__portfolioModal.scrollToHash === 'function') {
+            window.__portfolioModal.scrollToHash(href, true);
+          } else {
+            var target = document.getElementById(href.slice(1));
+            if (target && target.scrollIntoView) {
+              var reduce = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              target.setAttribute('tabindex', '-1');
+              target.focus({ preventScroll: true });
+            }
           }
-          closeDrawer(false);
-          target.focus({ preventScroll: true });
-        } else {
-          closeDrawer();
-        }
+        });
       }
       return;
     }
     var closeBtn = e.target.closest('[data-abu-close]');
-    if (closeBtn) closeDrawer();
+    if (closeBtn) closeDialog(true);
   });
-
-  document.addEventListener('keydown', onKeydown);
 
   if (form) {
     form.addEventListener('submit', function (e) {

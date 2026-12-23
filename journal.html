@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf2e9">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<meta name="description" content="Engineering log by Alaa Badawii — decisions, trade-offs, and outcomes from Quizey, Clinical Guidance Q&amp;A, and foundational software engineering work.">
+<title>Engineering Log — Alaa Badawii</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="interior.css">
+<link rel="stylesheet" href="features.css">
+<noscript><style>.log-filters{display:none}</style></noscript>
+</head>
+<body>
+<div class="page">
+  <header class="subpage-header">
+    <a class="subpage-back" href="index.html">← Back to portfolio</a>
+    <nav class="subpage-nav" aria-label="Secondary navigation">
+      <a href="index.html#projects">Work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+  <main class="subpage-main" id="log">
+    <h1 class="editorial-title">Engineering log.</h1>
+    <div class="yellow-rule" aria-hidden="true"></div>
+    <p class="subpage-lead">Decisions, trade-offs, and outcomes from the work itself.</p>
+
+    <div class="log-filters" role="group" aria-label="Filter the engineering log">
+      <button type="button" class="log-filter active" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="log-filter" data-filter="ai" aria-pressed="false">AI &amp; RAG</button>
+      <button type="button" class="log-filter" data-filter="backend" aria-pressed="false">Backend</button>
+      <button type="button" class="log-filter" data-filter="reliability" aria-pressed="false">Reliability</button>
+      <button type="button" class="log-filter" data-filter="learning" aria-pressed="false">Learning</button>
+    </div>
+    <p class="log-count" id="log-count" aria-live="polite">Showing 7 of 7 entries</p>
+
+    <div class="log-list" id="log-list">
+      <article class="log-entry" data-category="ai">
+        <div class="log-meta"><time datetime="2026-08">Aug 2026</time><span class="log-cat">AI &amp; RAG</span></div>
+        <h2 class="log-title">Hybrid retrieval over the NICE NG217 guideline</h2>
+        <p class="log-text">When building the Clinical Guidance Q&amp;A prototype over NICE NG217, the key architecture decision was hybrid retrieval — fusing dense vectors with BM25 lexical search via Reciprocal Rank Fusion and cross-encoder reranking — rather than betting the whole system on a single retrieval method.</p>
+        <div class="log-outcome"><span class="log-outcome-label">Outcome</span>35% → 85% Precision@1 · 87.9% MRR (benchmark) · 81.5% Precision@1 (independent holdout)</div>
+      </article>
+
+      <article class="log-entry" data-category="backend reliability">
+        <div class="log-meta"><time datetime="2026">2026</time><span class="log-cat">Backend · Reliability</span></div>
+        <h2 class="log-title">The submission that arrived twice</h2>
+        <p class="log-text">When a student clicks submit twice — or a retry fires after a timeout — the exam must be graded exactly once. I placed the guarantee at the database level: database-backed idempotency keys, atomic transactions, copy-on-write revisions, and frozen attempt papers, so correctness never depends on the client behaving itself.</p>
+        <div class="log-outcome"><span class="log-outcome-label">Outcome</span>Duplicate submissions return the saved result or report in-progress · covered across 1,100+ automated tests</div>
+      </article>
+
+      <article class="log-entry" data-category="backend reliability">
+        <div class="log-meta"><time datetime="2026">2026</time><span class="log-cat">Backend · Reliability</span></div>
+        <h2 class="log-title">Choosing to fail closed</h2>
+        <p class="log-text">JWT revocation relies on Redis. When the cache is unreachable, do you fail open — letting requests through whose revocation status is unknown — or fail closed and reject them? I fail closed, with expiration-aware TTLs, because a few rejected requests cost far less than honoring a revoked token.</p>
+        <div class="log-outcome"><span class="log-outcome-label">Outcome</span>Fail-closed security behavior · supported by expiration-aware TTLs and outage tests</div>
+      </article>
+
+      <article class="log-entry" data-category="ai">
+        <div class="log-meta"><time datetime="2026">2026</time><span class="log-cat">AI &amp; RAG</span></div>
+        <h2 class="log-title">Grounded or nothing</h2>
+        <p class="log-text">An answer that sounds right but points to no source is worse than no answer. In Clinical Guidance Q&amp;A, generated claims link back to source chunks and page metadata, and deterministic checks validate citations before a response is accepted.</p>
+        <div class="log-outcome"><span class="log-outcome-label">Outcome</span>Deterministic citation validation in code · research/engineering prototype over NICE NG217</div>
+      </article>
+
+      <article class="log-entry" data-category="ai reliability">
+        <div class="log-meta"><time datetime="2026">2026</time><span class="log-cat">AI · Reliability</span></div>
+        <h2 class="log-title">Building the measuring stick</h2>
+        <p class="log-text">You can't tune what you don't measure. Separating fixed benchmark retrieval metrics from an independent holdout — and stating clearly that Precision@1 and MRR measure retrieval rather than clinical outcomes — keeps every pipeline change grounded in numbers instead of impressions.</p>
+        <div class="log-outcome"><span class="log-outcome-label">Outcome</span>85% P@1 &amp; 87.9% MRR benchmark · 81.5% P@1 independent holdout</div>
+      </article>
+
+      <article class="log-entry" data-category="learning">
+        <div class="log-meta"><time datetime="2023/2024">2023–2024</time><span class="log-cat">Learning</span></div>
+        <h2 class="log-title">Twelve months at the foundations</h2>
+        <p class="log-text">ALX Africa's Software Engineering program with a backend specialization: Python, Flask, SQLAlchemy, MySQL, REST APIs, authentication, Redis caching, and automated test suites — with Linux, Git, and relational database design as daily practice.</p>
+        <div class="log-outcome"><span class="log-outcome-label">Outcome</span>ALX Africa — Software Engineering, backend specialization</div>
+      </article>
+
+      <article class="log-entry" data-category="learning">
+        <div class="log-meta"><time datetime="2026">2026</time><span class="log-cat">Learning</span></div>
+        <h2 class="log-title">Rebuilding RAG by hand</h2>
+        <p class="log-text">Rebuilding retrieval and agentic workflows from first principles rather than copy-pasting templates: structured outputs, hybrid retrieval, local embeddings, stateful orchestration, and deterministic verification gates.</p>
+        <div class="log-outcome"><span class="log-outcome-label">Outcome</span>Applied directly across Clinical Guidance Q&amp;A, Resume Assistant, and PersonalBrandingAgent</div>
+      </article>
+    </div>
+  </main>
+  <footer class="subpage-footer">
+    <div class="footer-end"><span>© 2026 Alaa Badawii</span><a href="index.html">Back to portfolio ←</a></div>
+  </footer>
+</div>
+<script src="journal.js" defer></script>
+</body>
+</html>
