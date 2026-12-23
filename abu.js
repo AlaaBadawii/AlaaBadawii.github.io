@@ -573,14 +573,18 @@
       e.preventDefault();
       var href = cite.getAttribute('href') || '';
       if (href.charAt(0) === '#') {
-        var target = document.getElementById(href.slice(1));
         closeDialog(false, function () {
-          if (target && target.scrollIntoView) {
-            var reduce = window.matchMedia &&
-              window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-            target.setAttribute('tabindex', '-1');
-            target.focus({ preventScroll: true });
+          if (window.__portfolioModal && typeof window.__portfolioModal.scrollToHash === 'function') {
+            window.__portfolioModal.scrollToHash(href, true);
+          } else {
+            var target = document.getElementById(href.slice(1));
+            if (target && target.scrollIntoView) {
+              var reduce = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+              target.setAttribute('tabindex', '-1');
+              target.focus({ preventScroll: true });
+            }
           }
         });
       }

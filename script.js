@@ -181,10 +181,71 @@
     dialog._closeTimer = setTimeout(complete, CLOSE_DURATION_MS + 50);
   }
 
+  function scrollToHash(hash, pushHistory) {
+    if (!hash || hash.charAt(0) !== '#') return;
+    var id = hash.slice(1);
+    var target = id ? document.getElementById(id) : null;
+    if (!target) return;
+
+    var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+
+    if (pushHistory && window.history && typeof window.history.pushState === 'function') {
+      if (window.location.hash !== hash) {
+        window.history.pushState(null, '', hash);
+      }
+    }
+
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: behavior });
+    } else if (typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: behavior, block: 'start' });
+    }
+
+    if (!target.hasAttribute('tabindex')) {
+      target.setAttribute('tabindex', '-1');
+    }
+    try {
+      target.focus({ preventScroll: true });
+    } catch (err) {
+      target.focus();
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest('a[href^="#"]');
+    if (!link || link.hasAttribute('data-abu-cite')) return;
+    var href = link.getAttribute('href');
+    if (!href || href.length < 2) return;
+    var target = document.getElementById(href.slice(1));
+    if (!target) return;
+
+    event.preventDefault();
+    var openDialog = link.closest('dialog[open]');
+    if (openDialog) {
+      closeModal(openDialog, true, function () {
+        scrollToHash(href, true);
+      });
+    } else {
+      scrollToHash(href, true);
+    }
+  });
+
+  window.addEventListener('popstate', function () {
+    var hash = window.location.hash;
+    if (hash && hash.length > 1) {
+      scrollToHash(hash, false);
+    } else {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+  });
+
   window.__portfolioModal = {
     bind: bindDialog,
     open: openModal,
-    close: closeModal
+    close: closeModal,
+    scrollToHash: scrollToHash
   };
 
   document.querySelectorAll('dialog').forEach(bindDialog);

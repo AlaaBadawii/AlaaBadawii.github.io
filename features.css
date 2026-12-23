@@ -13,6 +13,10 @@
   border: 0;
 }
 
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 html.modal-open {
   overflow: hidden;
 }
