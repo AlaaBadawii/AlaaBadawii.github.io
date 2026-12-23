@@ -155,7 +155,7 @@
       'ranks with Reciprocal Rank Fusion (k=60); scheduled branding instead builds a category-stratified ' +
       '12-document evidence budget plus guidance. Operational state uses SQLite/WAL, forward-only migrations, ' +
       'and database constraints around workflow, intent, and publication state.',
-    cites: [['Engineering notes', '#journal'], ['Decision simulator', 'simulator.html'], ['Engineering log', 'journal.html']]
+    cites: [['Engineering notes', '#journal'], ['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
   };
 
   var COMPANION_IMPLEMENTATION = {
@@ -164,7 +164,7 @@
       'normalizes each question, applies explicit intent and safety rules, and selects a verified answer ' +
       'template. It does not call Chroma, SQLite, Gemini, or any remote model in the browser. Those systems ' +
       'belong to the original scheduled PersonalBrandingAgent represented by Abu Prompt.',
-    cites: [['Engineering notes', '#journal'], ['Decision simulator', 'simulator.html']]
+    cites: [['Engineering notes', '#journal'], ['Decision simulator', 'dialog:simulator-dialog']]
   };
 
   var DEPLOYMENT = {
@@ -196,7 +196,7 @@
         '50 records from the same 14-day window) exists in the codebase, but is inactive until an embedder is ' +
         'wired into production. SQLite enforces one non-failed intent per content hash and one publication per ' +
         'intent, while a per-workflow lock prevents overlapping runs from colliding.',
-      cites: [['Decision simulator', 'simulator.html'], ['Engineering log', 'journal.html']]
+      cites: [['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
     },
     {
       intent: 'abu-guardrails',
@@ -207,7 +207,7 @@
         'not evidence) and the corpus\'s never-infer rules. Wording findings can revise; evidence and provenance ' +
         'failures reject. An advisory judge can request revision but cannot turn a deterministic failure into a ' +
         'pass.',
-      cites: [['Decision simulator', 'simulator.html'], ['Engineering log', 'journal.html']]
+      cites: [['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
     },
     {
       intent: 'clinical-rag',
@@ -218,7 +218,7 @@
         'generated claims link to source chunks and page metadata, and deterministic checks validate citations. ' +
         'The benchmark improves from 35% to 85% Precision@1 with 87.9% MRR, and the independent holdout reports ' +
         '81.5% Precision@1. These are retrieval metrics, not clinical outcome or answer-accuracy measures.',
-      cites: [['Clinical Guidance Q&A', '#clinical-project'], ['Read case study', 'dialog:clinical'], ['Decision simulator', 'simulator.html']]
+      cites: [['Clinical Guidance Q&A', '#clinical-project'], ['Read case study', 'dialog:clinical'], ['Decision simulator', 'dialog:simulator-dialog']]
     },
     {
       intent: 'quizey',
@@ -239,7 +239,7 @@
         'Guidance Q&A over NICE NG217, the benchmark improves from 35% to 85% Precision@1 with 87.9% MRR, and ' +
         'the independent holdout reports 81.5% Precision@1 — explicitly tracked as retrieval metrics alongside ' +
         'deterministic citation checks, not clinical outcome or answer-accuracy claims.',
-      cites: [['Clinical Guidance Q&A', 'dialog:clinical'], ['Decision simulator', 'simulator.html'], ['Engineering log', 'journal.html']]
+      cites: [['Clinical Guidance Q&A', 'dialog:clinical'], ['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
     },
     {
       intent: 'skills',
@@ -250,7 +250,7 @@
         'databases, Redis, atomic transactions, idempotency, automated testing with pytest) and applied AI ' +
         'engineering (hybrid dense + BM25 retrieval, Reciprocal Rank Fusion, cross-encoder reranking, ' +
         'deterministic citation and factual-grounding checks, and stateful agent workflows).',
-      cites: [['Selected work', '#projects'], ['Decision simulator', 'simulator.html']]
+      cites: [['Selected work', '#projects'], ['Decision simulator', 'dialog:simulator-dialog']]
     },
     {
       intent: 'experience',
@@ -503,7 +503,9 @@
 
   function openDialog(opener) {
     lastOpener = opener || null;
-    if (!dialog.open && typeof dialog.showModal === 'function') {
+    if (window.__portfolioModal) {
+      window.__portfolioModal.open(dialog, opener);
+    } else if (!dialog.open && typeof dialog.showModal === 'function') {
       dialog.showModal();
     }
     clearTimeout(greetTimer);
@@ -512,7 +514,7 @@
       return;
     }
     setState('greeting');
-    if (input) input.focus();
+    if (input) input.focus({ preventScroll: true });
     greetTimer = setTimeout(function () {
       if (state === 'greeting') setState('idle');
     }, GREETING_HOLD_MS);
@@ -521,26 +523,16 @@
   function closeDialog(restoreFocus) {
     if (restoreFocus === undefined) restoreFocus = true;
     clearTimeout(greetTimer);
-    if (dialog.open) dialog.close();
-    if (restoreFocus && lastOpener && typeof lastOpener.focus === 'function') {
-      lastOpener.focus();
+    if (window.__portfolioModal) {
+      window.__portfolioModal.close(dialog, !restoreFocus);
+    } else if (dialog.open) {
+      dialog.close();
+      if (restoreFocus && lastOpener && typeof lastOpener.focus === 'function') {
+        lastOpener.focus({ preventScroll: true });
+      }
     }
     lastOpener = null;
   }
-
-  dialog.addEventListener('click', function (event) {
-    if (event.target !== dialog) return;
-    if (event.clientX === 0 && event.clientY === 0) return;
-    var rect = dialog.getBoundingClientRect();
-    if (
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-    ) {
-      closeDialog(true);
-    }
-  });
 
   dialog.addEventListener('cancel', function () {
     clearTimeout(greetTimer);
@@ -563,9 +555,15 @@
     if (dlgCite) {
       var targetId = dlgCite.getAttribute('data-abu-open-dialog');
       var targetDialog = targetId ? document.getElementById(targetId) : null;
-      closeDialog(false);
-      if (targetDialog && typeof targetDialog.showModal === 'function') {
-        targetDialog.showModal();
+      var openerForTarget = lastOpener;
+      if (targetDialog && window.__portfolioModal) {
+        window.__portfolioModal.open(targetDialog, openerForTarget);
+        closeDialog(false);
+      } else {
+        closeDialog(false);
+        if (targetDialog && typeof targetDialog.showModal === 'function') {
+          targetDialog.showModal();
+        }
       }
       return;
     }

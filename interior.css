@@ -10,9 +10,7 @@
 .values li{display:flex;gap:clamp(.75rem,2vw,1.7rem);align-items:baseline;font:700 clamp(1.5rem,3vw,3.15rem)/1.12 Fraunces,Georgia,serif;letter-spacing:-.05em}
 .values li::before{content:'';display:block;flex:0 0 .52em;height:.52em;background:var(--gold);align-self:center}
 .about-art{width:100%;height:auto;max-height:650px;object-fit:contain}
-.section-next{display:flex;align-items:center;gap:1.1rem;margin-top:clamp(2.5rem,5vw,5.5rem);font:700 clamp(1.25rem,2vw,2rem)/1 'DM Sans',sans-serif;text-decoration:none}
-.section-next::before,.yellow-rule::before{content:'';width:1.2rem;height:1.2rem;background:var(--gold);flex-shrink:0}
-.section-next .line{height:1px;background:var(--editorial-border);flex:1}.section-next:hover{color:var(--blue)}
+.yellow-rule::before{content:'';width:1.2rem;height:1.2rem;background:var(--gold);flex-shrink:0}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem;min-height:clamp(5.5rem,11vw,10rem)}
 .section-heading .editorial-title{margin:0}
 .work-moon{width:clamp(100px,14vw,220px);height:auto;object-fit:contain;align-self:flex-start;margin-top:-1rem}
@@ -25,7 +23,7 @@
 .case-link,.read-link{border:0;background:none;color:var(--blue);font-weight:700;font-size:clamp(.95rem,1.25vw,1.2rem);text-decoration:underline;text-underline-offset:4px;padding:.4rem 0;cursor:pointer;text-align:left}
 .case-link{color:var(--ink);white-space:nowrap}.case-link:hover,.read-link:hover{color:var(--blue);text-decoration-thickness:2px}
 .project-art{width:100%;height:clamp(105px,14vw,225px);object-fit:contain}
-.github-more{display:inline-block;font-size:1rem;font-weight:700;color:var(--blue);margin-top:1.6rem;text-underline-offset:4px}
+.projects-section .project-row:last-of-type{border-bottom:0;padding-bottom:0}
 .journey-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,3.5vw,4rem)}
 .journey-column{border-right:1px solid #17161560;padding-right:clamp(1.5rem,3.5vw,4rem)}
 .journey-section .editorial-title{font-size:clamp(2.5rem,5.1vw,5.5rem);margin-bottom:1.5rem}

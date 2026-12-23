@@ -373,7 +373,20 @@
 
   function focusSim(selector) {
     var node = simRoot.querySelector(selector);
-    if (node) node.focus();
+    if (!node) return;
+    try {
+      node.focus({ preventScroll: true });
+    } catch (err) {
+      node.focus();
+    }
+    var scroller = simRoot.closest('.sim-dialog-body');
+    if (scroller) {
+      if (selector === '.sim-feedback') {
+        node.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      } else {
+        scroller.scrollTop = 0;
+      }
+    }
   }
 
   function syncMindControls() {

@@ -55,7 +55,6 @@
     </div>
     <img class="about-art" src="assets/about-collage.webp" alt="" width="382" height="465" loading="lazy" decoding="async">
   </div>
-  <a class="section-next" href="#projects"><span>Selected work</span><span class="line"></span><span aria-hidden="true">→</span></a>
 </section>
 <section class="editorial projects-section" id="projects" aria-labelledby="projects-title">
   <div class="section-heading"><h2 class="editorial-title" id="projects-title">Selected work.</h2><img class="work-moon" src="assets/clipped-moon.webp" alt="" loading="lazy" decoding="async" width="420" height="385"></div>
@@ -83,7 +82,6 @@
     </div>
     <img class="project-art" src="assets/resume-art.webp" alt="" width="407" height="339" loading="lazy" decoding="async">
   </article>
-  <a class="github-more" href="https://github.com/AlaaBadawii?tab=repositories" target="_blank" rel="noopener noreferrer">More experiments on GitHub <span aria-hidden="true">↗</span></a>
 </section>
 <section class="editorial journey-section" aria-label="Journey and engineering notes">
   <div class="journey-layout">
@@ -102,7 +100,7 @@
       <div class="yellow-rule" aria-hidden="true"></div>
       <article class="note"><h3>The submission that arrived twice</h3><p>What happens when a student submits twice?</p><button type="button" class="read-link" data-dialog="note-submission">Read <span aria-hidden="true">→</span></button></article>
       <article class="note"><h3>Choosing to fail closed</h3><p>Why I prefer safe defaults when a dependency fails.</p><button type="button" class="read-link" data-dialog="note-failclosed">Read <span aria-hidden="true">→</span></button></article>
-      <a class="read-link" href="simulator.html">Try my engineering decision simulator <span aria-hidden="true">↗</span></a>
+      <button type="button" class="read-link" data-dialog="simulator-dialog" aria-haspopup="dialog" aria-controls="simulator-dialog">Try my engineering decision simulator</button>
     </section>
   </div>
 </section>
@@ -148,7 +146,36 @@
     <button type="submit" class="abu-send">Ask</button>
   </form>
 </dialog>
+<dialog id="simulator-dialog" class="sim-dialog" aria-labelledby="sim-dialog-title">
+  <header class="sim-dialog-head">
+    <div class="sim-dialog-head-copy">
+      <h2 id="sim-dialog-title">Engineering decision simulator.</h2>
+      <p class="sim-dialog-lead">Real constraints from real projects. Pick a decision, inspect the trade-offs, or reveal every shipped solution at once.</p>
+    </div>
+    <form method="dialog"><button class="close" aria-label="Close engineering decision simulator">×</button></form>
+  </header>
+  <div class="sim-dialog-body" id="mind">
+    <div class="mind-controls">
+      <div class="sim-pills" role="group" aria-label="Jump straight to a scenario">
+        <button type="button" class="sim-pill" data-action="jump" data-index="0">01 · Quizey</button>
+        <button type="button" class="sim-pill" data-action="jump" data-index="1">02 · Quizey</button>
+        <button type="button" class="sim-pill" data-action="jump" data-index="2">03 · Clinical Q&amp;A</button>
+        <button type="button" class="sim-pill" data-action="jump" data-index="3">04 · Clinical Q&amp;A</button>
+        <button type="button" class="sim-pill" data-action="jump" data-index="4">05 · Clinical Q&amp;A</button>
+        <button type="button" class="sim-pill" data-action="jump" data-index="5">06 · Abu Prompt</button>
+        <button type="button" class="sim-pill" data-action="jump" data-index="6">07 · Abu Prompt</button>
+      </div>
+      <button type="button" class="ed-btn-outline mind-reveal" data-action="reveal" aria-pressed="false">Reveal architecture &amp; trade-offs</button>
+    </div>
+    <div class="sim" id="simulator" role="region" aria-label="Engineering decision simulator">
+      <noscript>
+        <p>This interactive simulator requires JavaScript. The decisions and outcomes behind these scenarios are recorded in the <a class="read-link" href="journal.html">engineering log</a>.</p>
+      </noscript>
+    </div>
+  </div>
+</dialog>
 <script src="script.js" defer></script>
+<script src="simulator.js" defer></script>
 <script src="abu.js" defer></script>
 </body>
 </html>

@@ -5,6 +5,18 @@ dialog {
   overscroll-behavior: contain;
 }
 
+html.modal-open {
+  overflow: hidden;
+}
+
+html.modal-open body {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -371,6 +383,83 @@ dialog {
 .ed-btn-outline[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
+}
+
+/* ================= SIMULATOR MODAL ================= */
+
+.sim-dialog {
+  padding: 0;
+  max-width: min(94vw, 900px);
+  width: 100%;
+  max-height: min(90svh, 860px);
+}
+
+.sim-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 2rem 1.2rem;
+  border-bottom: 1px solid #17161538;
+}
+
+.sim-dialog-head-copy {
+  min-width: 0;
+}
+
+.sim-dialog-head h2 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.sim-dialog-lead {
+  font-family: Lora, Georgia, serif;
+  font-size: clamp(0.95rem, 1.3vw, 1.12rem);
+  line-height: 1.48;
+  color: #5a5652;
+  margin: 0;
+  max-width: 44rem;
+}
+
+.sim-dialog-head form {
+  float: none;
+  flex: none;
+}
+
+.sim-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.4rem 2rem 2rem;
+}
+
+.sim-dialog .sim {
+  border: 1px solid #17161540;
+  box-shadow: none;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+@media (max-width: 600px) {
+  .sim-dialog {
+    max-width: 96vw;
+    max-height: 92svh;
+  }
+
+  .sim-dialog-head {
+    padding: 1.15rem 1.15rem 0.95rem;
+  }
+
+  .sim-dialog-body {
+    padding: 1rem 1.15rem 1.35rem;
+  }
 }
 
 /* ---- Simulator ---- */
