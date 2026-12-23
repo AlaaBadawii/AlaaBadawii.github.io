@@ -170,9 +170,6 @@
   ];
 
   var simRoot = document.getElementById('simulator');
-  var mindRoot = document.getElementById('mind');
-  var jumpButtons = document.querySelectorAll('.sim-pill');
-  var revealBtn = document.querySelector('.mind-reveal');
 
   function freshAnswers() {
     var answers = [];
@@ -180,7 +177,7 @@
     return answers;
   }
 
-  var simState = { phase: 'intro', index: 0, answers: freshAnswers(), started: false, revealReturn: null };
+  var simState = { phase: 'intro', index: 0, answers: freshAnswers(), started: false };
 
   function optionKey(i) {
     return String.fromCharCode(65 + i);
@@ -212,8 +209,8 @@
       '<h2 class="sim-intro-title">How do you decide under pressure?</h2>' +
       '<p class="sim-intro-text">' + SCENARIOS.length + ' scenarios drawn from real projects — Quizey\'s ' +
       'concurrency and security guarantees, Clinical Guidance Q&amp;A\'s retrieval, grounding, and evaluation ' +
-      'design, and Abu Prompt\'s autonomous publish guardrails. Move freely: jump between scenarios above, skip ' +
-      'ahead, go back, or reveal all trade-offs in one click.</p>' +
+      'design, and Abu Prompt\'s autonomous publish guardrails. Work through them one at a time, make your ' +
+      'call, and see the engineering reasoning behind each decision.</p>' +
       '<div class="sim-actions">';
     if (hasProgress()) {
       html += '<button type="button" class="ed-btn" data-action="resume">Resume simulator</button>' +
@@ -329,48 +326,6 @@
     return html;
   }
 
-  function pad2(n) {
-    return (n < 10 ? '0' : '') + n;
-  }
-
-  function revealHtml() {
-    var html = '' +
-      '<div class="sim-reveal">' +
-      '<div>' +
-      '<h2 class="sim-reveal-title" tabindex="-1">Architecture &amp; trade-offs — all ' + SCENARIOS.length +
-      ' scenarios</h2>' +
-      '<p class="sim-reveal-sub">The shipped decision and the reasoning behind every rejected option, no playthrough required.</p>' +
-      '</div>';
-
-    for (var i = 0; i < SCENARIOS.length; i++) {
-      var s = SCENARIOS[i];
-      var correct = s.options[0];
-      for (var j = 0; j < s.options.length; j++) {
-        if (s.options[j].correct) correct = s.options[j];
-      }
-      html += '<article class="sim-reveal-card">' +
-        '<div class="sim-reveal-num">Scenario ' + pad2(i + 1) + ' · ' + s.context + '</div>' +
-        '<h3 class="sim-reveal-q">' + s.situation + '</h3>' +
-        '<div class="sim-reveal-solution"><span class="sim-reveal-label">Shipped decision</span>' +
-        correct.text + '</div>' +
-        '<div class="sim-reveal-real"><span class="sim-feedback-real-label">In the real system</span>' +
-        s.realWorld + '</div>' +
-        '<div class="sim-reveal-trades"><span class="sim-reveal-label">Trade-offs rejected</span><ul>';
-      for (var k = 0; k < s.options.length; k++) {
-        if (!s.options[k].correct) html += '<li>' + s.options[k].note + '</li>';
-      }
-      html += '</ul></div>' +
-        '<button type="button" class="ed-btn-outline" data-action="reveal-jump" data-index="' +
-        i + '">Open scenario ' + pad2(i + 1) + '</button>' +
-        '</article>';
-    }
-
-    html += '<div class="sim-actions">' +
-      '<button type="button" class="ed-btn" data-action="reveal-back">Back to simulator</button>' +
-      '</div></div>';
-    return html;
-  }
-
   function focusSim(selector) {
     var node = simRoot.querySelector(selector);
     if (!node) return;
@@ -389,24 +344,11 @@
     }
   }
 
-  function syncMindControls() {
-    for (var i = 0; i < jumpButtons.length; i++) {
-      var active = simState.phase === 'scenario' && i === simState.index;
-      jumpButtons[i].classList.toggle('active', active);
-      jumpButtons[i].classList.toggle('answered', simState.answers[i] >= 0);
-    }
-    if (revealBtn) {
-      revealBtn.setAttribute('aria-pressed', simState.phase === 'reveal' ? 'true' : 'false');
-    }
-  }
-
   function renderSim() {
     if (!simRoot) return;
     if (simState.phase === 'intro') simRoot.innerHTML = introHtml();
     else if (simState.phase === 'scenario') simRoot.innerHTML = scenarioHtml();
-    else if (simState.phase === 'reveal') simRoot.innerHTML = revealHtml();
     else simRoot.innerHTML = summaryHtml();
-    syncMindControls();
   }
 
   function firstUnanswered() {
@@ -417,29 +359,9 @@
   }
 
   function startRun() {
-    simState = { phase: 'scenario', index: 0, answers: freshAnswers(), started: true, revealReturn: null };
+    simState = { phase: 'scenario', index: 0, answers: freshAnswers(), started: true };
     renderSim();
     focusSim('.sim-situation');
-  }
-
-  function jumpTo(i) {
-    simState.phase = 'scenario';
-    simState.started = true;
-    simState.revealReturn = null;
-    simState.index = Math.max(0, Math.min(SCENARIOS.length - 1, i));
-    renderSim();
-    focusSim('.sim-situation');
-  }
-
-  function backFromReveal() {
-    var ret = simState.revealReturn || { phase: 'intro', index: 0 };
-    simState.phase = ret.phase;
-    simState.index = ret.index;
-    simState.revealReturn = null;
-    renderSim();
-    if (ret.phase === 'scenario') focusSim('.sim-situation');
-    else if (ret.phase === 'summary') focusSim('.sim-summary-title');
-    else focusSim(hasProgress() ? '[data-action="resume"]' : '[data-action="start"]');
   }
 
   function handleSimAction(action, index) {
@@ -453,21 +375,6 @@
       simState.answers[simState.index] = index;
       renderSim();
       focusSim('.sim-feedback');
-    } else if (action === 'jump') {
-      jumpTo(index);
-    } else if (action === 'reveal') {
-      if (simState.phase === 'reveal') {
-        backFromReveal();
-      } else {
-        simState.revealReturn = { phase: simState.phase, index: simState.index };
-        simState.phase = 'reveal';
-        renderSim();
-        focusSim('.sim-reveal-title');
-      }
-    } else if (action === 'reveal-back') {
-      backFromReveal();
-    } else if (action === 'reveal-jump') {
-      jumpTo(index);
     } else if (action === 'prev') {
       if (simState.index > 0) simState.index--;
       renderSim();
@@ -484,7 +391,6 @@
       }
     } else if (action === 'exit') {
       simState.phase = 'intro';
-      simState.revealReturn = null;
       renderSim();
       focusSim(hasProgress() ? '[data-action="resume"]' : '[data-action="start"]');
     } else if (action === 'review') {
@@ -499,10 +405,9 @@
 
   if (simRoot) {
     renderSim();
-    var clickHost = mindRoot || simRoot;
-    clickHost.addEventListener('click', function (e) {
+    simRoot.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-action]');
-      if (!btn || !clickHost.contains(btn)) return;
+      if (!btn || !simRoot.contains(btn)) return;
       handleSimAction(btn.getAttribute('data-action'), parseInt(btn.getAttribute('data-index'), 10));
     });
   }
