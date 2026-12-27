@@ -8,22 +8,22 @@
   var SCENARIOS = [
     {
       context: 'Quizey — Python assessment API · 1,100+ automated tests guard the exam lifecycle.',
-      situation: 'A student hits Submit. The network times out, the client retries, and a second submission request arrives while the first transaction is still open. How do you guarantee the exam is graded exactly once?',
+      situation: 'A student hits Submit. The network times out, the client retries, and a second submission request arrives while the first transaction is still open. How do you prevent a duplicate grade when the client retries?',
       options: [
         {
-          text: 'Disable the submit button in the frontend after the first click',
+          text: 'Disable repeat clicks and queue retries in the browser',
           correct: false,
           note: 'The client is the least trustworthy layer — double tabs, flaky networks, and API retries all sail past a disabled button.'
         },
         {
-          text: 'Guard the write with a database-backed idempotency key inside an atomic transaction',
+          text: 'Store a unique submission key and commit the grade atomically',
           correct: true,
           note: 'Exactly-once behavior enforced in the database — the one layer every client has to go through.'
         },
         {
-          text: 'Take a distributed lock in Redis and hope it holds',
+          text: 'Serialize grading with a Redis lease that expires after 30 seconds',
           correct: false,
-          note: 'A lock without transactional semantics still leaves a window, and it adds a new dependency that can fail exactly when you need it.'
+          note: 'The lease can expire during grading. Even after a successful commit, a later retry needs a durable record of the result.'
         }
       ],
       realWorld: 'In Quizey, every submission carries a database-backed idempotency key. Atomic transactions, copy-on-write revisions, and frozen attempt papers make duplicate submissions safe — a retry reports an in-progress request or returns the saved result instead of grading twice.'
@@ -33,17 +33,17 @@
       situation: 'Redis goes down mid-deploy. A just-revoked admin token arrives at the API. What should the auth layer do?',
       options: [
         {
-          text: 'Fail open — treat the cache as a soft hint and let the request through',
-          correct: false,
-          note: 'Availability feels safer, but a revoked token walking back in is exactly the attack the revocation list exists to stop.'
-        },
-        {
-          text: 'Fail closed — reject requests you cannot verify while the cache is unreachable',
+          text: 'Reject requests whose revocation status cannot be verified',
           correct: true,
           note: 'A few rejected requests are a small, recoverable cost. Honoring a revoked token is not.'
         },
         {
-          text: 'Fall back to checking only the JWT\'s own expiry',
+          text: 'Allow verified signatures while Redis reconnects',
+          correct: false,
+          note: 'Availability feels safer, but a revoked token walking back in is exactly the attack the revocation list exists to stop.'
+        },
+        {
+          text: 'Accept unexpired tokens until their normal expiry',
           correct: false,
           note: 'That ignores revocation entirely — the token stays locally valid until its TTL, which is the whole problem revocation solves.'
         }
@@ -55,19 +55,19 @@
       situation: 'The LLM produces a fluent clinical recommendation, but two of its claims don\'t map to any retrieved passage. The user is waiting. What happens next?',
       options: [
         {
-          text: 'Ship it — the answer reads well and the model is usually right',
+          text: 'Return the draft with a confidence score for each claim',
           correct: false,
           note: 'Fluency is not evidence. An untraceable claim is a hallucination wearing a confident tone.'
         },
         {
-          text: 'Block it at a deterministic citation-validation gate until every claim maps to a retrieved source chunk',
-          correct: true,
-          note: 'Deterministic validation doesn\'t care how confident the model sounds — either the source chunks and page metadata are there or the answer doesn\'t ship.'
-        },
-        {
-          text: 'Re-prompt the model to "only use the context" and send whatever comes back',
+          text: 'Regenerate with stricter source instructions and return the new draft',
           correct: false,
           note: 'Prompting raises the odds; it guarantees nothing. Guarantees live in code, not in instructions.'
+        },
+        {
+          text: 'Require each claim to cite a validated retrieved passage',
+          correct: true,
+          note: 'Deterministic validation doesn\'t care how confident the model sounds — either the source chunks and page metadata are there or the answer doesn\'t ship.'
         }
       ],
       realWorld: 'Generated claims in Clinical Guidance Q&A link to source chunks and page metadata, and deterministic checks validate citations before a response is accepted — keeping the verification rule in code rather than a prompt.'
@@ -77,19 +77,19 @@
       situation: 'A query uses precise clinical shorthand that the embedding model maps to the wrong neighborhood. Dense-only retrieval returns confident, irrelevant passages. What do you change?',
       options: [
         {
-          text: 'Increase top-k and hope the right chunk appears somewhere in the list',
+          text: 'Retrieve more dense matches before selecting the top passages',
           correct: false,
           note: 'More irrelevant results dilute the reranker and burn context window — volume is not relevance.'
         },
         {
-          text: 'Fuse dense retrieval with BM25 lexical search via Reciprocal Rank Fusion, then rerank with a cross-encoder',
-          correct: true,
-          note: 'Lexical search catches the exact term matches embeddings miss, RRF combines both rankings, and the cross-encoder judges the final order.'
-        },
-        {
-          text: 'Switch entirely to keyword search',
+          text: 'Replace embeddings with BM25 for every query',
           correct: false,
           note: 'You would trade one blind spot for another — paraphrased queries with no exact term overlap now fail instead.'
+        },
+        {
+          text: 'Fuse dense and BM25 rankings, then rerank with a cross-encoder',
+          correct: true,
+          note: 'Lexical search catches the exact term matches embeddings miss, RRF combines both rankings, and the cross-encoder judges the final order.'
         }
       ],
       realWorld: 'Moving to hybrid dense + BM25 retrieval with cross-encoder reranking lifted benchmark retrieval from 35% to 85% Precision@1 and 87.9% MRR, with 81.5% Precision@1 on the independent holdout.'
@@ -99,41 +99,41 @@
       situation: 'You tune the reranker and the answers "feel" sharper after three spot checks. How do you know the change is actually an improvement?',
       options: [
         {
-          text: 'Ship it — three good manual checks are enough confidence',
-          correct: false,
-          note: 'Three anecdotes measure your memory of the last run, not the system. Regressions hide in the queries you did not re-check.'
-        },
-        {
-          text: 'Run the fixed benchmark and independent holdout retrieval evaluation, reporting what the metrics actually measure',
+          text: 'Compare retrieval metrics on a fixed benchmark and independent holdout',
           correct: true,
           note: 'Same evaluation sets, same retrieval metrics, and clear scope — Precision@1 and MRR measure retrieval quality, not clinical outcomes.'
         },
         {
-          text: 'Ask an LLM to grade its own answers and ship on the average',
+          text: 'Compare answers for the same three questions before and after tuning',
+          correct: false,
+          note: 'Three anecdotes measure your memory of the last run, not the system. Regressions hide in the queries you did not re-check.'
+        },
+        {
+          text: 'Have the generator score its answers across a larger sample',
           correct: false,
           note: 'An uncalibrated self-grade cannot replace deterministic retrieval metrics on fixed benchmark and holdout splits.'
         }
       ],
-      realWorld: 'Clinical Guidance Q&A tracks benchmark retrieval (35% → 85% Precision@1, 87.9% MRR) alongside an independent holdout (81.5% Precision@1) and explicitly separates retrieval evaluation from clinical outcome or answer-accuracy claims.'
+      realWorld: 'Clinical Guidance Q&A tracks benchmark retrieval (85% Precision@1 on 20 questions, 87.9% MRR) alongside an independent holdout (81.5% Precision@1) and explicitly separates retrieval evaluation from clinical outcome or answer-accuracy claims.'
     },
     {
       context: 'Abu Prompt (PersonalBrandingAgent) — scheduled Python agent · Chroma RAG + SQLite state + pre-publish guardrails.',
       situation: 'Two cron-triggered branding runs overlap and both prepare the same content hash. What guarantee prevents both from publishing?',
       options: [
         {
-          text: 'Trust the model — ask it to confirm the post is different and publish on its word',
+          text: 'Ask the model to compare drafts against the latest published post',
           correct: false,
           note: 'A model\'s judgment is not a deduplication strategy; "feels different" is exactly how near-duplicates ship.'
         },
         {
-          text: 'Acquire the per-workflow SQLite lock, persist intent before the request, enforce one non-failed intent per content hash and one publication per intent, then run the active exact-hash and 14-day overuse checks',
+          text: 'Lock the workflow and persist a unique intent before publishing',
           correct: true,
           note: 'The active checks and database constraints still hold when scheduling overlaps; publishing safety does not depend on the model noticing a duplicate.'
         },
         {
-          text: 'Skip the check — LinkedIn rewards volume, and a near-repost is harmless',
+          text: 'Record each content hash in the ledger after successful publication',
           correct: false,
-          note: 'Overuse erodes credibility, and the coverage ledger exists specifically to stop leaning on the same project or evidence inside 14 days.'
+          note: 'Both workers can send the post before either writes to the ledger. Reserve the content hash before sending.'
         }
       ],
       realWorld: 'The default workflow actively checks exact SHA-256 hashes and 14-day overuse; SQLite enforces one non-failed intent per content hash and one publication per intent; and each scheduled run holds a per-workflow lock. A cosine near-duplicate detector (threshold >= 0.90 over up to 50 records) exists in the codebase but stays inactive until an embedder is wired.'
@@ -143,17 +143,17 @@
       situation: 'A draft claims a metric that appears in positioning docs but has no verified evidence item behind it. The rewriter offers to rephrase it until it "sounds supported." What does the gate do?',
       options: [
         {
-          text: 'Revise — let the model rephrase until the claim maps to something in the context',
-          correct: false,
-          note: 'Rephrasing a provenance failure manufactures plausible support; a source the context does not hold cannot be cited into existence.'
-        },
-        {
-          text: 'Reject the claim — guidance vocabulary with no evidence behind it is a provenance failure, and no rewording can fix provenance',
+          text: 'Reject the unsupported claim until verified evidence is available',
           correct: true,
           note: 'Severity is decided by one question: can rewriting against this same evidence make it publishable? Wording findings revise; evidence findings reject.'
         },
         {
-          text: 'Publish with a disclaimer — readers can judge the claim for themselves',
+          text: 'Rephrase the metric using language from the positioning document',
+          correct: false,
+          note: 'Rephrasing a provenance failure manufactures plausible support; a source the context does not hold cannot be cited into existence.'
+        },
+        {
+          text: 'Label the figure as an estimate and include an explicit caveat',
           correct: false,
           note: 'A disclaimer does not make an ungrounded claim grounded; the gate exists so nobody has to audit the agent\'s confidence by hand.'
         }
