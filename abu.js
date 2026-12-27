@@ -183,8 +183,7 @@
       keys: RESUME_ASSISTANT_TERMS,
       text: 'Resume Assistant focuses on evidence-grounded, job-specific résumé preparation: it selects relevant ' +
         'experience for a job, checks factual support against the source profile, and uses local document ' +
-        'rendering and PDF validation gates to preserve content and layout. The core implementation is private ' +
-        'and a public showcase is being prepared.',
+        'rendering and PDF validation gates to preserve content and layout. The core implementation is private.',
       cites: [['Resume Assistant', '#resume-project'], ['Read case study', 'dialog:resume-case']]
     },
     {
@@ -216,7 +215,7 @@
       text: 'Clinical Guidance Q&A is a research and engineering prototype over the NICE NG217 clinical ' +
         'guideline. Hybrid dense and BM25 retrieval finds candidate evidence and a cross-encoder reranks it; ' +
         'generated claims link to source chunks and page metadata, and deterministic checks validate citations. ' +
-        'The benchmark improves from 35% to 85% Precision@1 with 87.9% MRR, and the independent holdout reports ' +
+        'The 20-question benchmark reports 85% Precision@1 with 87.9% MRR, and the independent holdout reports ' +
         '81.5% Precision@1. These are retrieval metrics, not clinical outcome or answer-accuracy measures.',
       cites: [['Clinical Guidance Q&A', '#clinical-project'], ['Read case study', 'dialog:clinical'], ['Decision simulator', 'dialog:simulator-dialog']]
     },
@@ -236,7 +235,7 @@
       intent: 'evaluation',
       keys: ['evaluation', 'evaluate', 'metrics', 'harness', 'measured', 'benchmark', 'judge'],
       text: 'Evaluation measures retrieval changes against fixed benchmarks rather than spot checks. For Clinical ' +
-        'Guidance Q&A over NICE NG217, the benchmark improves from 35% to 85% Precision@1 with 87.9% MRR, and ' +
+        'Guidance Q&A over NICE NG217, the 20-question benchmark reports 85% Precision@1 with 87.9% MRR, and ' +
         'the independent holdout reports 81.5% Precision@1 — explicitly tracked as retrieval metrics alongside ' +
         'deterministic citation checks, not clinical outcome or answer-accuracy claims.',
       cites: [['Clinical Guidance Q&A', 'dialog:clinical'], ['Decision simulator', 'dialog:simulator-dialog'], ['Engineering log', 'journal.html']]
@@ -279,9 +278,9 @@
       keys: ['projects', 'project', 'selected work', 'work', 'flagship', 'flagships', 'portfolio'],
       text: 'Selected work features three projects: (1) Quizey — Python assessment API with copy-on-write ' +
         'revisions, idempotent grading, and 1,100+ automated tests; (2) Clinical Guidance Q&A — hybrid dense + ' +
-        'BM25 retrieval over NICE NG217 reaching 35% to 85% Precision@1 (81.5% independent holdout); and (3) ' +
+        'BM25 retrieval over NICE NG217 reaching 85% Precision@1 (81.5% independent holdout); and (3) ' +
         'Resume Assistant — evidence-grounded résumé preparation with factual checks and PDF validation gates ' +
-        '(private core, public showcase in preparation). More experiments live on GitHub.',
+        '(private implementation). More experiments live on GitHub.',
       cites: [['Selected work', '#projects'], ['Quizey', 'dialog:quizey'], ['Clinical Guidance Q&A', 'dialog:clinical']]
     },
     {
