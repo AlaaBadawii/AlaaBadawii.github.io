@@ -58,12 +58,10 @@ lands, remove its marker and keep the behavior check.
 
 | ID | Required behavior |
 | --- | --- |
-| QA-01 | Provide a visible link to the exact official Drive résumé URL. Only the href is checked offline. |
 | QA-02 | A Quizey deployment question gets a scoped answer or an explicit unknown response. |
 | QA-03 | Keyboard submission retains input focus after the reply. |
 | QA-04 | Going back from Work with Quizey open must not leave that dialog active on the home URL. |
 | QA-05 | A long architecture answer starts in view on mobile. |
-| QA-06 | The GitHub mark fits its contact icon without wrapping. |
 
 QA-04 checks the shared invariant. Whether Back should dismiss the dialog
 and stay at Work or navigate home immediately remains a product decision.

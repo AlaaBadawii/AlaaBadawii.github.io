@@ -3,23 +3,12 @@ from playwright.sync_api import expect
 
 from .test_abu import submit
 
-RESUME = "https://drive.google.com/file/d/1C2etq_0Jk8wjoNWc31iCLsB6aU7xdXe0/view?usp=drive_link"
-
-
 class KnownDefect(AssertionError):
     """Only explicit reproductions of the documented symptom may xfail."""
 
 
 def known(reason):
     return pytest.mark.xfail(strict=True, raises=KnownDefect, reason=reason)
-
-
-@known("QA-01 Missing official résumé link")
-def test_resume(page):
-    expect(page.get_by_role("navigation")).to_be_visible()
-    links = page.get_by_role("link").all()
-    if not any(link.get_attribute("href") == RESUME and link.is_visible() for link in links):
-        raise KnownDefect("No visible link to the official Drive document")
 
 
 @known("QA-02 Quizey deployment question routes to Clinical Guidance")
@@ -66,13 +55,3 @@ def test_answer_start(chat):
     if top < log["y"] - 1:
         raise KnownDefect("First lines scrolled out of view")
     assert top < log["y"] + log["height"]
-
-
-@known("QA-06 GitHub contact mark wraps vertically")
-def test_github_mark(page):
-    link = page.get_by_role("link", name="GitHub")
-    expect(link).to_be_visible()
-    mark = link.locator(".contact-icon")
-    expect(mark).to_be_visible()
-    if mark.evaluate("e => e.scrollHeight > e.clientHeight + 1"):
-        raise KnownDefect("Mark overflows its height")

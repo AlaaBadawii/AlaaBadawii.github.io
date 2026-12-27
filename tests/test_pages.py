@@ -84,3 +84,27 @@ def test_journal(page, site):
     page.get_by_role("link", name="Back to portfolio").first.click()
     expect(page).to_have_url(site + "index.html")
     expect(page.get_by_role("navigation")).to_be_visible()
+
+
+def test_resume(browser, site):
+    destination = "https://drive.google.com/file/d/1C2etq_0Jk8wjoNWc31iCLsB6aU7xdXe0/view?usp=drive_link"
+    with browser.new_context(java_script_enabled=False) as context:
+        context.route(destination, lambda route: route.fulfill(body="Résumé test destination"))
+        page = context.new_page()
+        assert page.goto(site).ok
+        for landmark in [page.get_by_role("navigation", name="Main navigation"), page.locator("#contact")]:
+            link = landmark.get_by_role("link", name="Résumé (opens in a new tab)", exact=True)
+            expect(link).to_have_attribute("href", destination)
+            expect(link).to_have_attribute("target", "_blank")
+            assert {"noopener", "noreferrer"} <= set(link.get_attribute("rel").split())
+            with page.expect_popup() as popup:
+                link.click()
+            expect(popup.value).to_have_url(destination)
+            popup.value.close()
+
+
+def test_github_mark(page):
+    mark = page.get_by_role("link", name="GitHub").locator(".contact-icon")
+    expect(mark).to_be_visible()
+    assert mark.evaluate("""e => e.scrollHeight <= e.clientHeight + 1 &&
+                                e.scrollWidth <= e.clientWidth + 1""")
