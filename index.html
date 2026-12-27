@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#faf2e9">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<meta name="description" content="Alaa Badawii — Software &amp; AI Engineer. I build software to solve real problems: Quizey, Clinical Guidance Q&amp;A over NICE NG217, and Resume Assistant.">
+<meta name="description" content="Alaa Badawii — Software &amp; AI Engineer. I build Python APIs and AI systems. Explore Quizey, Clinical Guidance Q&amp;A over NICE NG217, and Resume Assistant.">
 <title>Alaa Badawii — Software &amp; AI Engineer</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Alaa Badawii — Software &amp; AI Engineer">
-<meta property="og:description" content="Software &amp; AI Engineer from Egypt. I build software to solve real problems.">
+<meta property="og:description" content="Software &amp; AI Engineer from Egypt. I build Python APIs and AI systems.">
 <meta property="og:url" content="https://alaabadawii.github.io/">
 <meta property="og:site_name" content="Alaa Badawii">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Alaa Badawii — Software &amp; AI Engineer">
-<meta name="twitter:description" content="Software &amp; AI Engineer from Egypt. I build software to solve real problems.">
+<meta name="twitter:description" content="Software &amp; AI Engineer from Egypt. I build Python APIs and AI systems.">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="interior.css">
 <link rel="stylesheet" href="features.css">
@@ -24,8 +24,8 @@
 <main>
 <section class="hero" aria-labelledby="name">
 <img class="art corner" src="assets/ink-corner.webp" alt="" width="650" height="510" decoding="async">
-<nav aria-label="Main navigation"><a href="#about">About</a><a href="#projects">Work</a><a href="#contact">Contact</a></nav>
-<div class="intro"><h1 id="name"><span>Alaa</span><span>Badawii</span></h1><div class="intro-copy"><p class="role">Software &amp; AI Engineer</p><p class="tagline">I build software to solve real problems.</p></div></div>
+<nav aria-label="Main navigation"><a href="#projects">Work</a><a href="#about">About</a><button type="button" data-dialog="cv" aria-haspopup="dialog">Résumé</button><a href="#contact">Contact</a></nav>
+<div class="intro"><h1 id="name"><span>Alaa</span><span>Badawii</span></h1><div class="intro-copy"><p class="role">Software &amp; AI Engineer</p><p class="tagline">I build Python APIs and AI systems.</p></div></div>
 <div class="collage">
 <img class="art waves" src="assets/ink-waves.webp" alt="" width="655" height="635" decoding="async">
 <img class="art insect" src="assets/origami-neural-insect.webp" alt="" width="480" height="410" decoding="async">
@@ -41,12 +41,50 @@
 <a class="project" href="#quizey-project"><span class="project-mark qmark" aria-hidden="true">Q</span><span>Quizey</span><span class="arrow" aria-hidden="true">→</span></a>
 <a class="project" href="#clinical-project"><span class="project-mark clinical-mark" aria-hidden="true"><i>+</i></span><span>Clinical Guidance Q&amp;A</span><span class="arrow" aria-hidden="true">→</span></a>
 </div></section></section>
+<section class="editorial projects-section" id="projects" aria-labelledby="projects-title">
+  <div class="section-heading"><h2 class="editorial-title" id="projects-title">Case studies.</h2><img class="work-moon" src="assets/clipped-moon.webp" alt="" loading="lazy" decoding="async" width="420" height="385"></div>
+  <article class="project-row" id="quizey-project">
+    <h3>Quizey</h3>
+    <div class="row-copy">
+      <p>A Python assessment API that lets teachers correct an exam without changing the questions students are already answering.</p>
+      <div class="row-bottom"><strong>1,100+ automated tests</strong><button type="button" class="case-link" data-dialog="quizey" aria-label="Read case study for Quizey" aria-haspopup="dialog">Read case study <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <img class="project-art" src="assets/quizey-art.webp" alt="" width="418" height="316" loading="lazy" decoding="async">
+  </article>
+  <article class="project-row" id="clinical-project">
+    <h3>Clinical<br> Guidance Q&amp;A</h3>
+    <div class="row-copy">
+      <p>A retrieval system that links answers to the passages behind them in the NICE NG217 guideline.</p>
+      <div class="row-bottom"><strong>85% Precision@1 · 20 questions</strong><button type="button" class="case-link" data-dialog="clinical" aria-label="Read case study for Clinical Guidance Q&amp;A" aria-haspopup="dialog">Read case study <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <img class="project-art" src="assets/clinical-art.webp" alt="" width="463" height="201" loading="lazy" decoding="async">
+  </article>
+  <article class="project-row" id="resume-project">
+    <h3>Resume<br> Assistant</h3>
+    <div class="row-copy">
+      <p>A tool that tailors a résumé to a job description and checks the draft against the candidate’s original experience.</p>
+      <div class="row-bottom"><strong>Factual grounding · PDF checks</strong><button type="button" class="case-link" data-dialog="resume-case" aria-label="Read case study for Resume Assistant" aria-haspopup="dialog">Read case study <span aria-hidden="true">↗</span></button></div>
+    </div>
+    <img class="project-art" src="assets/resume-art.webp" alt="" width="407" height="339" loading="lazy" decoding="async">
+  </article>
+
+  <div class="work-actions">
+    <div><h3>One submission or two?</h3>
+    <p>A request times out. The student tries again. Choose how the API should respond.</p>
+      <button type="button" class="read-link" data-dialog="simulator-dialog" aria-haspopup="dialog" aria-controls="simulator-dialog">Try the decision simulator →</button>
+    </div>
+    <div><h3>Ask Abu Prompt</h3>
+    <p>Explore the design decisions behind my projects with my portfolio assistant.</p>
+    <button type="button" class="read-link" data-abu-open aria-haspopup="dialog" aria-controls="abu-dialog">Ask about a project →</button></div>
+  </div>
+</section>
 <section class="editorial about-section" id="about" aria-labelledby="about-title">
   <div class="about-layout">
     <div class="about-copy">
       <h2 class="editorial-title" id="about-title">A little about me.</h2>
-      <p>I'm a software and AI engineer from Egypt. I enjoy solving real problems and building things that last, work reliably, and earn people's trust.</p>
+      <p>I'm a software and AI engineer from Egypt. I started Quizey because I wanted learners to know what they already understand before choosing their next course.</p>
       <p>Away from work, I enjoy the gym, cooking, football, anime and PlayStation.</p>
+      <p><strong>My tools</strong> · Python, Flask, SQLAlchemy, MySQL, Redis and pytest. For retrieval, I combine keyword search, embeddings and reranking.</p>
       <ul class="values">
         <li>Build things that last.</li>
         <li>Be realistic about what we can deliver.</li>
@@ -55,33 +93,6 @@
     </div>
     <img class="about-art" src="assets/about-collage.webp" alt="" width="382" height="465" loading="lazy" decoding="async">
   </div>
-</section>
-<section class="editorial projects-section" id="projects" aria-labelledby="projects-title">
-  <div class="section-heading"><h2 class="editorial-title" id="projects-title">Selected work.</h2><img class="work-moon" src="assets/clipped-moon.webp" alt="" loading="lazy" decoding="async" width="420" height="385"></div>
-  <article class="project-row" id="quizey-project">
-    <h3>Quizey</h3>
-    <div class="row-copy">
-      <p>Assess skills before choosing what to learn next. Make progress something learners can measure.</p>
-      <div class="row-bottom"><strong>1,100+ automated tests</strong><button type="button" class="case-link" data-dialog="quizey">Read case study <span aria-hidden="true">↗</span></button></div>
-    </div>
-    <img class="project-art" src="assets/quizey-art.webp" alt="" width="418" height="316" loading="lazy" decoding="async">
-  </article>
-  <article class="project-row" id="clinical-project">
-    <h3>Clinical<br> Guidance Q&amp;A</h3>
-    <div class="row-copy">
-      <p>Question answering over the NICE NG217 clinical guideline, with traceable evidence.</p>
-      <div class="row-bottom"><strong>35% → 85% Precision@1</strong><button type="button" class="case-link" data-dialog="clinical">Read case study <span aria-hidden="true">↗</span></button></div>
-    </div>
-    <img class="project-art" src="assets/clinical-art.webp" alt="" width="463" height="201" loading="lazy" decoding="async">
-  </article>
-  <article class="project-row" id="resume-project">
-    <h3>Resume<br> Assistant</h3>
-    <div class="row-copy">
-      <p>Job-specific résumé preparation grounded in the candidate's actual experience and evidence.</p>
-      <div class="row-bottom"><strong>Factual grounding · PDF checks</strong><button type="button" class="case-link" data-dialog="resume-case">Read case study <span aria-hidden="true">↗</span></button></div>
-    </div>
-    <img class="project-art" src="assets/resume-art.webp" alt="" width="407" height="339" loading="lazy" decoding="async">
-  </article>
 </section>
 <section class="editorial journey-section" aria-label="Journey and engineering notes">
   <div class="journey-layout">
@@ -100,7 +111,6 @@
       <div class="yellow-rule" aria-hidden="true"></div>
       <article class="note"><h3>The submission that arrived twice</h3><p>What happens when a student submits twice?</p><button type="button" class="read-link" data-dialog="note-submission">Read <span aria-hidden="true">→</span></button></article>
       <article class="note"><h3>Choosing to fail closed</h3><p>Why I prefer safe defaults when a dependency fails.</p><button type="button" class="read-link" data-dialog="note-failclosed">Read <span aria-hidden="true">→</span></button></article>
-      <button type="button" class="read-link" data-dialog="simulator-dialog" aria-haspopup="dialog" aria-controls="simulator-dialog">Try my engineering decision simulator</button>
     </section>
   </div>
 </section>
@@ -119,9 +129,54 @@
   <div class="footer-end"><span>© 2026 Alaa Badawii</span><a href="#home">Back to top ↑</a></div>
 </footer>
 </div>
-<dialog id="quizey" aria-labelledby="quizey-title"><form method="dialog"><button class="close" aria-label="Close Quizey">×</button></form><h2 id="quizey-title">Quizey</h2><p>I want people to assess their skills before jumping into courses, then use that result to decide what to learn and measure progress.</p><h3>What exists today</h3><p>A Python REST API for question banks, assessment publishing, immutable exam attempts, grading and results. Independent learning and AI-powered feedback are planned experiences, not shipped features.</p><h3>Engineering decision</h3><p>Published assessments use copy-on-write revisions; a student already taking an exam keeps the original paper. Database-backed idempotency and atomic transactions protect submission retries from grading twice.</p><p><strong>1,100+ automated tests</strong> documented in my existing portfolio.</p><a class="detail-link" href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener noreferrer">Read the project repository ↗</a></dialog>
-<dialog id="clinical" aria-labelledby="clinical-title"><form method="dialog"><button class="close" aria-label="Close Clinical Guidance">×</button></form><h2 id="clinical-title">Clinical Guidance Q&amp;A</h2><p>How can a question-answering system show exactly which evidence supports its answer?</p><h3>Engineering decision</h3><p>Hybrid dense and BM25 retrieval finds candidate evidence; a cross-encoder reranks it. Generated claims link to source chunks and page metadata, and deterministic checks validate citations.</p><h3>Evaluation</h3><p>The benchmark reports 85% Precision@1 and 87.9% MRR; the independent holdout reports 81.5% Precision@1. These are retrieval metrics, not clinical outcome or answer-accuracy measures.</p><p>Research/engineering prototype over NICE NG217, not a clinical decision tool.</p><a class="detail-link" href="https://github.com/AlaaBadawii/grounded-rag-ng217" target="_blank" rel="noopener noreferrer">Read the project repository ↗</a></dialog>
-<dialog id="resume-case" aria-labelledby="resume-title"><form method="dialog"><button class="close" aria-label="Close Resume Assistant">×</button></form><h2 id="resume-title">Resume Assistant</h2><p>Tailoring a résumé should surface relevant evidence, not fabricate a better candidate.</p><h3>Engineering direction</h3><p>The workflow selects experience for a job, checks factual support against the source profile, and uses local document rendering and validation gates to help preserve content and layout.</p><p>The core implementation is private. A public showcase is being prepared; this prototype does not expose the private repository or claim the showcase is live.</p></dialog>
+<dialog id="cv" aria-labelledby="cv-title">
+  <form method="dialog"><button class="close" aria-label="Close résumé">×</button></form>
+  <h2 id="cv-title">Alaa Badawii</h2>
+  <strong>Software &amp; AI Engineer · Egypt</strong>
+  <p><a href="mailto:alaabadawii404@gmail.com">alaabadawii404@gmail.com</a> · <a href="https://github.com/AlaaBadawii">GitHub</a> · <a href="https://www.linkedin.com/in/alaabadawii/">LinkedIn</a></p>
+  <button type="button" class="read-link" id="print-cv">Print or save as PDF ↓</button>
+  <h3>Independent software and AI projects · 2026–present</h3>
+  <p><strong>Quizey</strong> · Built a Python REST API for assessment publishing, grading and results. Preserved active exam attempts with copy-on-write revisions and protected grading against retries using database-backed idempotency.</p>
+  <p><strong>Clinical Guidance Q&amp;A</strong> · Combined dense retrieval and BM25 with cross-encoder reranking over NICE NG217. Measured 85% Precision@1 on 20 benchmark questions and 81.5% on 27 independent holdout questions.</p>
+  <p><strong>Resume Assistant</strong> · Built a workflow to select relevant experience, check factual support and validate locally rendered documents.</p>
+  <h3>Technical skills</h3>
+  <p>Python, Flask, SQLAlchemy, MySQL, Redis, pytest, REST APIs, retrieval-augmented generation, reranking and retrieval evaluation.</p>
+  <h3>Education and training</h3>
+  <p>B.S. in Management Information Systems · Modern Academy<br>Software Engineering, backend specialization · ALX Africa, 2023–2024</p>
+  <p><a href="https://alaabadawii.github.io/">alaabadawii.github.io</a></p>
+</dialog>
+<dialog id="quizey" aria-labelledby="quizey-title"><form method="dialog"><button class="close" aria-label="Close Quizey">×</button></form><h2 id="quizey-title">Quizey</h2>
+<p>A teacher spots a mistake after students have started the exam. Editing the question in place could change what a student is graded on.</p>
+  <h3>Keep each attempt tied to its paper</h3>
+  <p>I built a Flask API that copies a published exam into a draft for corrections. Keeping multiple versions costs storage, but preserves the link between each answer and the exact question the student saw.</p>
+  <ul>
+    <li><strong>Completed</strong> · The original paper and result stay together.</li>
+    <li><strong>In progress</strong> · Resuming restores the same questions in the same order.</li>
+    <li><strong>New attempt</strong> · Eligible students receive the revision once it’s published and available.</li>
+  </ul>
+  <h3>What if a submission times out?</h3>
+  <p>The database records a submission key and the grading transaction protects the result. A retry can report work in progress or return the saved result without grading twice.</p>
+  <p>Automated tests cover exam delivery, revisions, grading and retries. The learner interface and AI feedback are planned.</p>
+<a class="detail-link" href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener noreferrer">Read the project repository ↗</a></dialog>
+<dialog id="clinical" aria-labelledby="clinical-title"><form method="dialog"><button class="close" aria-label="Close Clinical Guidance">×</button></form><h2 id="clinical-title">Clinical Guidance Q&amp;A</h2>
+<p>A clinical abbreviation can be an exact match in the guideline and still rank poorly in a search based on meaning alone.</p>
+  <h3>How I ranked the evidence</h3>
+  <p>I combined BM25 keyword search with dense retrieval, then used a cross-encoder to compare the question with each candidate passage. That adds a scoring step but lets the system reconsider the order before generating an answer.</p>
+  <h3>How often did the right passage rank first?</h3>
+  <table><thead><tr><th scope="col">Dataset</th><th scope="col">Precision@1</th></tr></thead>
+  <tbody><tr><th scope="row">Benchmark · 20 questions</th><td>85%</td></tr>
+  <tr><th scope="row">Holdout · 27 questions</th><td>81.5%</td></tr></tbody></table>
+  <p>The same retrieval pipeline ran on both small sets. Benchmark MRR was 87.9%. These scores measure retrieval, not answer accuracy or clinical outcomes.</p>
+  <p>The prototype checks citation references against retrieved passages and page metadata. It is for research only.</p>
+<a class="detail-link" href="https://github.com/AlaaBadawii/grounded-rag-ng217" target="_blank" rel="noopener noreferrer">Read the project repository ↗</a></dialog>
+<dialog id="resume-case" aria-labelledby="resume-title"><form method="dialog"><button class="close" aria-label="Close Resume Assistant">×</button></form><h2 id="resume-title">Resume Assistant</h2>
+<p>A job description can tell you which experience matters. It can’t establish what a candidate actually did.</p>
+  <h3>Separate selection from verification</h3>
+  <p>I use the job description to select relevant experience, then check the draft against the source profile. A separate local rendering step checks the resulting document for layout problems.</p>
+  <h3>Example of a claim to flag</h3>
+  <p>Suppose a profile says “Built a Python API” and a job calls for team leadership. A draft that says “Led a team building a Python API” adds a responsibility the profile never established.</p>
+  <p>That distinction matters even when the wording sounds plausible. The candidate still reviews the final draft. The core implementation is private.</p>
+</dialog>
 <dialog id="note-submission" aria-labelledby="submission-title"><form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form><h2 id="submission-title">The submission that arrived twice</h2><p>A retry after a timeout is normal. Correctness should never depend on a client only sending one request.</p><p>In Quizey, database-backed idempotency keys, atomic transactions and frozen attempt papers make duplicate submissions safe. A retry can report an in-progress request or return the saved result instead of grading twice.</p><a class="detail-link" href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener noreferrer">See Quizey ↗</a></dialog>
 <dialog id="note-failclosed" aria-labelledby="failclosed-title"><form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form><h2 id="failclosed-title">Choosing to fail closed</h2><p>When JWT revocation relies on Redis, an outage leaves the application with a difficult choice: allow requests whose revocation status is unknown, or reject them.</p><p>I prefer to reject those requests rather than risk honoring a revoked token. Expiration-aware TTLs and outage tests support that decision.</p><a class="detail-link" href="journal.html">Read the existing engineering log ↗</a></dialog>
 <dialog id="abu-dialog" class="abu-dialog" aria-labelledby="abu-dialog-title" aria-describedby="abu-state-msg" aria-busy="false">
