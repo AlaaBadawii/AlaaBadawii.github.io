@@ -9,6 +9,8 @@ EXTRA = [(320, 568), (667, 375), (821, 1024)]
 
 def test_navigation(page, site):
     expect(page.get_by_role("heading", level=1)).to_contain_text("Badawii")
+    expect(page.locator(".tagline")).to_have_text("I build reliable software and AI systems.")
+    expect(page.get_by_role("heading", name="Case studies.", exact=True)).to_be_visible()
     for section in ["home", "about", "projects", "journey", "journal", "contact"]:
         expect(page.locator("#" + section)).to_be_visible()
     for name, destination in [
