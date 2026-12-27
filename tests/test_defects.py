@@ -30,20 +30,6 @@ def test_followup_focus(chat, page):
     expect(chat.get_by_role("textbox")).to_be_focused()
 
 
-@known("QA-04 Back leaves project modal open on home history entry")
-def test_modal_back(page, site):
-    page.get_by_role("link", name="Work", exact=True).click()
-    expect(page).to_have_url(site + "#projects")
-    page.locator('[data-dialog="quizey"]').click()
-    modal = page.get_by_role("dialog", name="Quizey")
-    expect(modal).to_be_visible()
-    page.go_back()
-    if page.url == site and modal.is_visible():
-        raise KnownDefect("Home URL while project dialog remains active")
-    expect(modal).to_have_count(0)
-    expect(page.locator("html")).not_to_have_css("overflow", "hidden")
-
-
 @pytest.mark.parametrize("page", [(375, 812)], indirect=True)
 @known("QA-05 Mobile reply starts above the visible log")
 def test_answer_start(chat):

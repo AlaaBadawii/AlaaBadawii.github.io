@@ -60,10 +60,10 @@ lands, remove its marker and keep the behavior check.
 | --- | --- |
 | QA-02 | A Quizey deployment question gets a scoped answer or an explicit unknown response. |
 | QA-03 | Keyboard submission retains input focus after the reply. |
-| QA-04 | Going back from Work with Quizey open must not leave that dialog active on the home URL. |
 | QA-05 | A long architecture answer starts in view on mobile. |
 
-QA-04 checks the shared invariant. Whether Back should dismiss the dialog
-and stay at Work or navigate home immediately remains a product decision.
+QA-04 is covered by `tests/test_history.py`. Dialogs add no history entries.
+Back and Forward dismiss them and follow the destination URL.
+
 Use `python3 -m pytest tests/test_defects.py --runxfail` to see the underlying
 failures while investigating a fix.

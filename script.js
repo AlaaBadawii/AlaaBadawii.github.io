@@ -3,6 +3,8 @@
 
   var boundDialogs = typeof WeakSet === 'function' ? new WeakSet() : null;
   var scrollLocked = false;
+  var historyPending = false;
+  var historyFrame = 0;
   var savedScrollY = 0;
   var CLOSE_DURATION_MS = 220;
 
@@ -29,6 +31,10 @@
       document.body.style.top = '';
       document.body.style.paddingRight = '';
       scrollLocked = false;
+      if (historyPending) {
+        settleHistory();
+        return;
+      }
       window.scrollTo({ top: savedScrollY, behavior: 'instant' });
     }
     if (restoreOpener && typeof restoreOpener.focus === 'function') {
@@ -68,8 +74,18 @@
     clearPendingClose(dialog);
     dialog.classList.remove('is-open', 'is-closing');
     dialog._skipFocusRestore = true;
+    // Native close() can focus the opener even when our own restoration is skipped.
+    var trigger = dialog._lastOpener;
+    var suppressFocus = historyPending && trigger && !trigger.inert;
     dialog._lastOpener = null;
-    if (dialog.open) dialog.close();
+    if (suppressFocus) trigger.inert = true;
+    try {
+      if (dialog.open) dialog.close();
+    } finally {
+      if (suppressFocus) trigger.inert = false;
+    }
+    // Traversal supersedes even a citation or ordinary dismissal already fading out.
+    if (historyPending) onClosed = null;
     unlockScrollIfNoneOpen(opener);
     if (typeof onClosed === 'function') onClosed();
   }
@@ -112,6 +128,7 @@
     });
 
     dialog.addEventListener('close', function () {
+      if (dialog.open) return; // A queued close event can outlive a reopen.
       clearPendingClose(dialog);
       dialog.classList.remove('is-open', 'is-closing');
       var opener = dialog._skipFocusRestore ? null : dialog._lastOpener;
@@ -123,6 +140,7 @@
 
   function openModal(dialog, opener) {
     if (!dialog || typeof dialog.showModal !== 'function') return;
+    cancelAnimationFrame(historyFrame);
     bindDialog(dialog);
     clearPendingClose(dialog);
     dialog.classList.remove('is-closing', 'is-open');
@@ -190,6 +208,7 @@
     var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
 
     if (pushHistory && window.history && typeof window.history.pushState === 'function') {
+      cancelAnimationFrame(historyFrame);
       if (window.location.hash !== hash) {
         window.history.pushState(null, '', hash);
       }
@@ -232,13 +251,32 @@
     }
   });
 
-  window.addEventListener('popstate', function () {
-    var hash = window.location.hash;
-    if (hash && hash.length > 1) {
-      scrollToHash(hash, false);
-    } else {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  function settleHistory() {
+    historyPending = false;
+    // Let native history scroll restoration finish, then use the latest URL.
+    cancelAnimationFrame(historyFrame);
+    historyFrame = requestAnimationFrame(function () {
+      historyFrame = 0;
+      scrollToHash(window.location.hash || '#home', false);
+    });
+  }
+
+  function followHistory() {
+    var dialogs = document.querySelectorAll('dialog[open]');
+    if (!dialogs.length) {
+      settleHistory();
+      return;
     }
+    historyPending = true;
+    dialogs.forEach(function (dialog) {
+      closeModal(dialog, true);
+    });
+  }
+
+  window.addEventListener('popstate', followHistory);
+  window.addEventListener('pageshow', function (event) {
+    // A back/forward cache restore can bring back the entire open dialog.
+    if (event.persisted && document.querySelector('dialog[open]')) followHistory();
   });
 
   window.__portfolioModal = {
