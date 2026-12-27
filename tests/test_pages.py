@@ -1,0 +1,86 @@
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import expect
+
+PRIMARY = [(375, 812), (768, 1024), (1366, 768), (1920, 1080)]
+EXTRA = [(320, 568), (667, 375), (821, 1024)]
+
+
+def test_navigation(page, site):
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Badawii")
+    for section in ["home", "about", "projects", "journey", "journal", "contact"]:
+        expect(page.locator("#" + section)).to_be_visible()
+    for name, destination in [
+        ("About", "about"), ("Work", "projects"), ("Quizey", "quizey-project"),
+        ("Clinical Guidance", "clinical-project"), ("Contact", "contact"),
+        ("Back to top", "home"),
+    ]:
+        page.get_by_role("link", name=name).click()
+        expect(page).to_have_url(site + "#" + destination)
+        target = page.locator("#" + destination)
+        expect(target).to_be_focused()
+        expect(target).to_be_in_viewport()
+    assert page.evaluate("scrollY") == 0
+
+
+@pytest.mark.parametrize("page", PRIMARY + EXTRA, indirect=True)
+def test_layout(page, request):
+    size = page.viewport_size
+    width, height = size["width"], size["height"]
+    # Include lazy assets hidden by a breakpoint, without changing layout.
+    page.evaluate("""() => Promise.all([...document.images].map(i => {
+        i.loading = 'eager';
+        return i.decode();
+    }))""")
+    assert page.evaluate("""() => ['Fraunces','DM Sans','Lora'].every(name =>
+        [...document.fonts].some(f => f.family.replaceAll('"','') === name && f.status === 'loaded'))""")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    nav = page.get_by_role("navigation").bounding_box()
+    title = page.get_by_role("heading", level=1).bounding_box()
+    assert nav["y"] + nav["height"] <= title["y"] or nav["x"] >= title["x"] + title["width"]
+    for control in page.locator("nav a, .project, main button, footer a, footer button").all():
+        control.click(trial=True)
+        assert control.evaluate("""e => {
+            const r = e.getBoundingClientRect();
+            return r.left >= 0 && r.right <= innerWidth &&
+                e.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+        }""")
+    page.get_by_role("link", name="Back to top").click()
+    if (width, height) in PRIMARY and request.config.getoption("--capture-references"):
+        folder = Path("test-artifacts/references")
+        folder.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=folder / f"home-{width}x{height}.png", full_page=True)
+
+    # Exercise the last controls in the longest dialogs, including short landscape.
+    for trigger, last in [
+        ("Ask Abu Prompt", ".abu-send"),
+        ("Try my engineering", '[data-action="next"]'),
+        ("Read case study", ".detail-link"),
+    ]:
+        page.get_by_role("button", name=trigger).first.click()
+        dialog = page.get_by_role("dialog")
+        if "engineering" in trigger:
+            dialog.get_by_role("button", name="Start simulator").click()
+        dialog.locator(last).click(trial=True)
+        expect(dialog.locator(last)).to_be_in_viewport()
+        assert dialog.evaluate("e => e.scrollWidth <= e.clientWidth")
+        dialog.locator(".close").click()
+        expect(dialog).to_have_count(0)
+
+
+def test_journal(page, site):
+    page.locator('[data-dialog="note-failclosed"]').click()
+    page.get_by_role("link", name="engineering log").click()
+    expect(page).to_have_url(site + "journal.html")
+    for label, count in [("AI & RAG", 3), ("Backend", 2), ("Reliability", 3),
+                         ("Learning", 2), ("All", 7)]:
+        selected = page.get_by_role("button", name=label, exact=True)
+        selected.click()
+        expect(selected).to_have_attribute("aria-pressed", "true")
+        expect(page.get_by_role("button", pressed=True)).to_have_count(1)
+        expect(page.get_by_role("article")).to_have_count(count)
+        expect(page.locator("#log-count")).to_contain_text(f"{count} of 7")
+    page.get_by_role("link", name="Back to portfolio").first.click()
+    expect(page).to_have_url(site + "index.html")
+    expect(page.get_by_role("navigation")).to_be_visible()
