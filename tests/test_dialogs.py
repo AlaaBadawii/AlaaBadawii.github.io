@@ -4,7 +4,7 @@ import pytest
 from playwright.sync_api import expect
 
 DIALOGS = ["quizey", "clinical", "resume-case", "note-submission",
-           "note-failclosed", "abu-dialog", "simulator-dialog"]
+           "note-failclosed", "note-ai-context", "abu-dialog", "simulator-dialog"]
 
 
 def opener(page, dialog_id):
@@ -71,5 +71,11 @@ def test_simulator_keyboard(page):
     expect(dialog.get_by_role("group").get_by_role("button").first).to_be_focused()
     page.keyboard.press("Enter")
     expect(dialog.locator(".sim-feedback")).to_be_focused()
+    expect(dialog.get_by_role("button", pressed=True)).to_have_count(1)
+    page.keyboard.press("Tab")
+    expect(dialog.get_by_role("button", name="Next")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(dialog.locator(".sim-situation")).to_be_focused()
+    expect(dialog.locator(".sim-progress-label")).to_have_text("Scenario 2 of 7")
     page.keyboard.press("Escape")
     expect(trigger).to_be_focused()

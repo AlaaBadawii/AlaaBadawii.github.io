@@ -62,7 +62,7 @@
     <h3>Quizey</h3>
     <div class="row-copy">
       <p>An assessment backend that lets teachers revise published exams while students keep the paper they started with.</p>
-      <div class="row-bottom"><strong>Exam versioning · Frozen attempts</strong><button type="button" class="case-link" data-dialog="quizey">Read case study <span aria-hidden="true">↗</span></button></div>
+      <div class="row-bottom"><strong>Exam versioning · Assessment integrity</strong><button type="button" class="case-link" data-dialog="quizey">Read case study <span aria-hidden="true">↗</span></button></div>
     </div>
     <img class="project-art" src="assets/quizey-art.webp" alt="" width="418" height="316" loading="lazy" decoding="async">
   </article>
@@ -83,25 +83,54 @@
     <img class="project-art" src="assets/resume-art.webp" alt="" width="407" height="339" loading="lazy" decoding="async">
   </article>
 </section>
-<section class="editorial journey-section" aria-label="Journey and engineering notes">
+<section class="editorial journey-section" id="journey" aria-labelledby="journey-title">
   <div class="journey-layout">
-    <section class="journey-column" id="journey" aria-labelledby="journey-title">
+    <div>
       <h2 class="editorial-title" id="journey-title">My journey.</h2>
       <div class="yellow-rule" aria-hidden="true"></div>
+    </div>
+    <div>
       <ol class="timeline">
         <li><time>2023–2024</time><span>ALX Africa — Software Engineering, backend specialization.</span></li>
         <li><time>2024–2026</time><span>Military service — completed.</span></li>
         <li><time>2026–Present</time><span>Independent software and AI engineering projects.</span></li>
       </ol>
       <p class="education">B.S. in Management Information Systems<br><span>Modern Academy</span></p>
-    </section>
-    <section class="notes-column" id="journal" aria-labelledby="journal-title">
-      <div class="notes-heading"><h2 class="editorial-title" id="journal-title">Engineering<br>notes.</h2><img class="journal-art" src="assets/journal-art.webp" alt="" width="363" height="334" loading="lazy" decoding="async"></div>
-      <div class="yellow-rule" aria-hidden="true"></div>
-      <article class="note"><h3>The submission that arrived twice</h3><p>What happens when a student submits twice?</p><button type="button" class="read-link" data-dialog="note-submission">Read <span aria-hidden="true">→</span></button></article>
-      <article class="note"><h3>Choosing to fail closed</h3><p>Why I prefer safe defaults when a dependency fails.</p><button type="button" class="read-link" data-dialog="note-failclosed">Read <span aria-hidden="true">→</span></button></article>
-      <button type="button" class="read-link" data-dialog="simulator-dialog" aria-haspopup="dialog" aria-controls="simulator-dialog">Try my engineering decision simulator</button>
-    </section>
+    </div>
+  </div>
+</section>
+<section class="editorial notes-section" id="journal" aria-labelledby="journal-title">
+  <div>
+    <div class="notes-heading">
+      <h2 class="editorial-title" id="journal-title">Engineering notes.</h2>
+      <img class="journal-art" src="assets/journal-art.webp" alt="" width="363" height="334" loading="lazy" decoding="async">
+    </div>
+    <div class="yellow-rule" aria-hidden="true"></div>
+    <div class="notes-grid">
+      <article class="note">
+        <h3 id="note-submission-heading">The submission that arrived twice</h3>
+        <p>After a timeout, Quizey lets a student retry with the same key. While grading is in progress, the student has to wait.</p>
+        <button type="button" class="read-link" data-dialog="note-submission" aria-labelledby="note-submission-read note-submission-heading" aria-haspopup="dialog"><span id="note-submission-read">Read note</span> <span aria-hidden="true">→</span></button>
+      </article>
+      <article class="note">
+        <h3 id="note-failclosed-heading">Choosing to fail closed</h3>
+        <p>If Redis goes down, Quizey stops serving requests that need a revocation check. Even students with valid sessions have to wait.</p>
+        <button type="button" class="read-link" data-dialog="note-failclosed" aria-labelledby="note-failclosed-read note-failclosed-heading" aria-haspopup="dialog"><span id="note-failclosed-read">Read note</span> <span aria-hidden="true">→</span></button>
+      </article>
+      <article class="note">
+        <h3 id="note-ai-context-heading">How much should the model see?</h3>
+        <p>Resume Assistant sends selected career evidence to the drafting model. A distinctive project can still identify someone.</p>
+        <button type="button" class="read-link" data-dialog="note-ai-context" aria-labelledby="note-ai-context-read note-ai-context-heading" aria-haspopup="dialog"><span id="note-ai-context-read">Read note</span> <span aria-hidden="true">→</span></button>
+      </article>
+    </div>
+    <a class="notes-archive" href="journal.html">Read the engineering log <span aria-hidden="true">↗</span></a>
+    <div class="notes-invitation">
+      <div>
+        <h3>One submission or two?</h3>
+        <p>A request times out. The student tries again. Choose how the API should respond.</p>
+      </div>
+      <button type="button" class="ed-btn" data-dialog="simulator-dialog" aria-haspopup="dialog" aria-controls="simulator-dialog">Try the decision simulator <span aria-hidden="true">→</span></button>
+    </div>
   </div>
 </section>
 </main>
@@ -150,10 +179,27 @@
   <p>I built a workflow that selects experience from a master résumé before drafting. Generated claims must cite selected evidence, and checks flag unsupported figures. This makes claims traceable and leaves room for human review of how the source was interpreted.</p>
   <h3>Document checks and scope</h3>
   <p>The workflow renders DOCX and PDF locally and checks PDF page count for the one-page layout. Private tests use synthetic résumés and job descriptions to verify evidence checks and document export.</p>
-  <p>The implementation runs locally and is private. The code and test artifacts are unavailable for public review.</p>
+  <p>The core implementation runs locally and remains private.</p>
 </dialog>
-<dialog id="note-submission" aria-labelledby="submission-title"><form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form><h2 id="submission-title">The submission that arrived twice</h2><p>A retry after a timeout is normal. Correctness should never depend on a client only sending one request.</p><p>In Quizey, database-backed idempotency keys, atomic transactions and frozen attempt papers make duplicate submissions safe. A retry can report an in-progress request or return the saved result instead of grading twice.</p><a class="detail-link" href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener noreferrer">See Quizey ↗</a></dialog>
-<dialog id="note-failclosed" aria-labelledby="failclosed-title"><form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form><h2 id="failclosed-title">Choosing to fail closed</h2><p>When JWT revocation relies on Redis, an outage leaves the application with a difficult choice: allow requests whose revocation status is unknown, or reject them.</p><p>I prefer to reject those requests rather than risk honoring a revoked token. Expiration-aware TTLs and outage tests support that decision.</p><a class="detail-link" href="journal.html">Read the existing engineering log ↗</a></dialog>
+<dialog id="note-submission" aria-labelledby="submission-title">
+  <form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form>
+  <h2 id="submission-title">The submission that arrived twice</h2>
+  <p>A timeout tells the student nothing about whether grading started. If the retry reaches a different worker, both requests can look like the first one.</p>
+  <p>Quizey reserves an idempotency key in the database before grading. A retry with the same key gets a conflict while work is in progress or the saved response after it finishes. The client has to keep the key across retries, and the API stores completed responses for 24 hours.</p>
+  <a class="detail-link" href="https://github.com/AlaaBadawii/quizey-platform" target="_blank" rel="noopener noreferrer">See Quizey ↗</a>
+</dialog>
+<dialog id="note-failclosed" aria-labelledby="failclosed-title">
+  <form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form>
+  <h2 id="failclosed-title">Choosing to fail closed</h2>
+  <p>A signed token can still be within its expiry window after someone has logged out or had their session revoked. Without Redis, Quizey cannot check whether that token should still have access.</p>
+  <p>I chose to return a temporary service error. That interrupts legitimate work, but preserves the effect of revocation during the outage. Revocation records expire when the token or session can no longer be used, and a test covers the Redis failure path.</p>
+</dialog>
+<dialog id="note-ai-context" aria-labelledby="ai-context-title">
+  <form method="dialog"><button class="close" aria-label="Close the engineering note">×</button></form>
+  <h2 id="ai-context-title">How much should the model see?</h2>
+  <p>Tailoring a résumé requires enough context to choose relevant experience. I shortlist and screen career records locally. The drafting model receives selected excerpts under temporary IDs alongside parsed job requirements. Contact details and unselected roles stay local.</p>
+  <p>A narrower input gives the model less career history to draw from. It also limits exposure, though a distinctive employer or project in a selected excerpt can still identify the candidate.</p>
+</dialog>
 <dialog id="abu-dialog" class="abu-dialog" aria-labelledby="abu-dialog-title" aria-describedby="abu-state-msg" aria-busy="false">
   <header class="abu-head">
     <div class="abu-head-copy">
@@ -178,16 +224,13 @@
 </dialog>
 <dialog id="simulator-dialog" class="sim-dialog" aria-labelledby="sim-dialog-title">
   <header class="sim-dialog-head">
-    <div class="sim-dialog-head-copy">
-      <h2 id="sim-dialog-title">Engineering decision simulator.</h2>
-      <p class="sim-dialog-lead">Real constraints from real projects. Work through seven decisions one scenario at a time.</p>
-    </div>
+    <h2 id="sim-dialog-title">Engineering decision simulator.</h2>
     <form method="dialog"><button class="close" aria-label="Close engineering decision simulator">×</button></form>
   </header>
   <div class="sim-dialog-body" id="mind">
     <div class="sim" id="simulator" role="region" aria-label="Engineering decision simulator">
       <noscript>
-        <p>This interactive simulator requires JavaScript. The decisions and outcomes behind these scenarios are recorded in the <a class="read-link" href="journal.html">engineering log</a>.</p>
+        <p>This interactive simulator requires JavaScript.</p>
       </noscript>
     </div>
   </div>

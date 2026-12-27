@@ -30,8 +30,8 @@ def test_modal_back(page, site, dialog_id):
     assert page.evaluate("history.length") == length
     if dialog_id == "simulator-dialog":
         dialog.get_by_role("button", name="Start simulator").click()
-        dialog.get_by_role("button", name="Disable the submit").click()
-        expect(dialog.locator(".sim-feedback")).to_contain_text("Not the call")
+        dialog.get_by_role("button", name="Cache completed responses").click()
+        expect(dialog.locator(".sim-feedback")).to_contain_text("I’d make a different call")
     page.go_back()
     destination(page, site)
     page.go_forward()
@@ -43,7 +43,7 @@ def test_modal_back(page, site, dialog_id):
     expect(dialog).to_have_css("opacity", "1")
     expect(dialog).to_have_id(dialog_id)
     if dialog_id == "simulator-dialog":
-        expect(dialog.locator(".sim-feedback")).to_contain_text("Not the call")
+        expect(dialog.locator(".sim-feedback")).to_contain_text("I’d make a different call")
     page.go_forward()
     destination(page, site, "projects")
 

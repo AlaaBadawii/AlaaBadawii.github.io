@@ -46,7 +46,7 @@ Review the portrait, collage, text and project placement at 375×812,
 768×1024, 1366×768 and 1920×1080. Automated checks also exercise 320×568,
 667×375 and 821×1024. They check geometry, hit targets, image decoding,
 fonts and access to scrollable controls. They do not compare exact pixels.
-Most tests request reduced motion. The seven-dialog matrix runs with both
+Most tests request reduced motion. The dialog lifecycle matrix runs with both
 motion preferences. Touch input is emulated in Chromium.
 
 ## Expected failures

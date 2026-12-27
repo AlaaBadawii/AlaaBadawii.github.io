@@ -7,165 +7,165 @@
 
   var SCENARIOS = [
     {
-      context: 'Quizey — Python assessment API · 1,100+ automated tests guard the exam lifecycle.',
-      situation: 'A student hits Submit. The network times out, the client retries, and a second submission request arrives while the first transaction is still open. How do you guarantee the exam is graded exactly once?',
+      context: 'Quizey · Exam submission',
+      situation: 'A student retries after a timeout. The retry can reach a different API worker while the first request is still grading. How should the API handle it?',
       options: [
         {
-          text: 'Disable the submit button in the frontend after the first click',
+          text: 'Lock the attempt row and return its current status on each request.',
           correct: false,
-          note: 'The client is the least trustworthy layer — double tabs, flaky networks, and API retries all sail past a disabled button.'
+          note: 'A row lock can serialize grading. Attempt status alone leaves the client to reconstruct what happened, and a retry may wait for the first transaction to finish.'
         },
         {
-          text: 'Guard the write with a database-backed idempotency key inside an atomic transaction',
+          text: 'Cache completed responses by request key and replay them on a cache hit.',
+          correct: false,
+          note: 'A response cache makes completed retries cheap. Two workers can still see the same cache miss and both start grading.'
+        },
+        {
+          text: 'Reserve the request key in the database and store the response against it.',
           correct: true,
-          note: 'Exactly-once behavior enforced in the database — the one layer every client has to go through.'
-        },
-        {
-          text: 'Take a distributed lock in Redis and hope it holds',
-          correct: false,
-          note: 'A lock without transactional semantics still leaves a window, and it adds a new dependency that can fail exactly when you need it.'
+          note: 'A unique key lets one worker claim the request. The client must reuse that key after a timeout, and the API pays for a durable record and a retention policy.'
         }
       ],
-      realWorld: 'In Quizey, every submission carries a database-backed idempotency key. Atomic transactions, copy-on-write revisions, and frozen attempt papers make duplicate submissions safe — a retry reports an in-progress request or returns the saved result instead of grading twice.'
+      realWorld: 'Quizey requires an Idempotency-Key header. A database record scoped to the user, key and endpoint rejects an in-flight retry with 409 and replays the saved body and status for 24 hours after completion. The attempt service grades in a transaction.'
     },
     {
-      context: 'Quizey — JWT revocation is cached in Redis with expiration-aware TTLs.',
-      situation: 'Redis goes down mid-deploy. A just-revoked admin token arrives at the API. What should the auth layer do?',
+      context: 'Quizey · Token revocation',
+      situation: 'Redis becomes unreachable. An admin request arrives with a valid signature and an unexpired token. The token or its session could have been revoked. What should the API do?',
       options: [
         {
-          text: 'Fail open — treat the cache as a soft hint and let the request through',
-          correct: false,
-          note: 'Availability feels safer, but a revoked token walking back in is exactly the attack the revocation list exists to stop.'
-        },
-        {
-          text: 'Fail closed — reject requests you cannot verify while the cache is unreachable',
+          text: 'Return a temporary service error while revocation cannot be checked.',
           correct: true,
-          note: 'A few rejected requests are a small, recoverable cost. Honoring a revoked token is not.'
+          note: 'Legitimate traffic pauses during the outage. That cost preserves the revocation policy for privileged requests whose access cannot be confirmed.'
         },
         {
-          text: 'Fall back to checking only the JWT\'s own expiry',
+          text: 'Use each worker’s most recent revocation snapshot until Redis recovers.',
           correct: false,
-          note: 'That ignores revocation entirely — the token stays locally valid until its TTL, which is the whole problem revocation solves.'
+          note: 'A snapshot helps availability, but without a freshness guarantee a worker can miss a revocation made after the snapshot was taken.'
+        },
+        {
+          text: 'Accept tokens issued before the outage if the signature and expiry check out.',
+          correct: false,
+          note: 'Signature and expiry checks are available locally. A token issued before the outage can still have been revoked since it was issued.'
         }
       ],
-      realWorld: 'Quizey\'s Redis-backed JWT revocation fails closed during cache outages, with expiration-aware TTLs — and the fail-closed path itself is covered by outage tests.'
+      realWorld: 'Quizey checks both token and session revocation in Redis and returns 503 when Redis is unavailable. Revocation records have expiration-aware TTLs, and an outage test covers the failure path.'
     },
     {
-      context: 'Clinical Guidance Q&A over NICE NG217 — research/engineering prototype where claims must trace to evidence.',
-      situation: 'The LLM produces a fluent clinical recommendation, but two of its claims don\'t map to any retrieved passage. The user is waiting. What happens next?',
+      context: 'Clinical Guidance Q&A · Citation checks',
+      situation: 'A draft answer cites the NICE guideline. The API has the retrieved passages and page numbers. What check belongs between the draft and the response?',
       options: [
         {
-          text: 'Ship it — the answer reads well and the model is usually right',
+          text: 'Ask a second model to review the draft against the retrieved passages.',
           correct: false,
-          note: 'Fluency is not evidence. An untraceable claim is a hallucination wearing a confident tone.'
+          note: 'A reviewer can help judge whether the evidence supports a claim. It adds a model call and can miss simple quote or page mismatches.'
         },
         {
-          text: 'Block it at a deterministic citation-validation gate until every claim maps to a retrieved source chunk',
+          text: 'Check each cited quote and page against the retrieved passages.',
           correct: true,
-          note: 'Deterministic validation doesn\'t care how confident the model sounds — either the source chunks and page metadata are there or the answer doesn\'t ship.'
+          note: 'Matching text and pages gives the API a repeatable rejection rule. Whether a verified passage supports the claim still requires separate review.'
         },
         {
-          text: 'Re-prompt the model to "only use the context" and send whatever comes back',
+          text: 'Attach the retrieved passages and label the draft as provisional.',
           correct: false,
-          note: 'Prompting raises the odds; it guarantees nothing. Guarantees live in code, not in instructions.'
+          note: 'The reader gets material to inspect, but still has to discover any mismatches after seeing the draft.'
         }
       ],
-      realWorld: 'Generated claims in Clinical Guidance Q&A link to source chunks and page metadata, and deterministic checks validate citations before a response is accepted — keeping the verification rule in code rather than a prompt.'
+      realWorld: 'The prototype links generated claims to source chunks and page metadata. Deterministic checks validate the quoted text and page before accepting the response.'
     },
     {
-      context: 'Clinical Guidance Q&A — hybrid dense + BM25 retrieval fused via RRF, then cross-encoder reranking.',
-      situation: 'A query uses precise clinical shorthand that the embedding model maps to the wrong neighborhood. Dense-only retrieval returns confident, irrelevant passages. What do you change?',
+      context: 'Clinical Guidance Q&A · Passage retrieval',
+      situation: 'Dense search retrieves useful passages for paraphrased questions, but a clinician’s exact shorthand gets buried. How would you improve the ranking for both kinds of query?',
       options: [
         {
-          text: 'Increase top-k and hope the right chunk appears somewhere in the list',
-          correct: false,
-          note: 'More irrelevant results dilute the reranker and burn context window — volume is not relevance.'
-        },
-        {
-          text: 'Fuse dense retrieval with BM25 lexical search via Reciprocal Rank Fusion, then rerank with a cross-encoder',
+          text: 'Combine dense and lexical rankings, then rerank the joint candidates.',
           correct: true,
-          note: 'Lexical search catches the exact term matches embeddings miss, RRF combines both rankings, and the cross-encoder judges the final order.'
+          note: 'Lexical matches recover exact terms while dense search covers paraphrases. Fusion preserves candidates from both, at the cost of an additional index and ranking work.'
         },
         {
-          text: 'Switch entirely to keyword search',
+          text: 'Expand the query with likely synonyms and widen the dense candidate pool.',
           correct: false,
-          note: 'You would trade one blind spot for another — paraphrased queries with no exact term overlap now fail instead.'
+          note: 'Expansion can recover missed passages, but the added queries still rely on embedding similarity. Ambiguous shorthand can be expanded in the wrong direction.'
+        },
+        {
+          text: 'Use lexical search with a clinical synonym list and tune term weights.',
+          correct: false,
+          note: 'This is a strong baseline for known terms. It depends on maintaining synonym coverage when people express the same question in unfamiliar ways.'
         }
       ],
-      realWorld: 'Moving to hybrid dense + BM25 retrieval with cross-encoder reranking lifted benchmark retrieval from 35% to 85% Precision@1 and 87.9% MRR, with 81.5% Precision@1 on the independent holdout.'
+      realWorld: 'The prototype retrieves with dense search and BM25, merges their ranks with Reciprocal Rank Fusion, and uses a cross-encoder to rerank the fused candidates.'
     },
     {
-      context: 'Clinical Guidance Q&A evaluation — fixed benchmark plus independent holdout retrieval metrics.',
-      situation: 'You tune the reranker and the answers "feel" sharper after three spot checks. How do you know the change is actually an improvement?',
+      context: 'Clinical Guidance Q&A · Evaluation',
+      situation: 'You tune the reranker and spot checks look better. The team wants to decide whether to keep the change. What would you measure?',
       options: [
         {
-          text: 'Ship it — three good manual checks are enough confidence',
+          text: 'Compare user ratings of generated answers in a live A/B test.',
           correct: false,
-          note: 'Three anecdotes measure your memory of the last run, not the system. Regressions hide in the queries you did not re-check.'
+          note: 'Live ratings can surface usefulness issues. For this prototype they need traffic, and they mix retrieval quality with generation and writing quality.'
         },
         {
-          text: 'Run the fixed benchmark and independent holdout retrieval evaluation, reporting what the metrics actually measure',
+          text: 'Have reviewers rank the passages for the queries used during tuning.',
+          correct: false,
+          note: 'Reviewing those passages helps diagnose specific errors. Using the same queries to judge the final change leaves its performance on fresh questions unknown.'
+        },
+        {
+          text: 'Compare retrieval rankings on a fixed benchmark and an independent holdout.',
           correct: true,
-          note: 'Same evaluation sets, same retrieval metrics, and clear scope — Precision@1 and MRR measure retrieval quality, not clinical outcomes.'
-        },
-        {
-          text: 'Ask an LLM to grade its own answers and ship on the average',
-          correct: false,
-          note: 'An uncalibrated self-grade cannot replace deterministic retrieval metrics on fixed benchmark and holdout splits.'
+          note: 'Stable queries give a before-and-after comparison, and the holdout checks transfer. The conclusion depends on the relevance labels and covers retrieval alone.'
         }
       ],
-      realWorld: 'Clinical Guidance Q&A tracks benchmark retrieval (35% → 85% Precision@1, 87.9% MRR) alongside an independent holdout (81.5% Precision@1) and explicitly separates retrieval evaluation from clinical outcome or answer-accuracy claims.'
+      realWorld: 'On the 20-question benchmark, Precision@1 went from 35% to 85%, with 87.9% mean reciprocal rank in the final run. The separate 27-question holdout reached 81.5% Precision@1. Both measured retrieval against model-judged relevance labels.'
     },
     {
-      context: 'Abu Prompt (PersonalBrandingAgent) — scheduled Python agent · Chroma RAG + SQLite state + pre-publish guardrails.',
-      situation: 'Two cron-triggered branding runs overlap and both prepare the same content hash. What guarantee prevents both from publishing?',
+      context: 'PersonalBrandingAgent · Scheduled publishing',
+      situation: 'Two scheduled runs prepare identical content. The posting service can accept a request even if its response times out. What should the workflow do before sending?',
       options: [
         {
-          text: 'Trust the model — ask it to confirm the post is different and publish on its word',
+          text: 'Run jobs one at a time and compare drafts against confirmed publications.',
           correct: false,
-          note: 'A model\'s judgment is not a deduplication strategy; "feels different" is exactly how near-duplicates ship.'
+          note: 'Serial runs avoid overlap. A post whose response timed out has no confirmed publication record to compare against on the next run.'
         },
         {
-          text: 'Acquire the per-workflow SQLite lock, persist intent before the request, enforce one non-failed intent per content hash and one publication per intent, then run the active exact-hash and 14-day overuse checks',
+          text: 'Lock the workflow and persist a unique publish intent before the request.',
           correct: true,
-          note: 'The active checks and database constraints still hold when scheduling overlaps; publishing safety does not depend on the model noticing a duplicate.'
+          note: 'A durable intent stays visible after a crash or timeout. Holding ambiguous intents for review may delay a post that never actually went out.'
         },
         {
-          text: 'Skip the check — LinkedIn rewards volume, and a near-repost is harmless',
+          text: 'Take a short lease per content hash and record a publication on success.',
           correct: false,
-          note: 'Overuse erodes credibility, and the coverage ledger exists specifically to stop leaning on the same project or evidence inside 14 days.'
+          note: 'A lease prevents simultaneous sends while it holds. It can expire after a post was accepted but before a success record was saved.'
         }
       ],
-      realWorld: 'The default workflow actively checks exact SHA-256 hashes and 14-day overuse; SQLite enforces one non-failed intent per content hash and one publication per intent; and each scheduled run holds a per-workflow lock. A cosine near-duplicate detector (threshold >= 0.90 over up to 50 records) exists in the codebase but stays inactive until an embedder is wired.'
+      realWorld: 'The scheduled workflow uses a per-workflow lock and SQLite constraints for one non-failed intent per content hash and one publication per intent. It checks exact hashes and 14-day overuse by default. An ambiguous send stays blocked for review.'
     },
     {
-      context: 'Abu Prompt verification — deterministic pre-publish gates decide what ships; the LLM judge only advises.',
-      situation: 'A draft claims a metric that appears in positioning docs but has no verified evidence item behind it. The rewriter offers to rephrase it until it "sounds supported." What does the gate do?',
+      context: 'PersonalBrandingAgent · Evidence checks',
+      situation: 'A draft includes a metric from a positioning brief. The workflow has no evidence record for the figure. The scheduled job has time for another model pass. What should it do?',
       options: [
         {
-          text: 'Revise — let the model rephrase until the claim maps to something in the context',
-          correct: false,
-          note: 'Rephrasing a provenance failure manufactures plausible support; a source the context does not hold cannot be cited into existence.'
-        },
-        {
-          text: 'Reject the claim — guidance vocabulary with no evidence behind it is a provenance failure, and no rewording can fix provenance',
+          text: 'Reject the draft and require a supporting evidence record for the metric.',
           correct: true,
-          note: 'Severity is decided by one question: can rewriting against this same evidence make it publishable? Wording findings revise; evidence findings reject.'
+          note: 'Rejecting costs a publishing opportunity. A wording pass can repair a claim when adequate evidence is already available. This draft first needs a different source.'
         },
         {
-          text: 'Publish with a disclaimer — readers can judge the claim for themselves',
+          text: 'Ask the rewriter to turn the figure into a qualitative claim using the brief.',
           correct: false,
-          note: 'A disclaimer does not make an ungrounded claim grounded; the gate exists so nobody has to audit the agent\'s confidence by hand.'
+          note: 'Removing the number may reduce precision. If the underlying claim still relies on the brief alone, its source remains ineligible as evidence.'
+        },
+        {
+          text: 'Send the brief and draft to a model judge for a publication decision.',
+          correct: false,
+          note: 'A judge can flag weak language or meanings. Giving it final approval would allow a judgment call to override the source requirement.'
         }
       ],
-      realWorld: 'The verifier runs deterministic checks — citation exists, evidence available, evidence state strong enough, references validated — with GUIDANCE_AS_EVIDENCE and never-infer rules. Advisory judge findings can force revision, but cannot turn a deterministic failure into a pass.'
+      realWorld: 'The verifier separates positioning guidance from eligible evidence and rejects insufficient evidence. It allows bounded revision for repairable findings, and the advisory model judge cannot override a deterministic failure.'
     }
   ];
 
   var SCORE_MESSAGES = [
     { min: 7, text: 'Perfect read. You think in guarantees — that is the bar these systems are held to.' },
     { min: 5, text: 'Strong instincts. These trade-offs are subtle by design; production is where they get paid.' },
-    { min: 3, text: 'Half the battle. The explanations above capture the reasoning behind the real implementations.' },
+    { min: 3, text: 'Review the trade-offs to see how each project handled its constraints.' },
     { min: 0, text: 'These scenarios took real iteration to get right — the engineering log has more context.' }
   ];
 
@@ -206,11 +206,7 @@
   function introHtml() {
     var html = '' +
       '<div class="sim-intro-screen">' +
-      '<h2 class="sim-intro-title">How do you decide under pressure?</h2>' +
-      '<p class="sim-intro-text">' + SCENARIOS.length + ' scenarios drawn from real projects — Quizey\'s ' +
-      'concurrency and security guarantees, Clinical Guidance Q&amp;A\'s retrieval, grounding, and evaluation ' +
-      'design, and Abu Prompt\'s autonomous publish guardrails. Work through them one at a time, make your ' +
-      'call, and see the engineering reasoning behind each decision.</p>' +
+      '<p class="sim-intro-text">Make ' + SCENARIOS.length + ' decisions from real projects and compare your choices with what I built.</p>' +
       '<div class="sim-actions">';
     if (hasProgress()) {
       html += '<button type="button" class="ed-btn" data-action="resume">Resume simulator</button>' +
@@ -229,11 +225,11 @@
     var last = simState.index === SCENARIOS.length - 1;
     var html = '' +
       '<div class="sim-top">' +
-      '<div class="sim-progress-label">Scenario ' + (simState.index + 1) + ' of ' + SCENARIOS.length + '</div>' +
+      '<div class="sim-progress-label" id="sim-progress">Scenario ' + (simState.index + 1) + ' of ' + SCENARIOS.length + '</div>' +
       '<div class="sim-dots" aria-hidden="true">' + dotsHtml() + '</div>' +
       '</div>' +
-      '<div class="sim-context">' + s.context + '</div>' +
-      '<h2 class="sim-situation" tabindex="-1">' + s.situation + '</h2>' +
+      '<div class="sim-context" id="sim-context">' + s.context + '</div>' +
+      '<h3 class="sim-situation" tabindex="-1" aria-describedby="sim-progress sim-context">' + s.situation + '</h3>' +
       '<div class="sim-options" role="group" aria-label="Decision options">';
 
     for (var i = 0; i < s.options.length; i++) {
@@ -245,8 +241,9 @@
         else cls += ' dimmed';
       }
       html += '<button type="button" class="' + cls + '" data-action="choose" data-index="' + i + '"' +
-        (answered && i === selected ? ' aria-pressed="true"' : '') + '>' +
-        '<span class="sim-option-key" aria-hidden="true">' + optionKey(i) + '</span>' +
+        ' aria-pressed="' + (i === selected) + '">' +
+        '<span class="sim-option-key" aria-hidden="true">' + optionKey(i) +
+        (answered && o.correct ? ' ✓' : answered && i === selected ? ' ×' : '') + '</span>' +
         '<span>' + o.text + '</span>' +
         '</button>';
     }
@@ -256,21 +253,23 @@
     if (answered) {
       var chosen = s.options[selected];
       var ok = !!chosen.correct;
-      html += '<div class="sim-feedback" tabindex="-1">' +
-        '<div class="sim-feedback-verdict ' + (ok ? 'ok">✓ Sound decision' : 'no">✗ Not the call I\'d ship') +
-        '</div>' +
-        '<p class="sim-feedback-note">' + chosen.note + '</p>' +
+      var preferred = s.options.find(function (option) { return option.correct; });
+      html += '<section class="sim-feedback" tabindex="-1" aria-labelledby="sim-verdict" aria-describedby="sim-feedback-note">' +
+        '<div class="sim-feedback-verdict ' + (ok ? 'ok' : 'no') + '" id="sim-verdict">' +
+        (ok ? '✓ Sound decision' : '✗ I’d make a different call') + '</div>' +
+        '<p class="sim-feedback-note" id="sim-feedback-note">' + chosen.note +
+        (ok ? '' : '<span class="sr-only"> Preferred decision. ' + preferred.text + '</span>') + '</p>' +
         '<p class="sim-feedback-real"><span class="sim-feedback-real-label">In the real system</span>' +
         s.realWorld + '</p>' +
-        '</div>';
+        '</section>';
     }
 
     html += '<div class="sim-nav">' +
       '<button type="button" class="ed-btn-outline" data-action="prev"' +
       (simState.index === 0 ? ' disabled' : '') + '>← Previous</button>' +
-      '<button type="button" class="sim-nav-exit" data-action="exit">Exit</button>' +
       '<button type="button" class="ed-btn" data-action="next">' +
       (last ? 'See results' : 'Next →') + '</button>' +
+      '<button type="button" class="sim-nav-intro" data-action="intro">Back to intro</button>' +
       '</div>';
 
     return html;
@@ -304,9 +303,9 @@
     }
     var html = '' +
       '<div class="sim-summary">' +
-      '<div class="sim-summary-score">' + counts.correct + ' / ' + SCENARIOS.length + '</div>' +
-      '<h2 class="sim-summary-title" tabindex="-1">Sound decisions</h2>' +
-      '<div class="sim-summary-metrics">' +
+      '<div class="sim-summary-score" id="sim-score">' + counts.correct + ' / ' + SCENARIOS.length + '</div>' +
+      '<h3 class="sim-summary-title" tabindex="-1" aria-describedby="sim-score sim-summary-metrics">Sound decisions</h3>' +
+      '<div class="sim-summary-metrics" id="sim-summary-metrics">' +
       '<span>' + counts.correct + ' correct</span>' +
       '<span>' + counts.incorrect + ' incorrect</span>' +
       (counts.unanswered > 0 ? '<span>' + counts.unanswered + ' unanswered</span>' : '') +
@@ -316,7 +315,7 @@
     if (counts.unanswered > 0) {
       html += '<p class="sim-summary-note">' + counts.unanswered +
         (counts.unanswered === 1 ? ' scenario was' : ' scenarios were') +
-        ' left unanswered — review answers drops you on the first skipped scenario.</p>';
+        ' left unanswered. Review answers takes you to the first skipped scenario.</p>';
     }
 
     html += '<div class="sim-actions">' +
@@ -337,7 +336,7 @@
     var scroller = simRoot.closest('.sim-dialog-body');
     if (scroller) {
       if (selector === '.sim-feedback') {
-        node.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+        node.scrollIntoView({ block: 'start', behavior: 'instant' });
       } else {
         scroller.scrollTop = 0;
       }
@@ -389,7 +388,7 @@
         renderSim();
         focusSim('.sim-situation');
       }
-    } else if (action === 'exit') {
+    } else if (action === 'intro') {
       simState.phase = 'intro';
       renderSim();
       focusSim(hasProgress() ? '[data-action="resume"]' : '[data-action="start"]');

@@ -41,7 +41,7 @@ def test_layout(page, request):
     nav = page.get_by_role("navigation").bounding_box()
     title = page.get_by_role("heading", level=1).bounding_box()
     assert nav["y"] + nav["height"] <= title["y"] or nav["x"] >= title["x"] + title["width"]
-    for control in page.locator("nav a, .project, main button, footer a, footer button").all():
+    for control in page.locator("nav a, .project, main button, .notes-archive, footer a, footer button").all():
         control.click(trial=True)
         assert control.evaluate("""e => {
             const r = e.getBoundingClientRect();
@@ -57,12 +57,12 @@ def test_layout(page, request):
     # Exercise the last controls in the longest dialogs, including short landscape.
     for trigger, last in [
         ("Ask Abu Prompt", ".abu-send"),
-        ("Try my engineering", '[data-action="next"]'),
+        ("Try the decision simulator", '[data-action="next"]'),
         ("Read case study", ".detail-link"),
     ]:
         page.get_by_role("button", name=trigger).first.click()
         dialog = page.get_by_role("dialog")
-        if "engineering" in trigger:
+        if trigger == "Try the decision simulator":
             dialog.get_by_role("button", name="Start simulator").click()
         dialog.locator(last).click(trial=True)
         expect(dialog.locator(last)).to_be_in_viewport()
@@ -71,9 +71,26 @@ def test_layout(page, request):
         expect(dialog).to_have_count(0)
 
 
+def test_engineering_notes(page):
+    notes = page.get_by_role("region", name="Engineering notes.")
+    expect(page.locator("#journey + #journal")).to_have_count(1)
+    expect(page.locator("main:has(> #journal:last-child) + #contact")).to_have_count(1)
+    for title in ["The submission that arrived twice", "Choosing to fail closed",
+                  "How much should the model see?"]:
+        expect(notes.get_by_role("heading", name=title)).to_be_visible()
+    expect(notes.locator("article")).to_have_count(3)
+    expect(notes.get_by_role("heading", name="One submission or two?")).to_be_visible()
+    expect(notes.locator(".notes-invitation p")).to_have_text(
+        "A request times out. The student tries again. Choose how the API should respond.")
+    expect(notes.get_by_role("button", name="Try the decision simulator", exact=True)).to_be_visible()
+    expect(page.locator('[data-dialog="simulator-dialog"]')).to_have_count(1)
+    expect(page.locator('a[href="journal.html"]')).to_have_count(1)
+    expect(page.locator("#quizey-project strong")).to_have_text("Exam versioning · Assessment integrity")
+    expect(page.locator("#resume-case p").last).to_have_text("The core implementation runs locally and remains private.")
+
+
 def test_journal(page, site):
-    page.locator('[data-dialog="note-failclosed"]').click()
-    page.get_by_role("link", name="engineering log").click()
+    page.get_by_role("region", name="Engineering notes.").get_by_role("link", name="engineering log").click()
     expect(page).to_have_url(site + "journal.html")
     for label, count in [("AI & RAG", 3), ("Backend", 2), ("Reliability", 3),
                          ("Learning", 2), ("All", 7)]:

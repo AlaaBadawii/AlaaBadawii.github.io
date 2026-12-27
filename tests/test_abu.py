@@ -36,6 +36,30 @@ def test_citation(chat, page, site):
     expect(page.locator("#clinical-project")).to_be_in_viewport()
 
 
+@pytest.mark.parametrize("question, evidence", [
+    ("How are you (Abu Prompt) architected?", "scheduled Python system"),
+    ("How does this chat work?", "in-page companion"),
+    ("How are duplicate scheduled posts prevented?", "14-day"),
+    ("What are the pre-publish guardrails for provenance?", "Nothing ships"),
+    ("How is Clinical Guidance Q&A evaluated?", "research and engineering prototype"),
+    ("What does the evaluation benchmark measure?", "fixed benchmarks"),
+    ("What technologies does Alaa use?", "Python backend engineering"),
+])
+def test_engineering_notes_citation(chat, page, site, question, evidence):
+    submit(chat, question)
+    answer = chat.get_by_role("log")
+    expect(answer).to_contain_text(evidence)
+    expect(answer.get_by_role("button", name="Decision simulator")).to_have_count(0)
+    expect(answer.get_by_role("link", name="Decision simulator")).to_have_count(0)
+    notes_link = answer.get_by_role("link", name="Engineering notes")
+    expect(notes_link).to_have_count(1)
+    notes_link.click()
+    expect(chat).to_have_count(0)
+    expect(page).to_have_url(site + "#journal")
+    expect(page.locator("#journal")).to_be_focused()
+    expect(page.locator("#journal")).to_be_in_viewport()
+
+
 def test_handoff(chat, page):
     chat.get_by_role("button", name="Resume Assistant").click()
     chat.get_by_role("button", name="Read case study").click()
