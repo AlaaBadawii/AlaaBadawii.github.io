@@ -260,3 +260,8 @@
     });
   });
 })();
+
+var printCV = document.getElementById('print-cv');
+if (printCV) {
+  printCV.addEventListener('click', function () { window.print(); });
+}
