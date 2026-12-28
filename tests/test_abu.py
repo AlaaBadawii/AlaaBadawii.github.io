@@ -86,12 +86,14 @@ def test_scoped_unknown_prevents_cross_project_bleed(chat, question, project_lab
     expect(bot.locator(".abu-cite")).to_have_count(0)
 
 
-def test_clinical_deployment_remains_verified(chat):
+def test_clinical_deployment_flagged_as_unresolved(chat):
     submit(chat, "How is Clinical Guidance Q&A deployed?")
     bot = chat.locator(".bot")
-    expect(bot).to_contain_text("Clinical Guidance Q&A")
-    expect(bot).to_contain_text("Docker")
-    expect(bot.locator(".abu-cite")).to_have_count(2)
+    text = bot.inner_text()
+    assert "Out of verified scope" in text
+    assert "Clinical Guidance Q&A" in text
+    assert "unresolved evidence" in text
+    expect(bot.locator(".abu-cite")).to_have_count(0)
 
 
 def test_immediate_delivery_keyboard_followup_and_no_focus_steal(chat, page):
