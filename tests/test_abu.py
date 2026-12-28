@@ -154,3 +154,46 @@ def test_long_answer_scroll_and_composer_on_short_viewports(chat):
     expect(chat.get_by_role("button", name="Ask", exact=True)).to_be_in_viewport()
     log_el.evaluate("e => { e.scrollTop = e.scrollHeight; }")
     expect(chat.locator(".abu-cite").last).to_be_in_viewport()
+
+
+def test_resume_access_handoff_from_abu_prompt(chat, page):
+    submit(chat, "Where can I download Alaa's résumé?")
+    answer = chat.get_by_role("log")
+    expect(answer).to_contain_text("Alaa_Badawii_Software_AI_Engineer.pdf")
+    answer.get_by_role("button", name="Résumé").click()
+    expect(chat).to_have_count(0)
+    resume_dlg = page.get_by_role("dialog", name="Résumé")
+    expect(resume_dlg).to_be_visible()
+    expect(resume_dlg.get_by_role("link", name="Preview PDF (opens in a new tab)", exact=True)).to_have_attribute(
+        "href", "assets/Alaa_Badawii_Software_AI_Engineer.pdf"
+    )
+    expect(resume_dlg.get_by_role("link", name="Download PDF")).to_have_attribute(
+        "download", "Alaa_Badawii_Software_AI_Engineer_Resume.pdf"
+    )
+    resume_dlg.get_by_role("button", name="Close").click()
+    expect(page.get_by_role("button", name="Ask Abu Prompt")).to_be_focused()
+
+
+@pytest.mark.parametrize("question, cite_label, dialog_title", [
+    ("How does Quizey handle retries?", "Note: The submission that arrived twice", "The submission that arrived twice"),
+    ("How does Quizey handle Redis outages?", "Note: Choosing to fail closed", "Choosing to fail closed"),
+    ("How does Resume Assistant handle privacy and PDF checks?", "Note: How much should the model see?", "How much should the model see?"),
+])
+def test_specific_engineering_note_citation_handoff(chat, page, question, cite_label, dialog_title):
+    submit(chat, question)
+    chat.get_by_role("log").get_by_role("button", name=cite_label).click()
+    expect(chat).to_have_count(0)
+    note_dlg = page.get_by_role("dialog", name=dialog_title)
+    expect(note_dlg).to_be_visible()
+    note_dlg.get_by_role("button", name="Close").click()
+    expect(page.get_by_role("button", name="Ask Abu Prompt")).to_be_focused()
+
+
+def test_external_repository_citations_render_safely(chat):
+    submit(chat, "Does Clinical Guidance use Docker Compose?")
+    repo_link = chat.get_by_role("log").get_by_role("link", name="GitHub: grounded-rag-ng217")
+    expect(repo_link).to_have_attribute("href", "https://github.com/AlaaBadawii/grounded-rag-ng217")
+    expect(repo_link).to_have_attribute("target", "_blank")
+    rel = set((repo_link.get_attribute("rel") or "").split())
+    assert {"noopener", "noreferrer"} <= rel
+    assert repo_link.get_attribute("data-abu-cite") is None

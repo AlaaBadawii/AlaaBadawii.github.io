@@ -604,7 +604,12 @@
           var link = document.createElement('a');
           link.className = 'abu-cite';
           link.setAttribute('href', target);
-          if (target.charAt(0) === '#') link.setAttribute('data-abu-cite', '');
+          if (target.charAt(0) === '#') {
+            link.setAttribute('data-abu-cite', '');
+          } else if (target.indexOf('https://') === 0) {
+            link.setAttribute('target', '_blank');
+            link.setAttribute('rel', 'noopener noreferrer');
+          }
           link.textContent = label + ' ↗';
           cites.appendChild(link);
         }

@@ -38,6 +38,10 @@ def test_catalog_source_integrity(page):
                         if (!dlg || dlg.tagName !== 'DIALOG') {
                             errors.push(`missing dialog ${src.target}`);
                         }
+                    } else if (src.kind === 'external') {
+                        if (!src.target.startsWith('https://github.com/AlaaBadawii/')) {
+                            errors.push(`unverified external target ${src.target}`);
+                        }
                     }
                 }
             }
@@ -45,6 +49,9 @@ def test_catalog_source_integrity(page):
         return {
             errors,
             unresolvedKeys: Object.keys(catalog.UNRESOLVED_EVIDENCE),
+            externalTargets: Object.values(catalog.SOURCES)
+                .filter(s => s.kind === 'external')
+                .map(s => s.target),
             pageTargets: Object.values(catalog.SOURCES)
                 .filter(s => s.kind === 'page')
                 .map(s => s.target),
@@ -52,6 +59,11 @@ def test_catalog_source_integrity(page):
     }""")
     assert report["errors"] == []
     assert "clinical-guidance.deployment" in report["unresolvedKeys"]
+    assert "resume-assistant.public-showcase" not in report["unresolvedKeys"]
+    assert "https://github.com/AlaaBadawii/quizey-platform" in report["externalTargets"]
+    assert "https://github.com/AlaaBadawii/grounded-rag-ng217" in report["externalTargets"]
+    assert "https://github.com/AlaaBadawii/PersonalBrandingAgent" in report["externalTargets"]
+    assert "https://github.com/AlaaBadawii/IBM-RAG-Agentic-AI/tree/main/RAG_and_Agentic_AI_Capstone_Project" in report["externalTargets"]
     root = Path(__file__).resolve().parents[1]
     for rel_page in report["pageTargets"]:
         assert (root / rel_page).is_file(), f"Missing cited page {rel_page}"
@@ -110,7 +122,7 @@ def test_ambiguous_and_multi_project_clarification(page, question, expected_ment
 
 @pytest.mark.parametrize("question, subject_id, expected_flag", [
     ("How is Clinical Guidance Q&A deployed?", "clinical-guidance", "clinical-guidance.deployment"),
-    ("Does Clinical Guidance use Docker Compose?", "clinical-guidance", "clinical-guidance.deployment"),
+    ("Where is Clinical Guidance Q&A hosted in production?", "clinical-guidance", "clinical-guidance.deployment"),
     ("How is Quizey deployed?", "quizey", "quizey.deployment"),
     ("How is Resume Assistant deployed?", "resume-assistant", "resume-assistant.deployment"),
     ("How is Abu Prompt deployed?", "abu-prompt", "abu-prompt.deployment"),
@@ -180,3 +192,192 @@ def test_all_suggested_chips_and_followups_route_cleanly(page):
         res = route(page, prompt)
         assert res["outcome"] == "answer", f"Suggested prompt failed to answer: {prompt} -> {res}"
         assert len(res["cites"]) >= 1
+
+
+@pytest.mark.parametrize("question, subject_id, topic_id, required_phrases, forbidden_phrases", [
+    # Quizey: AI-first vision, maturity distinction, qualified historical tests
+    (
+        "What is Quizey?",
+        "quizey",
+        "overview",
+        ["AI-first assessment and training platform", "Python/Flask REST API", "not yet shipped"],
+        ["clinically validated"],
+    ),
+    (
+        "What is implemented vs planned in Quizey?",
+        "quizey",
+        "maturity",
+        ["Implemented today", "Planned and not yet shipped", "educational AI"],
+        ["already shipped AI"],
+    ),
+    (
+        "Does Quizey already have AI features?",
+        "quizey",
+        "maturity",
+        ["Planned and not yet shipped", "deterministic objective grading"],
+        [],
+    ),
+    (
+        "How many automated tests cover Quizey?",
+        "quizey",
+        "testing",
+        ["historical Stage 2.5 run", "1,116", "19 database migration", "1,097"],
+        [],
+    ),
+    # Clinical Guidance Q&A: reconciled FastAPI + local Docker Compose, evaluation limitations, no clinical validation
+    (
+        "Does Clinical Guidance use Docker Compose?",
+        "clinical-guidance",
+        "api-and-stack",
+        ["FastAPI", "docker-compose.yml", "local demo stack", "no cloud hosting"],
+        ["production deployment"],
+    ),
+    (
+        "Does Clinical Guidance Q&A have a FastAPI API?",
+        "clinical-guidance",
+        "api-and-stack",
+        ["FastAPI", "GET /health", "POST /ask", "local demo stack"],
+        [],
+    ),
+    (
+        "Is Clinical Guidance Q&A clinically validated?",
+        "clinical-guidance",
+        "evaluation",
+        ["not clinical validation", "never proof of clinical accuracy", "LLM-as-a-Judge"],
+        ["clinically proven"],
+    ),
+    (
+        "How does Clinical Guidance Q&A check citations?",
+        "clinical-guidance",
+        "citations",
+        ["130/130", "100% citation traceability", "109/121 judged citations", "approximately 90.1%", "traceable passage does not always prove"],
+        [],
+    ),
+    # Resume Assistant: role-fit, reusable skill transition, private core (no empty-showcase commentary)
+    (
+        "How is Resume Assistant evolving into a reusable skill?",
+        "resume-assistant",
+        "skill-and-visibility",
+        ["reusable skill", "different LLMs", "still in progress", "remains private"],
+        ["Resume_Assistant_Showcase", "no published showcase files"],
+    ),
+    (
+        "Is Resume Assistant open source?",
+        "resume-assistant",
+        "skill-and-visibility",
+        ["core implementation remains private", "reusable skill"],
+        ["Resume_Assistant_Showcase", "empty"],
+    ),
+    # Abu Prompt: browser-local deterministic JS, NOT an LLM chatbot, distinguished from PersonalBrandingAgent
+    (
+        "Are you an LLM or chatbot?",
+        "abu-prompt",
+        "companion-runtime",
+        ["not an LLM-powered chatbot", "deterministic", "does not call Chroma", "PersonalBrandingAgent"],
+        [],
+    ),
+    (
+        "Is Abu Prompt an AI chatbot?",
+        "abu-prompt",
+        "companion-runtime",
+        ["not an LLM-powered chatbot", "abu-catalog.js"],
+        [],
+    ),
+    (
+        "What is the difference between Abu Prompt and PersonalBrandingAgent?",
+        "abu-prompt",
+        "companion-runtime",
+        ["not an LLM-powered chatbot", "PersonalBrandingAgent"],
+        [],
+    ),
+    # Alaa: principles, interests, certifications maturity, résumé access, contact boundary
+    (
+        "What are Alaa's engineering principles?",
+        "alaa",
+        "principles",
+        ["earn people's trust", "deterministic-code layer", "failing closed"],
+        [],
+    ),
+    (
+        "Does Alaa like football?",
+        "alaa",
+        "about",
+        ["football", "gym", "cooking", "anime", "PlayStation"],
+        [],
+    ),
+    (
+        "Does Alaa have certifications?",
+        "alaa",
+        "education",
+        ["Modern Academy", "ALX Africa", "listed as in progress on his résumé", "9 of 10"],
+        [],
+    ),
+    (
+        "Where can I view Alaa's résumé?",
+        "alaa",
+        "resume",
+        ["assets/Alaa_Badawii_Software_AI_Engineer.pdf", "preview", "download"],
+        ["drive.google.com"],
+    ),
+    (
+        "Can I download the CV?",
+        "alaa",
+        "resume",
+        ["Alaa_Badawii_Software_AI_Engineer.pdf", "Résumé"],
+        ["drive.google.com"],
+    ),
+    (
+        "What is Alaa's phone number?",
+        "alaa",
+        "contact",
+        ["alaabadawii404@gmail.com", "Résumé"],
+        ["+201029171634"],
+    ),
+])
+def test_mission_07b3_updated_facts_maturity_and_boundaries(
+    page, question, subject_id, topic_id, required_phrases, forbidden_phrases
+):
+    res = route(page, question)
+    assert res["outcome"] == "answer"
+    assert res["subjectId"] == subject_id
+    assert res["topicId"] == topic_id
+    assert res["uncertain"] is False
+    for phrase in required_phrases:
+        assert phrase in res["text"], f"Missing expected phrase {phrase!r} in: {res['text']}"
+    for phrase in forbidden_phrases:
+        assert phrase not in res["text"], f"Found forbidden phrase {phrase!r} in: {res['text']}"
+
+
+@pytest.mark.parametrize("question, subject_id, expected_flag", [
+    ("Does Quizey use Docker?", "quizey", "quizey.deployment"),
+    ("Does Resume Assistant use Docker?", "resume-assistant", "resume-assistant.deployment"),
+    ("Does Abu Prompt use Docker?", "abu-prompt", "abu-prompt.deployment"),
+])
+def test_containerization_boundaries_for_unverified_projects(page, question, subject_id, expected_flag):
+    res = route(page, question)
+    assert res["outcome"] == "scoped-fallback"
+    assert res["subjectId"] == subject_id
+    assert res["unresolvedFlag"] == expected_flag
+    assert res["cites"] == []
+    assert "Out of verified scope" in res["text"]
+
+
+@pytest.mark.parametrize("question, expected_targets", [
+    ("How does Quizey handle retries?", ["dialog:quizey", "dialog:note-submission", "journal.html"]),
+    ("How does Quizey handle Redis outages?", ["dialog:quizey", "dialog:note-failclosed", "journal.html"]),
+    ("What is implemented vs planned in Quizey?", ["dialog:quizey", "https://github.com/AlaaBadawii/quizey-platform"]),
+    ("Does Clinical Guidance use Docker Compose?", ["dialog:clinical", "https://github.com/AlaaBadawii/grounded-rag-ng217"]),
+    ("How does Clinical Guidance Q&A check citations?", ["dialog:clinical", "journal.html", "https://github.com/AlaaBadawii/grounded-rag-ng217"]),
+    ("How are you (Abu Prompt) architected?", ["#journal", "journal.html", "https://github.com/AlaaBadawii/PersonalBrandingAgent"]),
+    ("How are duplicate scheduled posts prevented?", ["#journal", "journal.html", "https://github.com/AlaaBadawii/PersonalBrandingAgent"]),
+    ("How does Resume Assistant handle privacy and PDF checks?", ["dialog:resume-case", "dialog:note-ai-context"]),
+    ("Tell me about Alaa's ALX Africa timeline", ["#journey", "dialog:resume-dialog", "https://github.com/AlaaBadawii/IBM-RAG-Agentic-AI/tree/main/RAG_and_Agentic_AI_Capstone_Project"]),
+    ("Where can I view Alaa's résumé?", ["dialog:resume-dialog", "#contact"]),
+    ("What projects has Alaa built?", ["#projects", "dialog:quizey", "dialog:clinical", "dialog:resume-case"]),
+])
+def test_specific_supporting_citations(page, question, expected_targets):
+    res = route(page, question)
+    assert res["outcome"] == "answer"
+    actual_targets = [target for _, target in res["cites"]]
+    for target in expected_targets:
+        assert target in actual_targets, f"Expected {target!r} in {actual_targets}"
