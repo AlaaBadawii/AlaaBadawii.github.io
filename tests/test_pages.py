@@ -9,14 +9,15 @@ EXTRA = [(320, 568), (667, 375), (821, 1024)]
 
 def test_navigation(page, site):
     expect(page.get_by_role("heading", level=1)).to_contain_text("Badawii")
-    expect(page.locator(".tagline")).to_have_text("I build reliable software and AI systems.")
+    expect(page.locator(".tagline")).to_have_text("I build reliable software and AI systems with people in mind.")
+    expect(page.locator(".tagline span")).to_have_count(2)
     expect(page.get_by_role("heading", name="Case studies.", exact=True)).to_be_visible()
     for section in ["home", "about", "projects", "journey", "journal", "contact"]:
         expect(page.locator("#" + section)).to_be_visible()
     for name, destination in [
         ("About", "about"), ("Work", "projects"), ("Quizey", "quizey-project"),
-        ("Clinical Guidance", "clinical-project"), ("Contact", "contact"),
-        ("Back to top", "home"),
+        ("Clinical Guidance", "clinical-project"), ("Resume Assistant", "resume-project"),
+        ("Contact", "contact"), ("Back to top", "home"),
     ]:
         page.get_by_role("link", name=name).click()
         expect(page).to_have_url(site + "#" + destination)
@@ -85,7 +86,14 @@ def test_engineering_notes(page):
     expect(notes.get_by_role("button", name="Try the decision simulator", exact=True)).to_be_visible()
     expect(page.locator('[data-dialog="simulator-dialog"]')).to_have_count(1)
     expect(page.locator('a[href="journal.html"]')).to_have_count(1)
-    expect(page.locator("#quizey-project strong")).to_have_text("Exam versioning · Assessment integrity")
+    expect(page.locator("#projects .work-moon")).to_have_count(0)
+    expect(page.locator("#projects .project-row strong")).to_have_count(0)
+    expect(page.locator("#quizey-project .row-copy p")).to_have_text(
+        "An AI-first assessment and training platform in development, designed to identify skill gaps, guide personalized learning and measure progress.")
+    expect(page.locator("#clinical-project .row-copy p")).to_have_text(
+        "A clinical knowledge assistant designed to turn complex medical guidelines into clear, evidence-backed answers that users can verify against original sources.")
+    expect(page.locator("#resume-project .row-copy p")).to_have_text(
+        "An AI-powered job application workflow evolving into a reusable, model-agnostic skill for assessing role fit and creating tailored résumés grounded in real experience.")
     expect(page.locator("#resume-case p").last).to_have_text("The core implementation runs locally and remains private.")
 
 
