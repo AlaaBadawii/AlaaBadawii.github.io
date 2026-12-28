@@ -4,12 +4,14 @@ import pytest
 from playwright.sync_api import expect
 
 DIALOGS = ["quizey", "clinical", "resume-case", "note-submission",
-           "note-failclosed", "note-ai-context", "abu-dialog", "simulator-dialog"]
+           "note-failclosed", "note-ai-context", "resume-dialog", "abu-dialog", "simulator-dialog"]
 
 
 def opener(page, dialog_id):
     if dialog_id == "abu-dialog":
         return page.get_by_role("button", name="Ask Abu Prompt")
+    if dialog_id == "resume-dialog":
+        return page.locator('#contact [data-dialog="resume-dialog"]')
     return page.locator(f'[data-dialog="{dialog_id}"]')
 
 

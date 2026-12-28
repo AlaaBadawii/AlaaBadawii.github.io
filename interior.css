@@ -80,10 +80,12 @@ html,:root{scroll-behavior:smooth;--editorial-border:rgba(23,22,21,.22);--editor
  .notes-heading .editorial-title{font-size:clamp(2.1rem,7vw,3rem)}
 }
 @media(max-width:700px){
+ .project-row{grid-template-columns:1fr;gap:.65rem}
+ .project-row h3{grid-column:auto}
+ .project-art{justify-self:center;width:auto;height:auto;max-width:min(72%,220px);max-height:112px;margin-top:.35rem}
  .notes-grid{grid-template-columns:1fr}
  .notes-grid .note{padding:0}
  .notes-grid .note+.note{border-inline-start:0;border-top:1px solid var(--editorial-hairline);padding-top:1rem;margin-top:.7rem}
  .notes-invitation{flex-direction:column;align-items:stretch}
 }
-@media(max-width:365px){.project-row{grid-template-columns:1fr}.project-art{justify-self:end;width:48%;height:96px}}
 @media(prefers-reduced-motion:reduce){html,:root{scroll-behavior:auto}}

@@ -206,6 +206,7 @@ dialog .detail-link:hover {
   padding: 0.52rem 0.95rem;
   font-weight: 700;
   font-size: 0.88rem;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -227,6 +228,22 @@ dialog .detail-link:hover {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+}
+
+.resume-dialog {
+  max-width: min(92vw, 460px);
+}
+
+.resume-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+}
+
+.resume-dialog-actions a {
+  min-height: 44px;
+  justify-content: center;
 }
 
 /* ================= ABU PROMPT TEXT-ONLY DIALOG ================= */
@@ -943,6 +960,11 @@ dialog .detail-link:hover {
     grid-column: 1 / -1;
     justify-self: center;
     margin: 0;
+  }
+
+  .resume-dialog-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 

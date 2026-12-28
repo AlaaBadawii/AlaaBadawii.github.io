@@ -24,7 +24,7 @@
 <main>
 <section class="hero" aria-labelledby="name">
 <img class="art corner" src="assets/ink-corner.webp" alt="" width="650" height="510" decoding="async">
-<nav aria-label="Main navigation"><a href="#about">About</a><a href="#projects">Work</a><a href="https://drive.google.com/file/d/1C2etq_0Jk8wjoNWc31iCLsB6aU7xdXe0/view?usp=drive_link" target="_blank" rel="noopener noreferrer" aria-label="Résumé (opens in a new tab)">Résumé</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Main navigation"><a href="#about">About</a><a href="#projects">Work</a><a href="assets/Alaa_Badawii_Software_AI_Engineer.pdf" target="_blank" rel="noopener noreferrer" data-dialog="resume-dialog" aria-haspopup="dialog" aria-controls="resume-dialog">Résumé</a><a href="#contact">Contact</a></nav>
 <div class="intro"><h1 id="name"><span>Alaa</span><span>Badawii</span></h1><div class="intro-copy"><p class="role">Software &amp; AI Engineer</p><p class="tagline"><span>I build reliable software and AI systems</span> <span>with people in mind.</span></p></div></div>
 <div class="collage">
 <img class="art waves" src="assets/ink-waves.webp" alt="" width="655" height="635" decoding="async">
@@ -141,7 +141,7 @@
       <a href="mailto:alaabadawii404@gmail.com"><span class="contact-icon" aria-hidden="true">@</span>alaabadawii404@gmail.com</a>
       <a href="https://github.com/AlaaBadawii" target="_blank" rel="noopener noreferrer"><span class="contact-icon github-mark" aria-hidden="true"><span>GH</span></span>GitHub <span class="contact-arrow" aria-hidden="true">↗</span></a>
       <a href="https://www.linkedin.com/in/alaabadawii/" target="_blank" rel="noopener noreferrer"><span class="contact-icon linkedin" aria-hidden="true">in</span>LinkedIn <span class="contact-arrow" aria-hidden="true">↗</span></a>
-      <a href="https://drive.google.com/file/d/1C2etq_0Jk8wjoNWc31iCLsB6aU7xdXe0/view?usp=drive_link" target="_blank" rel="noopener noreferrer" aria-label="Résumé (opens in a new tab)"><span class="contact-icon" aria-hidden="true">≡</span>Résumé <span class="contact-arrow" aria-hidden="true">↗</span></a>
+      <a href="assets/Alaa_Badawii_Software_AI_Engineer.pdf" target="_blank" rel="noopener noreferrer" data-dialog="resume-dialog" aria-haspopup="dialog" aria-controls="resume-dialog"><span class="contact-icon" aria-hidden="true">≡</span>Résumé <span class="contact-arrow" aria-hidden="true">↗</span></a>
       <button type="button" class="abu-link" data-abu-open aria-haspopup="dialog" aria-controls="abu-dialog">Ask Abu Prompt <span aria-hidden="true">↗</span></button>
     </div>
     <img class="contact-art" src="assets/contact-moon.webp" alt="" width="395" height="349" loading="lazy" decoding="async">
@@ -209,6 +209,15 @@
   <h2 id="ai-context-title">How much should the model see?</h2>
   <p>Tailoring a résumé requires enough context to choose relevant experience. I shortlist and screen career records locally. The drafting model receives selected excerpts under temporary IDs alongside parsed job requirements. Contact details and unselected roles stay local.</p>
   <p>A narrower input gives the model less career history to draw from. It also limits exposure, though a distinctive employer or project in a selected excerpt can still identify the candidate.</p>
+</dialog>
+<dialog id="resume-dialog" class="resume-dialog" aria-labelledby="resume-dialog-title">
+  <form method="dialog"><button class="close" aria-label="Close résumé options">×</button></form>
+  <h2 id="resume-dialog-title">Résumé</h2>
+  <p>Software &amp; AI Engineer — Python backend, RAG systems, and AI agents (1-page PDF).</p>
+  <div class="resume-dialog-actions">
+    <a class="ed-btn" href="assets/Alaa_Badawii_Software_AI_Engineer.pdf" target="_blank" rel="noopener noreferrer" aria-label="Preview PDF (opens in a new tab)">Preview PDF <span aria-hidden="true">↗</span></a>
+    <a class="ed-btn-outline" href="assets/Alaa_Badawii_Software_AI_Engineer.pdf" download="Alaa_Badawii_Software_AI_Engineer_Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
+  </div>
 </dialog>
 <dialog id="abu-dialog" class="abu-dialog" aria-labelledby="abu-dialog-title" aria-describedby="abu-state-msg" aria-busy="false">
   <header class="abu-head">

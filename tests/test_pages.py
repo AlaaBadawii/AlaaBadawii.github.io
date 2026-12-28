@@ -113,21 +113,92 @@ def test_journal(page, site):
     expect(page.get_by_role("navigation")).to_be_visible()
 
 
-def test_resume(browser, site):
-    destination = "https://drive.google.com/file/d/1C2etq_0Jk8wjoNWc31iCLsB6aU7xdXe0/view?usp=drive_link"
+def test_resume(page, browser, site):
+    pdf_path = "assets/Alaa_Badawii_Software_AI_Engineer.pdf"
+    pdf_url = site + pdf_path
+    expected_bytes = Path(pdf_path).read_bytes()
+    assert expected_bytes.startswith(b"%PDF-")
+    expect(page.locator('a[href*="drive.google.com"]')).to_have_count(0)
+
+    response = page.request.get(pdf_url)
+    assert response.ok
+    assert "pdf" in response.headers.get("content-type", "").lower()
+    assert "attachment" not in response.headers.get("content-disposition", "").lower()
+    assert response.body() == expected_bytes
+
+    # With JS enabled, both main nav and Contact triggers open the shared dialog.
+    for index, landmark in enumerate([
+        page.get_by_role("navigation", name="Main navigation"),
+        page.locator("#contact"),
+    ]):
+        trigger = landmark.get_by_role("link", name="Résumé")
+        expect(trigger).to_have_attribute("href", pdf_path)
+        trigger.click()
+        dialog = page.get_by_role("dialog", name="Résumé")
+        expect(dialog).to_be_visible()
+
+        preview = dialog.get_by_role("link", name="Preview PDF (opens in a new tab)", exact=True)
+        expect(preview).to_have_attribute("href", pdf_path)
+        expect(preview).to_have_attribute("target", "_blank")
+        assert preview.get_attribute("download") is None
+        assert {"noopener", "noreferrer"} <= set(preview.get_attribute("rel").split())
+
+        download_link = dialog.get_by_role("link", name="Download PDF")
+        expect(download_link).to_have_attribute("href", pdf_path)
+        expect(download_link).to_have_attribute("download", "Alaa_Badawii_Software_AI_Engineer_Resume.pdf")
+
+        if index == 0:
+            # Verify Preview PDF opens a new tab requesting the local PDF inline.
+            with page.expect_popup() as popup_info, page.context.expect_event(
+                "response", lambda r: r.url == pdf_url
+            ) as preview_resp:
+                preview.click()
+            assert preview_resp.value.ok
+            assert "pdf" in preview_resp.value.headers.get("content-type", "").lower()
+            popup_info.value.close()
+
+            # Verify Download PDF triggers an actual download of the exact PDF bytes.
+            with page.expect_download() as download_info:
+                download_link.click()
+            download = download_info.value
+            assert download.suggested_filename == "Alaa_Badawii_Software_AI_Engineer_Resume.pdf"
+            downloaded_path = download.path()
+            assert downloaded_path is not None
+            assert Path(downloaded_path).read_bytes() == expected_bytes
+
+        page.keyboard.press("Escape")
+        expect(dialog).to_have_count(0)
+        expect(trigger).to_be_focused()
+
+    # With JS disabled, both triggers provide direct access to the local PDF.
     with browser.new_context(java_script_enabled=False) as context:
-        context.route(destination, lambda route: route.fulfill(body="Résumé test destination"))
-        page = context.new_page()
-        assert page.goto(site).ok
-        for landmark in [page.get_by_role("navigation", name="Main navigation"), page.locator("#contact")]:
-            link = landmark.get_by_role("link", name="Résumé (opens in a new tab)", exact=True)
-            expect(link).to_have_attribute("href", destination)
+        nojs_page = context.new_page()
+        assert nojs_page.goto(site).ok
+        for landmark in [
+            nojs_page.get_by_role("navigation", name="Main navigation"),
+            nojs_page.locator("#contact"),
+        ]:
+            link = landmark.get_by_role("link", name="Résumé")
+            expect(link).to_have_attribute("href", pdf_path)
             expect(link).to_have_attribute("target", "_blank")
             assert {"noopener", "noreferrer"} <= set(link.get_attribute("rel").split())
-            with page.expect_popup() as popup:
+            with nojs_page.expect_popup() as popup_info, context.expect_event(
+                "response", lambda r: r.url == pdf_url
+            ) as nojs_resp:
                 link.click()
-            expect(popup.value).to_have_url(destination)
-            popup.value.close()
+            assert nojs_resp.value.ok
+            assert "pdf" in nojs_resp.value.headers.get("content-type", "").lower()
+            popup_info.value.close()
+
+
+@pytest.mark.parametrize("page", [(320, 568), (375, 812)], indirect=True)
+def test_mobile_case_studies_illustrations_centered(page):
+    for project_id in ["quizey-project", "clinical-project", "resume-project"]:
+        row = page.locator(f"#{project_id}").bounding_box()
+        art = page.locator(f"#{project_id} .project-art").bounding_box()
+        title = page.locator(f"#{project_id} h3").bounding_box()
+        assert abs((art["x"] + art["width"] / 2) - (row["x"] + row["width"] / 2)) <= 1.5
+        assert abs(title["x"] - row["x"]) <= 1.5
 
 
 def test_github_mark(page):

@@ -288,13 +288,26 @@
 
   document.querySelectorAll('dialog').forEach(bindDialog);
 
-  document.querySelectorAll('[data-dialog]').forEach(function (button) {
-    var id = button.getAttribute('data-dialog');
+  document.querySelectorAll('[data-dialog]').forEach(function (trigger) {
+    var id = trigger.getAttribute('data-dialog');
     var dialog = id ? document.getElementById(id) : null;
     if (!dialog) return;
 
-    button.addEventListener('click', function () {
-      openModal(dialog, button);
+    trigger.addEventListener('click', function (event) {
+      if (trigger.tagName === 'A') {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        event.preventDefault();
+      }
+      openModal(dialog, trigger);
     });
   });
 })();
