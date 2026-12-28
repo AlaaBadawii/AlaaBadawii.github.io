@@ -49,21 +49,15 @@ fonts and access to scrollable controls. They do not compare exact pixels.
 Most tests request reduced motion. The dialog lifecycle matrix runs with both
 motion preferences. Touch input is emulated in Chromium.
 
-## Expected failures
+## Resolved defects
 
-Each entry in `tests/test_defects.py` raises a dedicated exception only for
-the named symptom. Ordinary assertion errors, fixture failures and Playwright
-timeouts fail the run. An unexpected pass also fails the run. When a fix
-lands, remove its marker and keep the behavior check.
+QA-02, QA-03, QA-04 and QA-05 are all covered by passing regression tests in
+`tests/test_defects.py`, `tests/test_abu.py` and `tests/test_history.py` with
+no expected failures remaining.
 
-| ID | Required behavior |
+| ID | Verified behavior |
 | --- | --- |
-| QA-02 | A Quizey deployment question gets a scoped answer or an explicit unknown response. |
-| QA-03 | Keyboard submission retains input focus after the reply. |
-| QA-05 | A long architecture answer starts in view on mobile. |
-
-QA-04 is covered by `tests/test_history.py`. Dialogs add no history entries.
-Back and Forward dismiss them and follow the destination URL.
-
-Use `python3 -m pytest tests/test_defects.py --runxfail` to see the underlying
-failures while investigating a fix.
+| QA-02 | Project-scoped deployment and cross-project questions never bleed into Clinical Guidance and return a scoped unknown when evidence is unavailable. |
+| QA-03 | Keyboard submission delivers immediately and retains input focus without stealing focus from intentional navigation. |
+| QA-04 | Dialogs add no history entries; Back and Forward dismiss them and follow the destination URL. |
+| QA-05 | Long answers start in view on mobile and short landscape viewports while keeping remaining content scrollable and the composer usable. |

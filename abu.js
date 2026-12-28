@@ -359,15 +359,135 @@
     return null;
   }
 
+  var CLINICAL_ONLY_TERMS = [
+    'precision', 'mrr', 'holdout', 'ng217', 'nice', 'bm25', 'rrf', 'rag', 'guideline',
+    'clinical', 'cross encoder', 'rerank', 'reranking'
+  ];
+
+  var QUIZEY_ONLY_TERMS = [
+    'idempotency', 'revocation', 'redis', 'fail closed', 'copy on write', 'exam', 'grading', 'rbac'
+  ];
+
+  var ABU_ONLY_TERMS = [
+    'chroma', 'sqlite', 'wal', 'embedding', 'embeddings', 'scheduler', 'scheduled', 'cron', 'overuse'
+  ];
+
+  function scopedUnknown(projectName, topicLabel, detail, suggests) {
+    return {
+      intent: 'scoped-unknown',
+      uncertain: true,
+      text: 'Out of verified scope — I don\'t have verified ' + topicLabel + ' details for ' + projectName + '. ' +
+        detail,
+      suggests: suggests
+    };
+  }
+
+  function detectExplicitProjects(padded) {
+    var matched = [];
+    if (hasAny(padded, QUIZEY_TERMS)) matched.push('quizey');
+    if (hasAny(padded, CLINICAL_RAG_TERMS)) matched.push('clinical-rag');
+    if (hasAny(padded, RESUME_ASSISTANT_TERMS)) matched.push('resume-assistant');
+    if (hasAny(padded, ABU_REFERENCES) || hasAny(padded, SELF_ARCHITECTURE_PHRASES) ||
+      hasAny(padded, COMPANION_IDENTITY_PHRASES)) {
+      matched.push('abu');
+    }
+    return matched;
+  }
+
+  function resolveProjectScoped(project, padded) {
+    if (project === 'quizey') {
+      if (hasAny(padded, DEPLOYMENT_TERMS)) {
+        return scopedUnknown(
+          'Quizey',
+          'deployment',
+          'My verified Quizey facts cover its assessment API, copy-on-write exam revisions, idempotent grading, ' +
+            'Redis fail-closed revocation, and automated test coverage.',
+          ['What makes Quizey concurrency-safe?', 'How does Quizey handle retries?']
+        );
+      }
+      if (hasAny(padded, CLINICAL_ONLY_TERMS) || hasAny(padded, ABU_ONLY_TERMS)) {
+        return scopedUnknown(
+          'Quizey',
+          'RAG or embedding',
+          'Quizey is a Python assessment API; I don\'t have verified retrieval-pipeline or vector-store details for it.',
+          ['What makes Quizey concurrency-safe?', 'How does Quizey handle retries?']
+        );
+      }
+      return entryForIntent('quizey');
+    }
+
+    if (project === 'clinical-rag') {
+      if (hasAny(padded, DEPLOYMENT_TERMS)) return DEPLOYMENT;
+      if (hasAny(padded, QUIZEY_ONLY_TERMS)) {
+        return scopedUnknown(
+          'Clinical Guidance Q&A',
+          'assessment or session-revocation',
+          'My verified Clinical Guidance Q&A facts cover hybrid dense + BM25 retrieval over NICE NG217, ' +
+            'citation checks, retrieval benchmarks, and Docker packaging.',
+          ['How is Clinical Guidance Q&A evaluated?', 'How is Clinical Guidance Q&A deployed?']
+        );
+      }
+      return entryForIntent('clinical-rag');
+    }
+
+    if (project === 'resume-assistant') {
+      if (hasAny(padded, DEPLOYMENT_TERMS)) {
+        return scopedUnknown(
+          'Resume Assistant',
+          'deployment',
+          'Its core implementation runs locally as a private Python workflow; I can answer about its evidence ' +
+            'grounding and local PDF validation checks.',
+          ['How does Resume Assistant work?', 'What does Resume Assistant do?']
+        );
+      }
+      if (hasAny(padded, CLINICAL_ONLY_TERMS) || hasAny(padded, QUIZEY_ONLY_TERMS)) {
+        return scopedUnknown(
+          'Resume Assistant',
+          'benchmark or backend',
+          'My verified Resume Assistant facts cover evidence-grounded résumé tailoring, local screening, and ' +
+            'DOCX/PDF validation gates.',
+          ['How does Resume Assistant work?', 'What does Resume Assistant do?']
+        );
+      }
+      return entryForIntent('resume-assistant');
+    }
+
+    if (project === 'abu') {
+      if (hasAny(padded, DEPLOYMENT_TERMS)) {
+        return scopedUnknown(
+          'Abu Prompt',
+          'deployment',
+          'I can explain how this local browser companion works or how the scheduled PersonalBrandingAgent ' +
+            'system is architected.',
+          ['How are you (Abu Prompt) architected?', 'How does this chat work?']
+        );
+      }
+      if (asksAboutCompanionImplementation(padded)) return COMPANION_IMPLEMENTATION;
+      if (asksAboutAbuArchitecture(padded)) return ABU_ARCHITECTURE;
+      if (hasAny(padded, COMPANION_IDENTITY_PHRASES)) return entryForIntent('abu-identity');
+      return ABU_ARCHITECTURE;
+    }
+
+    return null;
+  }
+
   function answerFor(question) {
     var padded = normalize(question);
 
     if (asksForOffTopicCoding(padded)) return null;
+
+    // Resolve explicit project scope before generic topics to prevent cross-project leakage (QA-02).
+    var projects = detectExplicitProjects(padded);
+    if (projects.length === 1) {
+      return resolveProjectScoped(projects[0], padded);
+    }
+    if (projects.length > 1) {
+      if (hasAny(padded, DEPLOYMENT_TERMS)) return null;
+      return entryForIntent('projects');
+    }
+
     if (hasAny(padded, EDUCATION_TERMS)) return entryForIntent('education');
     if (hasAny(padded, DEPLOYMENT_TERMS)) return DEPLOYMENT;
-    if (hasAny(padded, RESUME_ASSISTANT_TERMS)) return entryForIntent('resume-assistant');
-    if (hasAny(padded, QUIZEY_TERMS)) return entryForIntent('quizey');
-    if (hasAny(padded, CLINICAL_RAG_TERMS)) return entryForIntent('clinical-rag');
     if (hasAny(padded, JOURNEY_TERMS)) return entryForIntent('experience');
     if (asksAboutCompanionImplementation(padded)) return COMPANION_IMPLEMENTATION;
     if (asksAboutAbuArchitecture(padded)) return ABU_ARCHITECTURE;
@@ -421,11 +541,9 @@
   var input = document.getElementById('abu-input');
 
   var GREETING_HOLD_MS = 2200;
-  var THINKING_MS = 600;
 
   var state = 'greeting';
   var greetTimer = null;
-  var thinkTimer = null;
   var lastOpener = null;
   var pending = false;
 
@@ -434,71 +552,104 @@
     if (stateMsg) stateMsg.textContent = STATES[name];
     if (dot) dot.setAttribute('data-state', name);
     dialog.setAttribute('aria-busy', name === 'thinking' ? 'true' : 'false');
-    if (input) input.disabled = name === 'thinking';
   }
 
-  function escapeHtml(s) {
-    return String(s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function scrollToMessageStart(msgEl) {
+    if (!msgs || !msgEl) return;
+    var msgTop = msgEl.getBoundingClientRect().top - msgs.getBoundingClientRect().top + msgs.scrollTop;
+    var padTop = parseFloat(window.getComputedStyle(msgs).paddingTop) || 0;
+    var startScroll = Math.max(0, msgTop - padTop);
+    var bottomScroll = Math.max(0, msgs.scrollHeight - msgs.clientHeight);
+    msgs.scrollTop = Math.min(bottomScroll, startScroll);
   }
 
-  function appendMsg(kind, bodyHtml) {
-    if (!msgs) return;
-    msgs.innerHTML += '<div class="abu-msg ' + kind + '">' + bodyHtml + '</div>';
-    msgs.scrollTop = msgs.scrollHeight;
-  }
-
-  function renderUncertain() {
-    setState('uncertain');
-    var h = '<div class="abu-boundary">' + escapeHtml(UNCERTAIN.text) + '</div>' +
-      '<div class="abu-suggests" role="group" aria-label="Verified questions Abu Prompt can answer">';
-    for (var i = 0; i < UNCERTAIN.suggests.length; i++) {
-      h += '<button type="button" class="abu-chip" data-abu-ask="' + escapeHtml(UNCERTAIN.suggests[i]) +
-        '">' + escapeHtml(UNCERTAIN.suggests[i]) + '</button>';
+  function appendMsgNode(kind, contentNodes, alignStart) {
+    if (!msgs) return null;
+    var wrap = document.createElement('div');
+    wrap.className = 'abu-msg ' + kind;
+    for (var i = 0; i < contentNodes.length; i++) {
+      wrap.appendChild(contentNodes[i]);
     }
-    appendMsg('bot uncertain', h + '</div>');
+    msgs.appendChild(wrap);
+    if (alignStart) {
+      scrollToMessageStart(wrap);
+    } else {
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    return wrap;
+  }
+
+  function renderUncertain(res) {
+    var payload = res || UNCERTAIN;
+    var suggests = (payload.suggests && payload.suggests.length) ? payload.suggests : UNCERTAIN.suggests;
+    setState('uncertain');
+    var boundary = document.createElement('div');
+    boundary.className = 'abu-boundary';
+    boundary.textContent = payload.text;
+
+    var group = document.createElement('div');
+    group.className = 'abu-suggests';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Verified questions Abu Prompt can answer');
+    for (var i = 0; i < suggests.length; i++) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'abu-chip';
+      chip.setAttribute('data-abu-ask', suggests[i]);
+      chip.textContent = suggests[i];
+      group.appendChild(chip);
+    }
+    appendMsgNode('bot uncertain', [boundary, group], true);
   }
 
   function deliver(question) {
     var res = answerFor(question);
-    pending = false;
-    if (!res) {
-      renderUncertain();
+    if (!res || res.uncertain) {
+      renderUncertain(res);
       return;
     }
     setState('explaining');
-    var b = '<p>' + escapeHtml(res.text) + '</p><div class="abu-cites">';
+    var para = document.createElement('p');
+    para.textContent = res.text;
+
+    var cites = document.createElement('div');
+    cites.className = 'abu-cites';
     for (var c = 0; c < res.cites.length; c++) {
       var label = res.cites[c][0];
       var target = res.cites[c][1];
       if (target.indexOf('dialog:') === 0) {
-        b += '<button type="button" class="abu-cite" data-abu-open-dialog="' +
-          escapeHtml(target.slice(7)) + '">' + escapeHtml(label) + ' ↗</button>';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'abu-cite';
+        btn.setAttribute('data-abu-open-dialog', target.slice(7));
+        btn.textContent = label + ' ↗';
+        cites.appendChild(btn);
       } else {
-        b += '<a class="abu-cite" href="' + escapeHtml(target) + '"' +
-          (target.charAt(0) === '#' ? ' data-abu-cite' : '') + '>' +
-          escapeHtml(label) + ' ↗</a>';
+        var link = document.createElement('a');
+        link.className = 'abu-cite';
+        link.setAttribute('href', target);
+        if (target.charAt(0) === '#') link.setAttribute('data-abu-cite', '');
+        link.textContent = label + ' ↗';
+        cites.appendChild(link);
       }
     }
-    appendMsg('bot', b + '</div>');
+    appendMsgNode('bot', [para, cites], true);
   }
 
   function ask(text) {
     text = String(text || '').trim();
     if (!text || pending) return;
     pending = true;
-    clearTimeout(greetTimer);
-    appendMsg('user', escapeHtml(text));
-    setState('thinking');
-    if (input) input.value = '';
-    clearTimeout(thinkTimer);
-    thinkTimer = setTimeout(function () {
+    try {
+      clearTimeout(greetTimer);
+      if (input) input.value = '';
+      var userText = document.createTextNode(text);
+      appendMsgNode('user', [userText], false);
+      setState('thinking');
       deliver(text);
-    }, THINKING_MS);
+    } finally {
+      pending = false;
+    }
   }
 
   function openDialog(opener) {

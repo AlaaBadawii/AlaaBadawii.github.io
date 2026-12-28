@@ -68,3 +68,87 @@ def test_handoff(chat, page):
     expect(case).to_be_visible()
     case.get_by_role("button", name="Close").click()
     expect(page.get_by_role("button", name="Ask Abu Prompt")).to_be_focused()
+
+
+@pytest.mark.parametrize("question, project_label", [
+    ("How is Quizey deployed?", "Quizey"),
+    ("How is Resume Assistant deployed?", "Resume Assistant"),
+    ("How is Abu Prompt deployed?", "Abu Prompt"),
+    ("Does Quizey use Chroma?", "Quizey"),
+])
+def test_scoped_unknown_prevents_cross_project_bleed(chat, question, project_label):
+    submit(chat, question)
+    bot = chat.locator(".bot")
+    text = bot.inner_text()
+    assert "Out of verified scope" in text
+    assert project_label in text
+    assert "Clinical Guidance" not in text
+    expect(bot.locator(".abu-cite")).to_have_count(0)
+
+
+def test_clinical_deployment_remains_verified(chat):
+    submit(chat, "How is Clinical Guidance Q&A deployed?")
+    bot = chat.locator(".bot")
+    expect(bot).to_contain_text("Clinical Guidance Q&A")
+    expect(bot).to_contain_text("Docker")
+    expect(bot.locator(".abu-cite")).to_have_count(2)
+
+
+def test_immediate_delivery_keyboard_followup_and_no_focus_steal(chat, page):
+    box = chat.get_by_role("textbox")
+    box.fill("What is Quizey?")
+    box.press("Enter")
+    # Immediate synchronous delivery without artificial 600ms delay.
+    assert chat.locator(".bot").count() == 1
+    expect(box).to_be_focused()
+    expect(box).to_have_value("")
+
+    # Duplicate/empty Enter does not append empty messages.
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(1)
+    expect(chat.locator(".user")).to_have_count(1)
+
+    # Second typed question works immediately without re-focusing.
+    box.type("How does Resume Assistant work?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(2)
+    expect(box).to_be_focused()
+
+    # Clicking a quick-prompt chip does not steal focus back to the textbox.
+    chip = chat.get_by_role("button", name="Clinical Guidance Q&A")
+    chip.click()
+    expect(chat.locator(".bot")).to_have_count(3)
+    expect(box).not_to_be_focused()
+
+
+def test_append_only_preserves_existing_nodes(chat, page):
+    submit(chat, "What is Quizey?")
+    page.evaluate("""() => {
+        window.__firstUser = document.querySelector('#abu-msgs .user');
+        window.__firstBot = document.querySelector('#abu-msgs .bot');
+        window.__firstCite = document.querySelector('#abu-msgs .abu-cite');
+    }""")
+    chat.get_by_role("button", name="Resume Assistant").click()
+    expect(chat.locator(".bot")).to_have_count(2)
+    preserved = page.evaluate("""() => ({
+        user: document.querySelectorAll('#abu-msgs .user')[0] === window.__firstUser,
+        bot: document.querySelectorAll('#abu-msgs .bot')[0] === window.__firstBot,
+        cite: document.querySelectorAll('#abu-msgs .abu-cite')[0] === window.__firstCite,
+    })""")
+    assert preserved == {"user": True, "bot": True, "cite": True}
+
+
+@pytest.mark.parametrize("page", [(667, 375), (375, 812)], indirect=True)
+def test_long_answer_scroll_and_composer_on_short_viewports(chat):
+    chat.get_by_role("button", name="Abu Prompt architecture").click()
+    answer = chat.locator(".bot")
+    expect(answer).to_be_visible()
+    log_el = chat.get_by_role("log")
+    log = log_el.bounding_box()
+    top = answer.bounding_box()["y"]
+    assert top >= log["y"] - 1
+    assert top < log["y"] + log["height"]
+    expect(chat.get_by_role("textbox")).to_be_in_viewport()
+    expect(chat.get_by_role("button", name="Ask", exact=True)).to_be_in_viewport()
+    log_el.evaluate("e => { e.scrollTop = e.scrollHeight; }")
+    expect(chat.locator(".abu-cite").last).to_be_in_viewport()
