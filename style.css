@@ -89,14 +89,15 @@ h1 span:nth-child(2){transform-origin:0 50%;transform:scaleX(.94)}
   .hero {
     --design-unit:min(1cqw, max(7.989px, 1.597782258svh));
     aspect-ratio:auto;
-    height:min(55cqw,94svh);
-    min-height:min(55cqw,500px);
+    height:min(62.58675cqw,100svh);
+    min-height:min(62.58675cqw,500px);
+    border-bottom:1px solid rgba(23,22,21,.12);
   }
   /* Preserve the proportions of the paper shapes and the stretched ayn collage. */
   .corner { width:calc(27.3 * var(--design-unit)); }
-  .waves { width:calc(34.8 * var(--design-unit)); }
+  .waves { width:calc(34.8 * var(--design-unit)); bottom:-1.5%; }
   .rose { width:calc(24.8 * var(--design-unit)); }
   .ayn { width:calc(21.6 * var(--design-unit)); }
-  /* Ensure all three project shortcuts remain cleanly positioned above the fold. */
-  .work { top:auto; bottom:8.5%; }
+  /* Balance Selected Work cleanly against the portrait, wave artwork, and bottom edge. */
+  .work { top:auto; bottom:4.5%; right:33.5%; }
 }

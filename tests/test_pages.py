@@ -206,3 +206,34 @@ def test_github_mark(page):
     expect(mark).to_be_visible()
     assert mark.evaluate("""e => e.scrollHeight <= e.clientHeight + 1 &&
                                 e.scrollWidth <= e.clientWidth + 1""")
+
+
+@pytest.mark.parametrize("page", [(1280, 720), (1280, 800), (1366, 768), (1920, 1080)], indirect=True)
+def test_desktop_hero_wave_and_work_balance(page):
+    metrics = page.evaluate("""() => {
+        const hero = document.querySelector('.hero').getBoundingClientRect();
+        const waves = document.querySelector('.waves').getBoundingClientRect();
+        const work = document.querySelector('.work').getBoundingClientRect();
+        const projects = [...document.querySelectorAll('.hero .project')].map(p => {
+            const r = p.getBoundingClientRect();
+            return { right: r.right, bottom: r.bottom, overflowX: p.scrollWidth > p.clientWidth + 1 };
+        });
+        return {
+            innerH: window.innerHeight,
+            heroBottom: hero.bottom,
+            wavesBottom: waves.bottom,
+            workBottom: work.bottom,
+            workGap: hero.bottom - work.bottom,
+            projects,
+        };
+    }""")
+    # Hero fills 100svh on standard 16:9 / 16:10 desktop viewports, eliminating the bottom cream strip.
+    assert abs(metrics["heroBottom"] - metrics["innerH"]) <= 1.5
+    # Wave artwork bleeds flush to the bottom boundary of the hero.
+    assert metrics["wavesBottom"] >= metrics["heroBottom"] - 1
+    # Selected Work sits cleanly inside the hero with balanced bottom spacing (~3-7% of hero height).
+    assert 0.025 * metrics["innerH"] <= metrics["workGap"] <= 0.075 * metrics["innerH"]
+    assert len(metrics["projects"]) == 3
+    for proj in metrics["projects"]:
+        assert not proj["overflowX"]
+        assert proj["bottom"] <= metrics["heroBottom"]
