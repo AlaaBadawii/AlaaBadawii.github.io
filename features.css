@@ -81,13 +81,14 @@ html {
   line-height: 1;
   white-space: nowrap;
   box-shadow: 0 10px 26px rgba(23, 22, 21, 0.2), 0 2px 6px rgba(23, 22, 21, 0.12);
+  transform: translateY(var(--abu-launcher-shift, 0px));
   transition: transform 0.18s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.18s ease;
 }
 
 .abu-launcher:hover {
   background: var(--blue);
   border-color: var(--blue);
-  transform: translateY(-2px);
+  transform: translateY(calc(var(--abu-launcher-shift, 0px) - 2px));
 }
 
 .abu-launcher:focus-visible {
@@ -109,10 +110,13 @@ html.modal-open .abu-launcher {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .abu-launcher,
+  .abu-launcher {
+    transition: none !important;
+  }
+
   .abu-launcher:hover {
     transition: none !important;
-    transform: none !important;
+    transform: translateY(var(--abu-launcher-shift, 0px));
   }
 }
 

@@ -280,6 +280,60 @@
     return matched;
   }
 
+  function detectSelfReferentialAbuIntent(padded) {
+    var trimmed = padded.trim();
+    if (!trimmed) return null;
+
+    var lead = '(?:(?:can|could|would)\\s+(?:you|u)\\s+(?:tell\\s+me|explain)\\s+|tell\\s+me\\s+|explain\\s+)?';
+
+    // 1. Privacy / persistence questions addressed to this companion.
+    if (
+      /\b(?:(?:do|did|will|can|would)\s+)?(?:you|u)\s+(?:save|store|log|record|keep|retain|collect|track|send|share|persist|remember)\s+(?:my|our|the|any|visitor|user)?\s*(?:message|messages|chat|chats|conversation|conversations|question|questions|prompt|prompts|input|inputs|data|history|info|me)\b/.test(trimmed) ||
+      /\b(?:are|is)\s+(?:my|our|this|the)\s+(?:message|messages|chat|conversation|question|questions|prompt|prompts|data|history)\s+(?:saved|stored|logged|recorded|kept|tracked|sent|shared|private)\b/.test(trimmed) ||
+      /\b(?:do\s+)?(?:you|u)\s+track\s+me\b/.test(trimmed) ||
+      /\bis\s+this\s+(?:chat|conversation)\s+private\b/.test(trimmed)
+    ) {
+      return { topicId: 'privacy' };
+    }
+
+    // 2. Authorship / identity questions addressed directly to Abu Prompt.
+    if (
+      new RegExp('^' + lead + 'who\\s+(?:built|made|created|developed|wrote|designed|programmed)\\s+(?:you|u)$').test(trimmed) ||
+      new RegExp('^' + lead + '(?:who|what)\\s+(?:are\\s+(?:you|u)|(?:you|u)\\s+are)$').test(trimmed) ||
+      /^(?:tell\s+me\s+about\s+yourself|introduce\s+yourself)$/.test(trimmed)
+    ) {
+      return { topicId: 'identity' };
+    }
+
+    // 3. Capability questions addressed directly to Abu Prompt (only without an external subject target).
+    if (
+      new RegExp('^' + lead + '(?:what\\s+(?:can|do)\\s+(?:you|u)\\s+(?:do|help(?:\\s+me)?\\s+with|answer)|what\\s+(?:you|u)\\s+can\\s+(?:do|help(?:\\s+me)?\\s+with|answer)|how\\s+can\\s+(?:you|u)\\s+(?:help(?:\\s+me)?|assist(?:\\s+me)?)|what\\s+(?:can|should)\\s+i\\s+ask\\s+(?:you|u)|what\\s+are\\s+your\\s+capabilities)$').test(trimmed)
+    ) {
+      return { topicId: 'capabilities' };
+    }
+
+    // 4. How-you-work / runtime / AI-or-LLM / source-of-knowledge questions addressed directly to Abu Prompt.
+    if (
+      new RegExp('^' + lead + 'how\\s+(?:(?:do|does|did|are|can)\\s+)?(?:you|u)\\s+(?:work|works|working|run|operate|function|respond|answer|route)(?:\\s+here|\\s+locally|\\s+behind\\s+the\\s+scenes|\\s+under\\s+the\\s+hood)?$').test(trimmed) ||
+      new RegExp('^' + lead + 'how\\s+(?:does|do)\\s+your\\s+(?:routing|matching|chat|system|engine|companion|logic|answers?)\\s+work$').test(trimmed) ||
+      new RegExp('^' + lead + 'how\\s+(?:(?:do|did|can)\\s+)?(?:you|u)\\s+(?:know|get|find)\\s+(?:these\\s+things|all\\s+this|all\\s+of\\s+this|this|that|so\\s+much|your\\s+(?:answers|facts|info|information))$').test(trimmed) ||
+      new RegExp('^' + lead + 'where\\s+(?:(?:do|did)\\s+)?(?:you|u)\\s+(?:get|pull|fetch|read)\\s+(?:your|these|the)\\s+(?:answers|facts|info|information|data|knowledge|sources)$').test(trimmed) ||
+      new RegExp('^' + lead + 'where\\s+do\\s+your\\s+(?:answers|facts|info|information|knowledge|sources)\\s+come\\s+from$').test(trimmed) ||
+      new RegExp('^' + lead + 'what\\s+are\\s+your\\s+(?:sources|knowledge\\s+sources|data\\s+sources)$').test(trimmed) ||
+      /^(?:(?:are|r)\s+)?(?:you|u)\s+(?:an?\s+)?(?:real\s+)?(?:ai|artificial\s+intelligence|llm|large\s+language\s+model|bot|chatbot|chatgpt|gpt|gemini|claude|openai)(?:\s+bot|\s+chatbot|\s+model|\s+assistant)?$/.test(trimmed) ||
+      /^(?:(?:do|did)\s+)?(?:you|u)\s+(?:use|call|run|have)\s+(?:an?\s+)?(?:ai|llm|language\s+model|remote\s+model|chatgpt|gpt|gemini|claude|openai|rag|api)$/.test(trimmed)
+    ) {
+      return { topicId: 'companion-runtime' };
+    }
+
+    // 5. Self-addressed deployment/hosting questions fail closed via abu-prompt unsupportedTopics.
+    if (/^(?:where\s+are\s+(?:you|u)\s+(?:hosted|deployed)|are\s+(?:you|u)\s+(?:hosted|deployed)\b)/.test(trimmed)) {
+      return { topicId: null };
+    }
+
+    return null;
+  }
+
   function asksForOffTopicCoding(padded, explicitSubjects) {
     if (hasAny(padded, NON_CODING_WRITING_TERMS)) return false;
     if (!hasAny(padded, CODING_REQUEST_ACTIONS) || !hasAny(padded, CODING_REQUEST_TARGETS)) return false;
@@ -617,6 +671,21 @@
       }
     }
 
+    // Direct self-referential questions addressed to Abu Prompt (overrides active project context).
+    var selfIntent = detectSelfReferentialAbuIntent(padded);
+    if (selfIntent) {
+      var abuSubject = subjectById('abu-prompt');
+      if (abuSubject) {
+        if (selfIntent.topicId) {
+          var selfTopic = topicById(abuSubject, selfIntent.topicId);
+          if (selfTopic) {
+            return makeAnswer(abuSubject, selfTopic, false);
+          }
+        }
+        return resolveTopicInSubject(abuSubject, padded, false);
+      }
+    }
+
     // Person pronouns ("he", "his", "him") naturally refer to Alaa Badawii.
     if (hasAny(padded, PERSON_REF_TERMS)) {
       var alaaSubject = subjectById('alaa');
@@ -709,6 +778,7 @@
   if (!dialog) return;
 
   var launcher = document.getElementById('abu-launcher');
+  var workList = document.querySelector('.hero .project-list');
   var stateMsg = document.getElementById('abu-state-msg');
   var dot = dialog.querySelector('[data-abu-dot]');
   var msgs = document.getElementById('abu-msgs');
@@ -896,6 +966,46 @@
     if (launcher) launcher.setAttribute('aria-expanded', expanded ? 'true' : 'false');
   }
 
+  function syncLauncherClearance() {
+    if (!launcher) return;
+    if (document.documentElement.classList.contains('modal-open')) return;
+    if (!workList || window.innerWidth > 820) {
+      launcher.style.removeProperty('--abu-launcher-shift');
+      return;
+    }
+    var cs = window.getComputedStyle(launcher);
+    var bottomInset = parseFloat(cs.bottom) || 12;
+    var rightInset = parseFloat(cs.right) || 12;
+    var h = launcher.offsetHeight || 44;
+    var w = launcher.offsetWidth || 97;
+    var naturalBottom = window.innerHeight - bottomInset;
+    var naturalTop = naturalBottom - h;
+    var naturalRight = window.innerWidth - rightInset;
+    var naturalLeft = naturalRight - w;
+    var listRect = workList.getBoundingClientRect();
+
+    var overlapsList =
+      naturalLeft < listRect.right &&
+      naturalRight > listRect.left &&
+      naturalBottom > (listRect.top - 10) &&
+      naturalTop < (listRect.bottom + 10);
+
+    if (!overlapsList) {
+      launcher.style.removeProperty('--abu-launcher-shift');
+      return;
+    }
+
+    var targetBottom = listRect.top - 8;
+    if (targetBottom - h < 8) {
+      var belowTop = listRect.bottom + 10;
+      targetBottom = (belowTop + h <= window.innerHeight - 8)
+        ? (belowTop + h)
+        : Math.max(h + 8, targetBottom);
+    }
+    var shift = Math.round(targetBottom - naturalBottom);
+    launcher.style.setProperty('--abu-launcher-shift', shift + 'px');
+  }
+
   function openDialog(opener) {
     lastOpener = opener || null;
     if (window.__portfolioModal) {
@@ -933,6 +1043,11 @@
   dialog.addEventListener('close', function () {
     syncLauncherExpanded(false);
     lastOpener = null;
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(syncLauncherClearance);
+    } else {
+      syncLauncherClearance();
+    }
   });
 
   document.addEventListener('click', function (e) {
@@ -1010,4 +1125,8 @@
   }
 
   syncConversationChrome();
+  syncLauncherClearance();
+  window.addEventListener('scroll', syncLauncherClearance, { passive: true });
+  window.addEventListener('resize', syncLauncherClearance, { passive: true });
+  window.addEventListener('load', syncLauncherClearance);
 })(typeof window !== 'undefined' ? window : globalThis);

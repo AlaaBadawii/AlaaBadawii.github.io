@@ -417,3 +417,77 @@ def test_mission_07b4_bounded_context_routing(
     assert res["outcome"] == expected_outcome
     assert res["subjectId"] == expected_subject
     assert res["topicId"] == expected_topic
+
+
+@pytest.mark.parametrize("question, expected_topic, expected_substring", [
+    ("How you work?", "companion-runtime", "not an LLM-powered chatbot"),
+    ("How do you work?", "companion-runtime", "abu-catalog.js"),
+    ("Can you tell me how you work?", "companion-runtime", "deterministic"),
+    ("Who are you?", "identity", "Abu Prompt"),
+    ("Who built you?", "identity", "Alaa Badawii"),
+    ("Who made you?", "identity", "Alaa Badawii"),
+    ("What can you do?", "capabilities", "Quizey"),
+    ("What can you help with?", "capabilities", "citations"),
+    ("Are you an AI?", "companion-runtime", "not an LLM-powered chatbot"),
+    ("You an AI?", "companion-runtime", "not an LLM-powered chatbot"),
+    ("Do you use AI?", "companion-runtime", "does not call Chroma"),
+    ("Do you save my messages?", "privacy", "not saved"),
+    ("You save my messages?", "privacy", "localStorage"),
+    ("Are my messages stored?", "privacy", "strictly in memory"),
+    ("How do you know these things?", "companion-runtime", "abu-catalog.js"),
+    ("How you know these things?", "companion-runtime", "verified answer"),
+    ("Where do you get your answers?", "companion-runtime", "abu-catalog.js"),
+])
+def test_v061_self_referential_questions(page, question, expected_topic, expected_substring):
+    res = route(page, question)
+    assert res["outcome"] == "answer"
+    assert res["subjectId"] == "abu-prompt"
+    assert res["topicId"] == expected_topic
+    assert res["uncertain"] is False
+    assert expected_substring in res["text"]
+    assert len(res["cites"]) >= 1
+
+
+@pytest.mark.parametrize("context, question, expected_outcome, expected_subject, expected_topic", [
+    # Non-self-referential "you"/"your" must never hijack subjects, ambiguity, context, or guardrails
+    (None, "Can you tell me about Quizey?", "answer", "quizey", "overview"),
+    (None, "Can you show me Alaa's résumé?", "answer", "alaa", "resume"),
+    (None, "Can you show me his résumé?", "answer", "alaa", "resume"),
+    (None, "Can you tell me about testing?", "clarify", None, None),
+    (None, "Can you write a Python script for me?", "out-of-scope", None, None),
+    (None, "Do you know the weather?", "out-of-scope", None, None),
+    (None, "What is your favorite movie?", "out-of-scope", None, None),
+    (None, "Do you like coffee?", "out-of-scope", None, None),
+    # Context switching to and from Abu Prompt self-referential queries
+    ({"subjectId": "quizey", "topicId": "overview"}, "How you work?", "answer", "abu-prompt", "companion-runtime"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "Do you save my messages?", "answer", "abu-prompt", "privacy"),
+    ({"subjectId": "clinical-guidance", "topicId": "evaluation"}, "What can you do?", "answer", "abu-prompt", "capabilities"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "Can you explain how it handles retries?", "answer", "quizey", "concurrency"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "How does it work?", "clarify", "quizey", None),
+    ({"subjectId": "abu-prompt", "topicId": "companion-runtime"}, "What about Quizey?", "answer", "quizey", "overview"),
+    ({"subjectId": "abu-prompt", "topicId": "companion-runtime"}, "Do you save my messages?", "answer", "abu-prompt", "privacy"),
+    ({"subjectId": "abu-prompt", "topicId": "privacy"}, "Who built you?", "answer", "abu-prompt", "identity"),
+])
+def test_v061_non_self_referential_you_and_context_switching(
+    page, context, question, expected_outcome, expected_subject, expected_topic
+):
+    res = route(page, question, context)
+    assert res["outcome"] == expected_outcome
+    assert res["subjectId"] == expected_subject
+    assert res["topicId"] == expected_topic
+
+
+def test_v061_journey_and_education_dates_match_confirmed_timeline(page):
+    journey = route(page, "Tell me about Alaa's journey")
+    assert journey["outcome"] == "answer"
+    assert journey["subjectId"] == "alaa"
+    assert journey["topicId"] == "journey"
+    assert "Aug 2023 – Sep 2024" in journey["text"]
+    assert "Oct 2024 – Feb 2026" in journey["text"]
+    assert "Mar 2026 – Present" in journey["text"]
+
+    education = route(page, "What is Alaa's education?")
+    assert education["outcome"] == "answer"
+    assert education["subjectId"] == "alaa"
+    assert education["topicId"] == "education"
+    assert "Aug 2023 – Sep 2024" in education["text"]

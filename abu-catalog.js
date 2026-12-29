@@ -702,15 +702,47 @@
           id: 'identity',
           aliases: [
             'who are you', 'what are you', 'what is abu prompt', 'who is abu prompt',
-            'tell me about abu prompt', 'your name', 'yourself', 'identity'
+            'tell me about abu prompt', 'your name', 'yourself', 'identity',
+            'who built you', 'who made you', 'who created you', 'who developed you',
+            'who wrote you', 'who built abu prompt', 'who made abu prompt', 'who created abu prompt'
           ],
           status: 'implemented',
-          text: 'I\'m Abu Prompt — this portfolio\'s grounded knowledge companion, named after Alaa\'s separate ' +
-            'PersonalBrandingAgent project. This in-page companion is not an LLM chatbot: it runs locally as ' +
-            'deterministic, zero-dependency JavaScript over a curated catalog of verified portfolio and repository ' +
-            'facts, refusing questions outside that scope.',
+          text: 'I\'m Abu Prompt — built by Alaa Badawii as this portfolio\'s grounded knowledge companion, named ' +
+            'after his separate PersonalBrandingAgent project. This in-page companion is not an LLM chatbot: it ' +
+            'runs locally as deterministic, zero-dependency JavaScript over a curated catalog of verified portfolio ' +
+            'and repository facts, refusing questions outside that scope.',
           sourceIds: ['projects-section', 'journal-section', 'personal-branding-repo'],
-          followUps: ['How does this chat work?', 'How are you (Abu Prompt) architected?']
+          followUps: ['How do you work?', 'What can you do?', 'How are you (Abu Prompt) architected?']
+        },
+        {
+          id: 'capabilities',
+          aliases: [
+            'what can you do', 'what you can do', 'what can you help with',
+            'what can i ask', 'what can i ask you', 'how can you help',
+            'your capabilities', 'capabilities'
+          ],
+          status: 'implemented',
+          text: 'I answer verified questions about Alaa Badawii\'s projects (Quizey, Clinical Guidance Q&A, Resume ' +
+            'Assistant, and PersonalBrandingAgent), his engineering decisions, tech stack, background, résumé, and ' +
+            'contact links — with direct citations to matching sections, dialogs, and repositories. I refuse ' +
+            'off-topic coding tasks and unverified claims rather than guessing.',
+          sourceIds: ['projects-section', 'journal-section'],
+          followUps: ['What projects has Alaa built?', 'How do you work?', 'Do you save my messages?']
+        },
+        {
+          id: 'privacy',
+          aliases: [
+            'save my messages', 'store my messages', 'log my messages', 'keep my messages',
+            'save my chat', 'store my chat', 'save my questions', 'store my questions',
+            'track me', 'save my data', 'store my data', 'localstorage', 'sessionstorage',
+            'browser storage', 'remember my messages'
+          ],
+          status: 'implemented',
+          text: 'No — your messages are not saved, logged, or sent to any external server. Everything runs locally ' +
+            'in your browser, conversation context stays strictly in memory without using localStorage or ' +
+            'sessionStorage, and clicking Reset or reloading the page clears the conversation completely.',
+          sourceIds: ['journal-section', 'personal-branding-repo'],
+          followUps: ['How do you work?', 'What can you do?', 'How are you (Abu Prompt) architected?']
         },
         {
           id: 'architecture',
@@ -743,8 +775,11 @@
             'portfolio assistant', 'this assistant', 'this chat', 'this chatbot', 'this bot',
             'browser companion', 'in page companion', 'this companion', 'live rag', 'client side', 'javascript',
             'route', 'routes', 'routing', 'runtime', 'how does this chat work', 'how does this assistant work',
-            'use rag', 'using rag', 'are you an llm', 'are you a chatbot', 'are you an ai', 'are you powered by',
-            'are you chatgpt', 'do you use an llm', 'do you use gemini', 'do you use chatgpt', 'use an llm',
+            'how do you work', 'how you work', 'how do you know', 'how you know',
+            'where do you get your answers', 'where do your answers come from', 'your sources',
+            'use rag', 'using rag', 'are you an llm', 'are you a chatbot', 'are you an ai', 'are you ai',
+            'you an ai', 'are you powered by', 'are you chatgpt', 'do you use ai',
+            'do you use an llm', 'you use an llm', 'do you use gemini', 'do you use chatgpt', 'use an llm',
             'chatbot', 'ai chatbot', 'llm', 'chatgpt', 'gpt',
             'difference between', 'different from', 'distinction', 'vs personalbrandingagent'
           ],
@@ -870,10 +905,11 @@
           ],
           status: 'verified',
           text: 'Alaa completed ALX Africa\'s 12-month Software Engineering program with a backend specialization ' +
-            '(Aug 2023–Sep 2024), building Python/Flask/SQLAlchemy/MySQL REST APIs with authentication, caching, ' +
-            'and automated testing. He then completed military service in the Egyptian Armed Forces (Oct 2024–Feb ' +
-            '2026). Since 2026, he has focused on independent software and AI engineering projects including Quizey, ' +
-            'Clinical Guidance Q&A (Team Lead), Resume Assistant, PersonalBrandingAgent, and an IBM multimodal RAG capstone.',
+            '(Aug 2023 – Sep 2024), building Python/Flask/SQLAlchemy/MySQL REST APIs with authentication, caching, ' +
+            'and automated testing. He then completed military service in the Egyptian Armed Forces (Oct 2024 – Feb ' +
+            '2026). From Mar 2026 – Present, he has focused on independent software and AI engineering projects ' +
+            'including Quizey, Clinical Guidance Q&A (Team Lead), Resume Assistant, PersonalBrandingAgent, and an ' +
+            'IBM multimodal RAG capstone.',
           sourceIds: ['journey-section', 'official-resume-dialog', 'ibm-capstone-repo'],
           followUps: ['What is Alaa\'s education?', 'Where can I view Alaa\'s résumé?']
         },
@@ -888,7 +924,7 @@
           ],
           status: 'verified',
           text: 'Alaa holds a B.S. in Management Information Systems from Modern Academy (2019–2023) and completed ' +
-            'ALX Africa\'s Software Engineering program with a backend specialization (2023–2024). Professional ' +
+            'ALX Africa\'s Software Engineering program with a backend specialization (Aug 2023 – Sep 2024). Professional ' +
             'development listed on his résumé includes System Design and Architecture (Manara, Mar 2026), ' +
             'AI Agents and Agentic AI Architecture in Python (Vanderbilt/Coursera, Jul 2026), Practical DevOps ' +
             'Bootcamp for All (Packt/Coursera, Sep 2026), and the IBM RAG and Agentic AI Professional Certificate ' +

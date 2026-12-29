@@ -413,3 +413,71 @@ def test_floating_launcher_responsive_and_no_footer_overlap(page):
             or tbox["y"] + tbox["height"] <= lbox["y"]
         )
         assert not overlaps, f"Floating launcher overlaps {selector} at {vp}: launcher={lbox}, target={tbox}"
+
+
+def test_self_referential_dialog_flow_and_context_switching(chat):
+    box = chat.get_by_role("textbox")
+
+    submit(chat, "What is Quizey?")
+    expect(chat.locator("#abu-state-msg")).to_contain_text("Quizey")
+
+    box.fill("How you work?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(2)
+    expect(chat.locator(".bot").nth(1)).to_contain_text("not an LLM-powered chatbot")
+    expect(chat.locator("#abu-state-msg")).to_contain_text("Abu Prompt")
+
+    box.fill("Do you save my messages?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(3)
+    expect(chat.locator(".bot").nth(2)).to_contain_text("not saved")
+    expect(chat.locator(".bot").nth(2)).to_contain_text("localStorage")
+
+    box.fill("Can you explain Clinical Guidance Q&A evaluation?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(4)
+    expect(chat.locator(".bot").nth(3)).to_contain_text("Precision@1")
+    expect(chat.locator("#abu-state-msg")).to_contain_text("Clinical Guidance Q&A")
+
+
+@pytest.mark.parametrize(
+    "page",
+    [(320, 568), (375, 667), (375, 812), (390, 664), (390, 844), (430, 740), (430, 932)],
+    indirect=True,
+)
+def test_floating_launcher_clears_selected_work_arrows_on_mobile(page):
+    floating = page.locator("#abu-launcher")
+    expect(floating).to_be_visible()
+    lbox = floating.bounding_box()
+    vp = page.viewport_size
+    assert lbox["height"] >= 44
+    assert lbox["x"] >= 0 and lbox["x"] + lbox["width"] <= vp["width"]
+    assert lbox["y"] >= 0 and lbox["y"] + lbox["height"] <= vp["height"]
+    assert floating.evaluate("""e => {
+        const r = e.getBoundingClientRect();
+        return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }""")
+
+    for proj in page.locator(".hero .project").all():
+        pbox = proj.bounding_box()
+        abox = proj.locator(".arrow").bounding_box()
+        overlaps_row = not (
+            lbox["x"] + lbox["width"] <= pbox["x"]
+            or pbox["x"] + pbox["width"] <= lbox["x"]
+            or lbox["y"] + lbox["height"] <= pbox["y"]
+            or pbox["y"] + pbox["height"] <= lbox["y"]
+        )
+        overlaps_arrow = not (
+            lbox["x"] + lbox["width"] <= abox["x"]
+            or abox["x"] + abox["width"] <= lbox["x"]
+            or lbox["y"] + lbox["height"] <= abox["y"]
+            or abox["y"] + abox["height"] <= lbox["y"]
+        )
+        assert not overlaps_arrow, f"Launcher overlaps project arrow at {vp}: launcher={lbox}, arrow={abox}"
+        assert not overlaps_row, f"Launcher overlaps project row at {vp}: launcher={lbox}, row={pbox}"
+        if abox["y"] + abox["height"] <= vp["height"]:
+            assert proj.evaluate("""e => {
+                const ar = e.querySelector('.arrow').getBoundingClientRect();
+                const hit = document.elementFromPoint(ar.x + ar.width / 2, ar.y + ar.height / 2);
+                return e.contains(hit);
+            }""")
