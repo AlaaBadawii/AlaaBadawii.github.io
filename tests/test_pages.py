@@ -308,3 +308,99 @@ def test_journey_timeline_dates_and_mobile_layout(page):
             assert item["stacked"]
         else:
             assert not item["stacked"]
+
+
+@pytest.mark.parametrize("page", [(320, 568), (375, 812), (390, 844), (430, 932)], indirect=True)
+def test_mobile_contact_moon_beside_links_and_full_width_email(page):
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.evaluate("""() => {
+        const img = document.querySelector('#contact .contact-art');
+        img.loading = 'eager';
+        return img.decode();
+    }""")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    metrics = page.evaluate("""() => {
+        const rect = el => {
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+        };
+        const overlaps = (a, b) => !(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y);
+        const layout = rect(document.querySelector('#contact .contact-layout'));
+        const links = [...document.querySelectorAll('#contact .contact-links > *')].map(rect);
+        const artEl = document.querySelector('#contact .contact-art');
+        const art = rect(artEl);
+        const launcher = rect(document.querySelector('#abu-launcher'));
+        const footer = rect(document.querySelector('.footer-end'));
+        return {
+            layoutW: layout.w,
+            links,
+            art,
+            naturalRatio: artEl.naturalWidth / artEl.naturalHeight,
+            renderedRatio: art.w / art.h,
+            artOverlapsLink: links.some(l => overlaps(art, l)),
+            launcherOverlaps: overlaps(launcher, footer) || overlaps(launcher, art) || links.some(l => overlaps(launcher, l)),
+        };
+    }""")
+    links = metrics["links"]
+    art = metrics["art"]
+    assert len(links) == 5
+    # Email address spans full Contact content width.
+    assert abs(links[0]["w"] - metrics["layoutW"]) <= 2
+    # Accessible touch height for all Contact actions.
+    assert all(l["h"] >= 43.5 for l in links)
+    # Moon sits to the right of GitHub, LinkedIn, Résumé, and Ask Abu Prompt without overlap.
+    assert not metrics["artOverlapsLink"]
+    assert all(art["x"] >= l["right"] - 1 for l in links[1:])
+    assert art["y"] >= links[1]["y"] - 4
+    assert art["bottom"] <= links[4]["bottom"] + 4
+    # Preserves original aspect ratio.
+    assert abs(metrics["renderedRatio"] - metrics["naturalRatio"]) <= 0.03
+    # No overlap with floating Ask Abu launcher.
+    assert not metrics["launcherOverlaps"]
+
+
+@pytest.mark.parametrize("page", [(280, 653)], indirect=True)
+def test_very_narrow_contact_graceful_stacking(page):
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    page.evaluate("""() => {
+        const img = document.querySelector('#contact .contact-art');
+        img.loading = 'eager';
+        return img.decode();
+    }""")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    metrics = page.evaluate("""() => {
+        const rect = el => {
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+        };
+        const overlaps = (a, b) => !(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y);
+        const links = [...document.querySelectorAll('#contact .contact-links > *')].map(rect);
+        const art = rect(document.querySelector('#contact .contact-art'));
+        const launcher = rect(document.querySelector('#abu-launcher'));
+        const footer = rect(document.querySelector('.footer-end'));
+        return {
+            artBelowLinks: art.y >= links[4].bottom - 1,
+            artOverlapsLink: links.some(l => overlaps(art, l)),
+            launcherOverlaps: overlaps(launcher, footer) || overlaps(launcher, art) || links.some(l => overlaps(launcher, l)),
+        };
+    }""")
+    assert metrics["artBelowLinks"]
+    assert not metrics["artOverlapsLink"]
+    assert not metrics["launcherOverlaps"]
+
+
+@pytest.mark.parametrize("page", [(1366, 768)], indirect=True)
+def test_desktop_contact_layout_unchanged(page):
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    metrics = page.evaluate("""() => {
+        const title = document.querySelector('#contact-title').getBoundingClientRect();
+        const linksBox = document.querySelector('#contact .contact-links').getBoundingClientRect();
+        const art = document.querySelector('#contact .contact-art').getBoundingClientRect();
+        const borderLeft = parseFloat(getComputedStyle(document.querySelector('#contact .contact-links')).borderLeftWidth);
+        return {
+            threeColumns: title.right < linksBox.x && linksBox.right < art.x,
+            borderLeft,
+        };
+    }""")
+    assert metrics["threeColumns"]
+    assert metrics["borderLeft"] >= 1

@@ -73,8 +73,17 @@ html,:root{scroll-behavior:smooth;--editorial-border:rgba(23,22,21,.22);--editor
  .project-row{grid-template-columns:minmax(0,1fr) minmax(88px,.38fr);gap:.7rem 1rem}
  .project-row h3{grid-column:1/-1;font-size:1.65rem}.project-row h3 br{display:none}
  .row-copy{border-left:0;padding:0}.row-copy p{margin-bottom:.7rem}.project-art{height:110px}
- .contact-layout{grid-template-columns:1fr;gap:1.5rem}.contact-layout .editorial-title{font-size:clamp(2.6rem,10vw,3.8rem)}
- .contact-links{border-left:0;padding:0}.contact-art{display:block;width:38%;max-height:145px;justify-self:end;margin-top:-.5rem}
+ .contact-layout{grid-template-columns:minmax(0,1fr) minmax(104px,38%);gap:.2rem 1rem;align-items:center}
+ .contact-layout .editorial-title{grid-column:1/-1;font-size:clamp(2.6rem,10vw,3.8rem);margin-bottom:.75rem}
+ .contact-links{display:contents;border-left:0;padding:0}
+ .contact-links>a:first-child{grid-column:1/-1;grid-row:2}
+ .contact-links>:nth-child(2){grid-column:1;grid-row:3}
+ .contact-links>:nth-child(3){grid-column:1;grid-row:4}
+ .contact-links>:nth-child(4){grid-column:1;grid-row:5}
+ .contact-links>:nth-child(5){grid-column:1;grid-row:6}
+ .contact-layout .contact-links a,.contact-layout .contact-links .abu-link{min-height:44px}
+ .contact-art{grid-column:2;grid-row:3/7;display:block;width:100%;max-width:175px;height:auto;max-height:none;aspect-ratio:395/349;object-fit:contain;justify-self:end;align-self:center;margin-top:0}
+ .footer-end{margin-top:1.5rem}
  .journey-layout{grid-template-columns:1fr;gap:0}
  .timeline li{grid-template-columns:1fr;gap:.15rem;margin-bottom:1rem}
  .notes-heading .editorial-title{font-size:clamp(2.1rem,7vw,3rem)}
@@ -87,5 +96,10 @@ html,:root{scroll-behavior:smooth;--editorial-border:rgba(23,22,21,.22);--editor
  .notes-grid .note{padding:0}
  .notes-grid .note+.note{border-inline-start:0;border-top:1px solid var(--editorial-hairline);padding-top:1rem;margin-top:.7rem}
  .notes-invitation{flex-direction:column;align-items:stretch}
+}
+@media(max-width:310px){
+ .contact-layout{grid-template-columns:1fr;gap:.2rem}
+ .contact-links>*{grid-column:1;grid-row:auto}
+ .contact-art{grid-column:1;grid-row:auto;max-width:140px;justify-self:center;margin-top:.75rem}
 }
 @media(prefers-reduced-motion:reduce){html,:root{scroll-behavior:auto}}
