@@ -48,10 +48,11 @@ dialog p{line-height:1.65;font-size:1rem}dialog form{float:right}.close{font-siz
 nav{position:relative;right:auto;top:auto;align-self:flex-end;font-size:clamp(15px,calc(2.55 * var(--design-unit)),22px);gap:calc(5 * var(--design-unit));margin:1.1rem 0 0}nav button,nav a{min-height:44px;display:inline-flex;align-items:center}
 .corner{width:31%;height:auto;top:-2%;left:-4%}
 .waves{width:49%;height:auto;right:-3%;bottom:13%;z-index:-1}
-.intro{position:relative;top:auto;left:auto;z-index:1;margin-top:calc(3 * var(--design-unit))}
-h1{font-size:calc(20 * var(--design-unit));line-height:.82;letter-spacing:-.073em;margin-bottom:calc(2.6 * var(--design-unit));-webkit-text-stroke:calc(.11 * var(--design-unit)) var(--ink)}
-.intro-copy{margin-left:calc(1 * var(--design-unit))}.role{font-size:clamp(17px,calc(5.1 * var(--design-unit)),39px);white-space:normal}
-.tagline{font-size:clamp(15px,calc(3.7 * var(--design-unit)),28px);line-height:1.38;white-space:normal;margin-top:calc(1.35 * var(--design-unit))}
+.intro{position:relative;top:auto;left:auto;z-index:1;margin-top:calc(3 * var(--design-unit));text-align:center}
+h1{display:flex;flex-direction:column;align-items:center;font-size:calc(20 * var(--design-unit));line-height:.82;letter-spacing:-.073em;margin-bottom:calc(2.6 * var(--design-unit));-webkit-text-stroke:calc(.11 * var(--design-unit)) var(--ink)}
+h1 span{margin-inline:auto}
+.intro-copy{margin-left:0;text-align:center}.role{font-size:clamp(17px,calc(5.1 * var(--design-unit)),39px);white-space:normal;text-align:center}
+.tagline{display:block;width:auto;margin-inline:auto;font-size:clamp(15px,calc(3.7 * var(--design-unit)),28px);line-height:1.38;white-space:normal;margin-top:calc(1.35 * var(--design-unit));text-align:center}
 .collage{position:relative;inset:auto;aspect-ratio:1.68;margin-top:2.5%;margin-bottom:0;width:100%}
 .insect{width:31%;height:40%;top:2%;left:3%}.sigma{width:24%;height:33%;top:43%;left:4%}.moon{width:21%;height:29%;top:-7%;left:79%}
 .ayn{display:none}.cassette{width:21%;height:40%;top:45%;left:29%}
@@ -78,6 +79,7 @@ h1 span:nth-child(2){transform-origin:0 50%;transform:scaleX(.94)}
 }
 @media(max-width:820px){
 .waves{top:auto;right:-7%;bottom:-5%;width:57%;height:82%;object-fit:fill}
+h1 span:nth-child(2){transform-origin:50% 50%}
 }
 .portrait{filter:contrast(1.18) brightness(.97) sepia(.08) drop-shadow(0 6px 14px rgba(23,22,21,.13)) drop-shadow(0 1px 2px rgba(23,22,21,.1))}
 

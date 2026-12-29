@@ -237,3 +237,74 @@ def test_desktop_hero_wave_and_work_balance(page):
     for proj in metrics["projects"]:
         assert not proj["overflowX"]
         assert proj["bottom"] <= metrics["heroBottom"]
+    # Confirm desktop intro remains left-anchored (not centered like mobile).
+    desktop_align = page.evaluate("""() => {
+        const hero = document.querySelector('.hero').getBoundingClientRect();
+        const firstLine = document.querySelector('h1 span:first-child').getBoundingClientRect();
+        return (firstLine.x + firstLine.width / 2) < (hero.x + hero.width / 2 - 100);
+    }""")
+    assert desktop_align
+
+
+@pytest.mark.parametrize("page", [(320, 568), (375, 812), (390, 844), (430, 932)], indirect=True)
+def test_mobile_hero_intro_centered(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    metrics = page.evaluate("""() => {
+        const hero = document.querySelector('.hero').getBoundingClientRect();
+        const center = hero.x + hero.width / 2;
+        const cx = el => {
+            const r = el.getBoundingClientRect();
+            return r.x + r.width / 2;
+        };
+        return {
+            center,
+            h1Lines: [...document.querySelectorAll('h1 span')].map(cx),
+            role: cx(document.querySelector('.role')),
+            taglineLines: [...document.querySelectorAll('.tagline span')].map(cx),
+            h1SecondOrigin: getComputedStyle(document.querySelector('h1 span:nth-child(2)')).transformOrigin,
+        };
+    }""")
+    center = metrics["center"]
+    assert len(metrics["h1Lines"]) == 2
+    for line_cx in metrics["h1Lines"]:
+        assert abs(line_cx - center) <= 1.5
+    assert abs(metrics["role"] - center) <= 1.5
+    assert len(metrics["taglineLines"]) == 2
+    for line_cx in metrics["taglineLines"]:
+        assert abs(line_cx - center) <= 1.5
+
+
+@pytest.mark.parametrize("page", [(320, 568), (375, 812), (390, 844), (430, 932), (1366, 768)], indirect=True)
+def test_journey_timeline_dates_and_mobile_layout(page):
+    expected = [
+        ("Aug 2023 – Sep 2024", "ALX Africa — Software Engineering, backend specialization."),
+        ("Oct 2024 – Feb 2026", "Military service — completed."),
+        ("Mar 2026 – Present", "Independent software and AI engineering projects."),
+    ]
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    items = page.evaluate("""() => [...document.querySelectorAll('#journey .timeline li')].map(li => {
+        const time = li.querySelector('time');
+        const span = li.querySelector('span');
+        const tr = time.getBoundingClientRect();
+        const sr = span.getBoundingClientRect();
+        return {
+            time: time.textContent.trim(),
+            desc: span.textContent.trim(),
+            timeOverflow: time.scrollWidth > time.clientWidth + 1,
+            timeRight: tr.right,
+            spanRight: sr.right,
+            stacked: sr.top >= tr.bottom - 1,
+            timeHeight: tr.height,
+        };
+    })""")
+    assert [(i["time"], i["desc"]) for i in items] == expected
+    vp_width = page.viewport_size["width"]
+    for item in items:
+        assert not item["timeOverflow"]
+        assert item["timeRight"] <= vp_width
+        assert item["spanRight"] <= vp_width
+        assert item["timeHeight"] <= 34
+        if vp_width <= 820:
+            assert item["stacked"]
+        else:
+            assert not item["stacked"]
