@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 
 
-def route(page, question):
-    return page.evaluate("q => window.__abuPrompt.routeQuestion(q)", question)
+def route(page, question, context=None):
+    return page.evaluate("([q, ctx]) => window.__abuPrompt.routeQuestion(q, ctx)", [question, context])
 
 
 def test_catalog_source_integrity(page):
@@ -138,7 +138,7 @@ def test_unsupported_and_unresolved_topics_fail_closed(page, question, subject_i
     assert res["unresolvedFlag"] == expected_flag
     assert res["uncertain"] is True
     assert res["cites"] == []
-    assert "Out of verified scope" in res["text"]
+    assert "don't have verified" in res["text"]
 
 
 @pytest.mark.parametrize("question", [
@@ -155,7 +155,7 @@ def test_off_topic_and_unscoped_unsupported_fail_closed(page, question):
     assert res["outcome"] == "out-of-scope"
     assert res["uncertain"] is True
     assert res["cites"] == []
-    assert "Out of verified scope" in res["text"]
+    assert "outside what I can verify" in res["text"]
 
 
 @pytest.mark.parametrize("question, forbidden_targets", [
@@ -359,7 +359,7 @@ def test_containerization_boundaries_for_unverified_projects(page, question, sub
     assert res["subjectId"] == subject_id
     assert res["unresolvedFlag"] == expected_flag
     assert res["cites"] == []
-    assert "Out of verified scope" in res["text"]
+    assert "don't have verified" in res["text"]
 
 
 @pytest.mark.parametrize("question, expected_targets", [
@@ -381,3 +381,39 @@ def test_specific_supporting_citations(page, question, expected_targets):
     actual_targets = [target for _, target in res["cites"]]
     for target in expected_targets:
         assert target in actual_targets, f"Expected {target!r} in {actual_targets}"
+
+
+@pytest.mark.parametrize("context, question, expected_outcome, expected_subject, expected_topic", [
+    # Contextual follow-ups resolve against active concrete subject
+    ({"subjectId": "quizey", "topicId": "overview"}, "How does it handle retries?", "answer", "quizey", "concurrency"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "What about testing?", "answer", "quizey", "testing"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "How is it deployed?", "scoped-fallback", "quizey", "deployment"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "Does it use Docker?", "scoped-fallback", "quizey", "containerization"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "What is its Precision@1?", "scoped-fallback", "quizey", "rag-metrics"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "Does it support GraphQL?", "scoped-fallback", "quizey", None),
+    ({"subjectId": "clinical-guidance", "topicId": "overview"}, "Does it use Docker?", "answer", "clinical-guidance", "api-and-stack"),
+    ({"subjectId": "clinical-guidance", "topicId": "evaluation"}, "What about citations?", "answer", "clinical-guidance", "citations"),
+    ({"subjectId": "clinical-guidance", "topicId": "overview"}, "How is it deployed in production?", "scoped-fallback", "clinical-guidance", "deployment"),
+    ({"subjectId": "resume-assistant", "topicId": "overview"}, "How does it handle privacy?", "answer", "resume-assistant", "privacy-and-pdf"),
+    ({"subjectId": "resume-assistant", "topicId": "overview"}, "What about testing?", "answer", "resume-assistant", "grounding"),
+    ({"subjectId": "abu-prompt", "topicId": "identity"}, "Does it use an LLM?", "answer", "abu-prompt", "companion-runtime"),
+    ({"subjectId": "alaa", "topicId": "about"}, "What about certifications?", "answer", "alaa", "education"),
+    # Explicit subject switches always override active context
+    ({"subjectId": "quizey", "topicId": "overview"}, "How is Clinical Guidance Q&A evaluated?", "answer", "clinical-guidance", "evaluation"),
+    ({"subjectId": "clinical-guidance", "topicId": "evaluation"}, "What makes Quizey concurrency-safe?", "answer", "quizey", "concurrency"),
+    ({"subjectId": "quizey", "topicId": "overview"}, "Where can I view his résumé?", "answer", "alaa", "resume"),
+    # Off-topic questions never inherit active context
+    ({"subjectId": "quizey", "topicId": "overview"}, "What is the weather?", "out-of-scope", None, None),
+    ({"subjectId": "quizey", "topicId": "overview"}, "Write a Python web scraper for me", "out-of-scope", None, None),
+    ({"subjectId": "clinical-guidance", "topicId": "evaluation"}, "Tell me a joke", "out-of-scope", None, None),
+    # Ambiguous / vague questions request clarification
+    (None, "How does it work?", "clarify", None, None),
+    ({"subjectId": "quizey", "topicId": "overview"}, "Tell me more", "clarify", "quizey", None),
+])
+def test_mission_07b4_bounded_context_routing(
+    page, context, question, expected_outcome, expected_subject, expected_topic
+):
+    res = route(page, question, context)
+    assert res["outcome"] == expected_outcome
+    assert res["subjectId"] == expected_subject
+    assert res["topicId"] == expected_topic

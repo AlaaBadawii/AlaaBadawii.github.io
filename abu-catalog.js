@@ -288,6 +288,7 @@
       },
       followUps: [
         'What makes Quizey concurrency-safe?',
+        'How does Quizey revise published exams?',
         'What is implemented vs planned in Quizey?'
       ],
       topics: [
@@ -303,7 +304,11 @@
             'database-backed submission idempotency, RBAC, and fail-closed token revocation. Web interfaces, ' +
             'independent learning workflows, and educational AI are planned next and are not yet shipped.',
           sourceIds: ['quizey-section', 'quizey-dialog', 'quizey-repo'],
-          followUps: ['What makes Quizey concurrency-safe?', 'What is implemented vs planned in Quizey?']
+          followUps: [
+            'What makes Quizey concurrency-safe?',
+            'How does Quizey revise published exams?',
+            'What is implemented vs planned in Quizey?'
+          ]
         },
         {
           id: 'concurrency',
@@ -321,7 +326,11 @@
             'grading is still in flight or replays the saved status and body for 24 hours after completion, so an ' +
             'attempt is never graded twice.',
           sourceIds: ['quizey-dialog', 'note-submission-dialog', 'journal-page'],
-          followUps: ['How does Quizey revise published exams?', 'How does Quizey handle Redis outages?']
+          followUps: [
+            'How does Quizey revise published exams?',
+            'How does Quizey handle Redis outages?',
+            'How many automated tests cover Quizey?'
+          ]
         },
         {
           id: 'revisions',
@@ -407,9 +416,9 @@
         deployment: {
           label: 'production or cloud deployment',
           unresolvedFlag: 'clinical-guidance.deployment',
-          detail: 'No live public URL, cloud hosting, or clinical deployment is verified for Clinical Guidance Q&A ' +
-            '(production hosting remains unresolved evidence). Verified local repository artifacts cover its FastAPI ' +
-            'REST endpoints, local Docker Compose stack, hybrid retrieval pipeline, and NICE NG217 evaluation results.'
+          detail: 'No live public URL, cloud hosting, or clinical deployment is verified for Clinical Guidance Q&A. ' +
+            'What is verified covers its local FastAPI REST endpoints, local Docker Compose demo stack, hybrid ' +
+            'retrieval pipeline, and NICE NG217 evaluation results.'
         },
         commercial: {
           label: 'pricing or clinical deployment',
@@ -440,7 +449,11 @@
             'Precision@1 on its 20-question benchmark (81.5% on a 27-question holdout) using LLM-judged labels. ' +
             'It has no clinical validation and is not proven for clinical use.',
           sourceIds: ['clinical-section', 'clinical-dialog', 'clinical-repo'],
-          followUps: ['How is Clinical Guidance Q&A evaluated?', 'How does Clinical Guidance Q&A retrieve evidence?']
+          followUps: [
+            'How is Clinical Guidance Q&A evaluated?',
+            'How does Clinical Guidance Q&A retrieve evidence?',
+            'How does Clinical Guidance Q&A check citations?'
+          ]
         },
         {
           id: 'retrieval',
@@ -482,7 +495,11 @@
             'stronger claim-support verification, broader guideline coverage beyond NG217, and clinician-reviewed ' +
             'assessment before any clinical use could be considered.',
           sourceIds: ['clinical-section', 'clinical-dialog', 'journal-section', 'clinical-repo'],
-          followUps: ['How does Clinical Guidance Q&A retrieve evidence?', 'Does Clinical Guidance Q&A use FastAPI and Docker?']
+          followUps: [
+            'How does Clinical Guidance Q&A retrieve evidence?',
+            'How does Clinical Guidance Q&A check citations?',
+            'Does Clinical Guidance Q&A use FastAPI and Docker?'
+          ]
         },
         {
           id: 'citations',
@@ -517,7 +534,11 @@
             '5173, bind-mounting local data/ and .venv). That container setup is strictly a local demo stack — no ' +
             'cloud hosting, live public URL, or clinical deployment is verified.',
           sourceIds: ['clinical-section', 'clinical-dialog', 'clinical-repo'],
-          followUps: ['How is Clinical Guidance Q&A evaluated?', 'How does Clinical Guidance Q&A retrieve evidence?']
+          followUps: [
+            'How is Clinical Guidance Q&A evaluated?',
+            'How does Clinical Guidance Q&A retrieve evidence?',
+            'How does Clinical Guidance Q&A check citations?'
+          ]
         }
       ]
     },
@@ -579,7 +600,11 @@
             'It is transitioning into a reusable, model-agnostic skill backed by that deterministic Python core — ' +
             'cross-model compatibility is still in progress, and the core implementation remains private.',
           sourceIds: ['resume-section', 'resume-dialog'],
-          followUps: ['How does Resume Assistant verify claims?', 'How is Resume Assistant evolving into a reusable skill?']
+          followUps: [
+            'How does Resume Assistant verify claims?',
+            'How does Resume Assistant handle privacy and PDF checks?',
+            'How is Resume Assistant evolving into a reusable skill?'
+          ]
         },
         {
           id: 'grounding',
@@ -706,7 +731,11 @@
             'SQLite/WAL operational state with forward-only migrations (schema v4). LinkedIn comment reading/replies ' +
             'and automated portfolio/README updates remain unimplemented future work.',
           sourceIds: ['journal-section', 'journal-page', 'personal-branding-repo'],
-          followUps: ['How does this chat work?', 'How are duplicate scheduled posts prevented?']
+          followUps: [
+            'How does this chat work?',
+            'How are duplicate scheduled posts prevented?',
+            'What are the pre-publish guardrails for provenance?'
+          ]
         },
         {
           id: 'companion-runtime',
@@ -871,7 +900,7 @@
           id: 'resume',
           aliases: [
             'resume', 'cv', 'curriculum vitae', 'download resume', 'view resume', 'preview resume',
-            'official resume', 'resume pdf', 'pdf resume', 'download cv', 'view cv', 'get resume'
+            'official resume', 'resume pdf', 'pdf resume', 'download cv', 'view cv', 'get resume', 'pdf'
           ],
           status: 'verified',
           text: 'Alaa\'s official 1-page Software & AI Engineer résumé PDF is hosted directly on this portfolio ' +
@@ -926,7 +955,11 @@
             'grounded one-page résumés transitioning into a reusable skill). Additional public work such as ' +
             'PersonalBrandingAgent and an IBM multimodal RAG capstone lives on GitHub.',
           sourceIds: ['projects-section', 'quizey-dialog-named', 'clinical-dialog-named', 'resume-dialog-named'],
-          followUps: ['What makes Quizey concurrency-safe?', 'How is Clinical Guidance Q&A evaluated?']
+          followUps: [
+            'What makes Quizey concurrency-safe?',
+            'How is Clinical Guidance Q&A evaluated?',
+            'How does Resume Assistant work?'
+          ]
         },
         {
           id: 'evaluation',
@@ -952,7 +985,11 @@
           text: 'Welcome! Ask me about Quizey, Clinical Guidance Q&A, Resume Assistant, Alaa\'s background and résumé, ' +
             'or how Abu Prompt works — every answer stays within verified portfolio and repository facts.',
           sourceIds: ['projects-section', 'journal-section'],
-          followUps: ['What makes Quizey concurrency-safe?', 'How is Clinical Guidance Q&A evaluated?']
+          followUps: [
+            'What projects has Alaa built?',
+            'What technologies does Alaa use?',
+            'Where can I view Alaa\'s résumé?'
+          ]
         }
       ]
     }
@@ -970,18 +1007,17 @@
   };
 
   var DEFAULT_FALLBACK = {
-    text: 'Out of verified scope — deterministic guardrail active. My knowledge base covers only Alaa\'s ' +
-      'verified portfolio and repository facts; I won\'t guess beyond them — that is the same fail-closed ' +
-      'philosophy his systems ship with.',
+    text: 'That\'s outside what I can verify here. I only answer questions grounded in Alaa\'s portfolio, ' +
+      'résumé, and public repositories — try one of the verified topics below.',
     suggests: [
-      'How are you (Abu Prompt) architected?',
-      'How is Clinical Guidance Q&A evaluated?',
-      'What makes Quizey concurrency-safe?'
+      'What projects has Alaa built?',
+      'What makes Quizey concurrency-safe?',
+      'How is Clinical Guidance Q&A evaluated?'
     ]
   };
 
   var CATALOG = {
-    version: '07B.3',
+    version: '07B.4',
     SOURCES: SOURCES,
     UNRESOLVED_EVIDENCE: UNRESOLVED_EVIDENCE,
     UNSUPPORTED_TOPIC_ALIASES: UNSUPPORTED_TOPIC_ALIASES,

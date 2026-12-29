@@ -149,6 +149,7 @@
   <div class="footer-end"><span>© 2026 Alaa Badawii</span><a href="#home">Back to top ↑</a></div>
 </footer>
 </div>
+<button type="button" class="abu-launcher" id="abu-launcher" data-abu-open aria-haspopup="dialog" aria-controls="abu-dialog" aria-expanded="false"><span class="abu-launcher-mark" aria-hidden="true"></span><span>Ask Abu</span></button>
 <dialog id="quizey" aria-labelledby="quizey-title">
   <form method="dialog"><button class="close" aria-label="Close Quizey">×</button></form>
   <h2 id="quizey-title">Quizey</h2>
@@ -224,20 +225,24 @@
     <div class="abu-head-copy">
       <p class="abu-kicker"><span class="abu-dot" data-abu-dot aria-hidden="true"></span>Grounded Knowledge Companion</p>
       <h2 id="abu-dialog-title">Abu Prompt</h2>
-      <p class="abu-state-msg" id="abu-state-msg" role="status" aria-live="polite" aria-atomic="true">Welcome! Ask about Alaa's projects, architecture decisions, or the PersonalBrandingAgent codebase.</p>
+      <p class="abu-state-msg" id="abu-state-msg" role="status" aria-live="polite" aria-atomic="true">Answers stay grounded in verified portfolio and repository facts.</p>
     </div>
-    <button type="button" class="close" data-abu-close aria-label="Close Abu Prompt">×</button>
+    <div class="abu-head-actions">
+      <button type="button" class="abu-reset" data-abu-reset aria-label="Reset conversation" disabled>Reset</button>
+      <button type="button" class="close" data-abu-close aria-label="Close Abu Prompt">×</button>
+    </div>
   </header>
   <div class="abu-msgs" id="abu-msgs" role="log" aria-live="polite" aria-relevant="additions"></div>
-  <div class="abu-chips" role="group" aria-label="Quick prompts">
-    <button type="button" class="abu-chip" data-abu-ask="How are you (Abu Prompt) architected?">Abu Prompt architecture</button>
+  <div class="abu-chips" id="abu-starter" role="group" aria-label="Suggested starting questions">
+    <button type="button" class="abu-chip" data-abu-ask="What projects has Alaa built?">Projects overview</button>
+    <button type="button" class="abu-chip" data-abu-ask="What technologies does Alaa use?">Tech stack</button>
+    <button type="button" class="abu-chip" data-abu-ask="Where can I view Alaa's résumé?">View résumé</button>
     <button type="button" class="abu-chip" data-abu-ask="How is Clinical Guidance Q&amp;A evaluated?">Clinical Guidance Q&amp;A</button>
-    <button type="button" class="abu-chip" data-abu-ask="What makes Quizey concurrency-safe?">Quizey concurrency</button>
     <button type="button" class="abu-chip" data-abu-ask="How does Resume Assistant work?">Resume Assistant</button>
   </div>
   <form class="abu-form" id="abu-form" autocomplete="off">
     <label class="sr-only" for="abu-input">Ask a question about Alaa's portfolio</label>
-    <input class="abu-input" id="abu-input" type="text" aria-describedby="abu-state-msg" placeholder="Ask about Quizey, Clinical Guidance Q&amp;A, Resume Assistant…">
+    <input class="abu-input" id="abu-input" type="text" aria-describedby="abu-state-msg" placeholder="Ask about projects, skills, résumé, or architecture…">
     <button type="submit" class="abu-send">Ask</button>
   </form>
 </dialog>

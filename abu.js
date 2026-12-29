@@ -1,13 +1,17 @@
 /*
- * Abu Prompt — Subject-Aware Router & Dialog Controller (Mission 07B.2)
+ * Abu Prompt — Subject-Aware Router, Bounded Session Context & Dialog Controller (Mission 07B.4)
  * Vanilla JS. Zero dependencies. Reads authored knowledge from abu-catalog.js.
  *
  * Routing pipeline:
  *   Normalize input
- *   -> Guardrail checks (off-topic coding / out-of-scope world queries)
- *   -> Resolve explicit subject(s)
- *   -> Resolve topic within subject (or evaluate unscoped ambiguity)
- *   -> Return answer, clarification, scoped fallback, or out-of-scope fallback.
+ *   -> Off-topic guardrails (coding requests & general-world queries never inherit context)
+ *   -> Resolve explicit subject(s) (always overrides previous session context)
+ *   -> Resolve bounded in-memory session context (follow-ups & anaphora)
+ *   -> Resolve unscoped topic or request natural clarification / fail closed.
+ *
+ * Privacy & state boundaries:
+ *   - Session context lives strictly in memory and resets on page reload or explicit Reset.
+ *   - Visitor questions are never persisted to storage or transmitted externally.
  */
 (function (root) {
   'use strict';
@@ -18,14 +22,16 @@
 
   if (!CATALOG) return;
 
-  /* ================= NORMALIZATION & GUARDRAILS ================= */
+  /* ================= NORMALIZATION, GUARDRAILS & CONTEXT TERMS ================= */
 
   var STATES = {
-    greeting: 'Welcome! Ask about Alaa\'s projects, architecture decisions, or the PersonalBrandingAgent codebase.',
-    idle: 'Ready — pick a prompt chip or type a question.',
-    thinking: 'Matching your question against verified portfolio facts...',
-    explaining: 'Grounded response matched to verified portfolio facts.',
-    uncertain: 'Out of verified scope — deterministic guardrail active.'
+    greeting: 'Answers stay grounded in verified portfolio and repository facts.',
+    idle: 'Answers stay grounded in verified portfolio and repository facts.',
+    reset: 'Conversation cleared. Pick a topic below or ask a new question.',
+    thinking: 'Checking verified portfolio facts…',
+    explaining: 'Grounded in verified portfolio facts.',
+    clarify: 'Quick clarification — pick a topic below.',
+    uncertain: 'Outside verified scope — try one of the verified topics below.'
   };
 
   var OUT_OF_SCOPE_TERMS = [
@@ -84,11 +90,32 @@
     'explain', 'how does', 'purpose', 'vision', 'feature', 'features', 'work', 'prototype'
   ];
 
+  var CONTEXT_REF_TERMS = [
+    'it', 'its', 'this', 'that', 'this project', 'that project',
+    'this system', 'that system', 'this tool', 'this app',
+    'the project', 'the system', 'the backend', 'the api',
+    'the prototype', 'the workflow', 'same project'
+  ];
+
+  var PERSON_REF_TERMS = ['he', 'his', 'him', 'himself'];
+
+  var FOLLOWUP_CUES = [
+    'what about', 'how about', 'and what', 'and how', 'also',
+    'more about', 'tell me more', 'more details', 'anything else',
+    'what else', 'elaborate', 'go deeper'
+  ];
+
+  var CONTINUATION_FILLERS = {
+    about: 1, also: 1, anything: 1, deeper: 1, detail: 1, details: 1,
+    elaborate: 1, else: 1, go: 1, more: 1, next: 1, project: 1,
+    same: 1, something: 1, system: 1, tool: 1, work: 1, works: 1
+  };
+
   var QUESTION_STOP_WORDS = {
     a: 1, an: 1, and: 1, are: 1, as: 1, at: 1, be: 1, by: 1, can: 1, do: 1,
-    does: 1, for: 1, from: 1, how: 1, i: 1, in: 1, is: 1, it: 1, its: 1,
+    does: 1, for: 1, from: 1, have: 1, how: 1, i: 1, in: 1, is: 1, it: 1, its: 1,
     me: 1, of: 1, on: 1, or: 1, s: 1, tell: 1, that: 1, the: 1, this: 1,
-    to: 1, what: 1, where: 1, which: 1, who: 1, why: 1, with: 1, you: 1, your: 1
+    to: 1, use: 1, what: 1, where: 1, which: 1, who: 1, why: 1, with: 1, you: 1, your: 1
   };
 
   function normalize(s) {
@@ -122,6 +149,7 @@
   }
 
   function subjectById(id) {
+    if (!id) return null;
     for (var i = 0; i < CATALOG.SUBJECTS.length; i++) {
       if (CATALOG.SUBJECTS[i].id === id) return CATALOG.SUBJECTS[i];
     }
@@ -136,6 +164,10 @@
     return null;
   }
 
+  function isAnchorableSubject(subject) {
+    return Boolean(subject && (subject.kind === 'project' || subject.kind === 'system' || subject.kind === 'person'));
+  }
+
   function resolveSources(subject, sourceIds) {
     var cites = [];
     var allowed = subject && subject.allowedSourceScopes ? subject.allowedSourceScopes : [];
@@ -148,7 +180,7 @@
     return cites;
   }
 
-  function makeAnswer(subject, topic) {
+  function makeAnswer(subject, topic, usedContext) {
     return {
       outcome: 'answer',
       subjectId: subject.id,
@@ -157,16 +189,16 @@
       cites: resolveSources(subject, topic.sourceIds),
       suggests: (topic.followUps || subject.followUps || []).slice(),
       uncertain: false,
-      unresolvedFlag: null
+      unresolvedFlag: null,
+      usedContext: Boolean(usedContext)
     };
   }
 
-  function makeScopedFallback(subject, topicKey, info) {
+  function makeScopedFallback(subject, topicKey, info, usedContext) {
     var text = info
-      ? 'Out of verified scope — I don\'t have verified ' + info.label + ' details for ' +
-        subject.name + '. ' + info.detail
-      : 'Out of verified scope — I don\'t have verified facts on that specific detail for ' +
-        subject.name + '. Pick a verified topic below to inspect what is documented.';
+      ? 'I don\'t have verified ' + info.label + ' details for ' + subject.name + '. ' + info.detail
+      : 'I don\'t have verified details on that specific question for ' + subject.name +
+        '. Pick a verified topic below or ask about another part of the project.';
     return {
       outcome: 'scoped-fallback',
       subjectId: subject.id,
@@ -175,36 +207,49 @@
       cites: [],
       suggests: (subject.followUps || CATALOG.DEFAULT_FALLBACK.suggests).slice(),
       uncertain: true,
-      unresolvedFlag: info && info.unresolvedFlag ? info.unresolvedFlag : null
+      unresolvedFlag: info && info.unresolvedFlag ? info.unresolvedFlag : null,
+      usedContext: Boolean(usedContext)
     };
   }
 
-  function makeClarification(subjects, reasonText) {
+  function joinNames(names, conjunction) {
+    if (!names.length) return '';
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return names[0] + ' ' + conjunction + ' ' + names[1];
+    return names.slice(0, -1).join(', ') + ', ' + conjunction + ' ' + names[names.length - 1];
+  }
+
+  function makeClarification(subjects, reasonText, options) {
+    var opts = options || {};
     var names = [];
     var suggests = [];
-    for (var i = 0; i < subjects.length; i++) {
-      names.push(subjects[i].name);
-      if (subjects[i].followUps && subjects[i].followUps.length) {
-        var first = subjects[i].followUps[0];
-        if (suggests.indexOf(first) === -1) suggests.push(first);
+    if (subjects.length === 1 && subjects[0].followUps && subjects[0].followUps.length) {
+      suggests = subjects[0].followUps.slice();
+    } else {
+      for (var i = 0; i < subjects.length; i++) {
+        names.push(subjects[i].name);
+        if (subjects[i].followUps && subjects[i].followUps.length) {
+          var first = subjects[i].followUps[0];
+          if (suggests.indexOf(first) === -1) suggests.push(first);
+        }
       }
     }
-    var joined = names.length === 2
-      ? names[0] + ' and ' + names[1]
-      : names.slice(0, -1).join(', ') + ', and ' + names[names.length - 1];
     var text = reasonText || (
-      'Your question could apply to ' + joined + '. ' +
-      'Pick one subject below so I can give a scoped, verified answer without mixing projects.'
+      'That could apply to ' + joinNames(names, 'or') + '. Which one would you like to look at?'
     );
     return {
       outcome: 'clarify',
-      subjectId: null,
+      subjectId: opts.preserveContext && subjects.length === 1 ? subjects[0].id : null,
       topicId: null,
       text: text,
       cites: [],
-      suggests: suggests.length ? suggests : CATALOG.DEFAULT_FALLBACK.suggests.slice(),
+      suggests: opts.suggests
+        ? opts.suggests.slice()
+        : (suggests.length ? suggests : CATALOG.DEFAULT_FALLBACK.suggests.slice()),
       uncertain: true,
-      unresolvedFlag: null
+      unresolvedFlag: null,
+      preserveContext: Boolean(opts.preserveContext),
+      usedContext: Boolean(opts.usedContext)
     };
   }
 
@@ -217,7 +262,8 @@
       cites: [],
       suggests: CATALOG.DEFAULT_FALLBACK.suggests.slice(),
       uncertain: true,
-      unresolvedFlag: unresolvedFlag || null
+      unresolvedFlag: unresolvedFlag || null,
+      usedContext: false
     };
   }
 
@@ -262,6 +308,23 @@
     return { score: score, specificHits: specificHits };
   }
 
+  function findBestSpecificTopic(subject, padded) {
+    var bestTopic = null;
+    var bestScore = 0;
+    var bestSpecific = 0;
+    for (var i = 0; i < subject.topics.length; i++) {
+      var topic = subject.topics[i];
+      var result = scoreTopic(padded, topic, false);
+      if (result.score > bestScore ||
+        (result.score === bestScore && result.specificHits > bestSpecific)) {
+        bestTopic = topic;
+        bestScore = result.score;
+        bestSpecific = result.specificHits;
+      }
+    }
+    return bestTopic && bestScore > 0 ? bestTopic : null;
+  }
+
   function findUnsupportedTopicForSubject(subject, padded) {
     if (!subject || !subject.unsupportedTopics) return null;
     var keys = Object.keys(subject.unsupportedTopics);
@@ -293,29 +356,40 @@
     return content.length > 0;
   }
 
-  function resolveTopicInSubject(subject, padded) {
+  function hasResidualFollowUpTokens(padded) {
+    var tokens = padded.trim() ? padded.trim().split(/\s+/) : [];
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      if (tok.length <= 1) continue;
+      if (QUESTION_STOP_WORDS[tok] || CONTINUATION_FILLERS[tok]) continue;
+      if (OVERVIEW_PHRASES.indexOf(tok) !== -1) continue;
+      return true;
+    }
+    return false;
+  }
+
+  function isVagueContinuation(padded) {
+    if (hasResidualFollowUpTokens(padded)) return false;
+    var trimmed = padded.trim();
+    return hasAny(padded, FOLLOWUP_CUES) ||
+      hasAny(padded, CONTEXT_REF_TERMS) ||
+      trimmed === 'more' ||
+      trimmed === 'more details' ||
+      trimmed === 'anything else' ||
+      trimmed === 'what else';
+  }
+
+  function resolveTopicInSubject(subject, padded, usedContext) {
     // 1. Unsupported or unresolved topics always fail closed with a scoped fallback.
     var unsupported = findUnsupportedTopicForSubject(subject, padded);
     if (unsupported) {
-      return makeScopedFallback(subject, unsupported.key, unsupported.info);
+      return makeScopedFallback(subject, unsupported.key, unsupported.info, usedContext);
     }
 
     // 2. Score specific topic matches inside this subject first.
-    var bestTopic = null;
-    var bestScore = 0;
-    var bestSpecific = 0;
-    for (var i = 0; i < subject.topics.length; i++) {
-      var topic = subject.topics[i];
-      var result = scoreTopic(padded, topic, false);
-      if (result.score > bestScore ||
-        (result.score === bestScore && result.specificHits > bestSpecific)) {
-        bestTopic = topic;
-        bestScore = result.score;
-        bestSpecific = result.specificHits;
-      }
-    }
-    if (bestTopic && bestScore > 0) {
-      return makeAnswer(subject, bestTopic);
+    var bestTopic = findBestSpecificTopic(subject, padded);
+    if (bestTopic) {
+      return makeAnswer(subject, bestTopic, usedContext);
     }
 
     // 3. Check overview / general description phrasing or bare subject mention.
@@ -323,12 +397,12 @@
     if (defaultTopic) {
       var overviewMatch = hasAny(padded, OVERVIEW_PHRASES);
       if (overviewMatch || !hasResidualUnknownContent(subject, padded)) {
-        return makeAnswer(subject, defaultTopic);
+        return makeAnswer(subject, defaultTopic, usedContext);
       }
     }
 
     // 4. Question named the subject with an unrecognized/unverified topic -> fail closed.
-    return makeScopedFallback(subject, null, null);
+    return makeScopedFallback(subject, null, null, usedContext);
   }
 
   function evaluateBroadAmbiguousTerm(padded) {
@@ -348,6 +422,49 @@
       if (subj) subjects.push(subj);
     }
     return subjects.length >= 2 ? makeClarification(subjects) : null;
+  }
+
+  function resolveContextualFollowUp(ctxSubject, padded, context) {
+    var hasAnaphora = hasAny(padded, CONTEXT_REF_TERMS);
+    var hasFollowUpCue = hasAny(padded, FOLLOWUP_CUES);
+
+    // 1. Unsupported topic on the active subject (e.g. "How is it deployed?", "Does it use Docker?", "What is its Precision@1?").
+    var unsupported = findUnsupportedTopicForSubject(ctxSubject, padded);
+    if (unsupported &&
+      (hasAnaphora || hasFollowUpCue || unsupported.key === 'deployment' || unsupported.key === 'commercial')) {
+      return makeScopedFallback(ctxSubject, unsupported.key, unsupported.info, true);
+    }
+
+    // 2. Specific topic inside the active subject (e.g. "What about testing?", "How does it handle retries?").
+    var bestTopic = findBestSpecificTopic(ctxSubject, padded);
+    if (bestTopic) {
+      return makeAnswer(ctxSubject, bestTopic, true);
+    }
+
+    // 3. Explicit anaphora or vague continuation ("How does it work?", "Tell me more", "Does it support GraphQL?").
+    if (hasAnaphora || isVagueContinuation(padded)) {
+      var defaultTopic = topicById(ctxSubject, ctxSubject.defaultTopic);
+      if (defaultTopic && hasAny(padded, OVERVIEW_PHRASES) && !hasResidualFollowUpTokens(padded)) {
+        if (!context || context.topicId !== defaultTopic.id) {
+          return makeAnswer(ctxSubject, defaultTopic, true);
+        }
+        return makeClarification(
+          [ctxSubject],
+          'What part of ' + ctxSubject.name + ' would you like to explore next? Pick a topic below or ask a specific question.',
+          { preserveContext: true, usedContext: true }
+        );
+      }
+      if (isVagueContinuation(padded)) {
+        return makeClarification(
+          [ctxSubject],
+          'What part of ' + ctxSubject.name + ' would you like to explore next? Pick a topic below or ask a specific question.',
+          { preserveContext: true, usedContext: true }
+        );
+      }
+      return makeScopedFallback(ctxSubject, null, null, true);
+    }
+
+    return null;
   }
 
   function resolveUnscopedQuestion(padded) {
@@ -387,6 +504,21 @@
     }
 
     if (!candidates.length) {
+      // Dangling contextual reference with no prior subject -> ask which project/topic they mean.
+      if (isVagueContinuation(padded) || (hasAny(padded, CONTEXT_REF_TERMS) && hasAny(padded, OVERVIEW_PHRASES))) {
+        return makeClarification(
+          [],
+          'Which project or topic would you like to ask about? Pick one below or name it in your question.',
+          {
+            suggests: [
+              'What projects has Alaa built?',
+              'What makes Quizey concurrency-safe?',
+              'How is Clinical Guidance Q&A evaluated?',
+              'How does Resume Assistant work?'
+            ]
+          }
+        );
+      }
       return makeOutOfScope(null);
     }
 
@@ -395,12 +527,12 @@
     });
 
     if (candidates.length === 1) {
-      return makeAnswer(candidates[0].subject, candidates[0].topic);
+      return makeAnswer(candidates[0].subject, candidates[0].topic, false);
     }
 
     // Require a clear margin over the runner-up; otherwise request clarification.
     if (candidates[0].score >= candidates[1].score * 1.5 && candidates[0].score >= 8) {
-      return makeAnswer(candidates[0].subject, candidates[0].topic);
+      return makeAnswer(candidates[0].subject, candidates[0].topic, false);
     }
 
     var ambiguousSubjects = [];
@@ -411,12 +543,17 @@
     return makeClarification(ambiguousSubjects);
   }
 
-  function routeQuestion(question) {
+  function routeQuestion(question, context) {
     var padded = normalize(question);
     if (!padded.trim()) return makeOutOfScope(null);
 
     var explicit = detectExplicitSubjects(padded);
     if (asksForOffTopicCoding(padded, explicit)) {
+      return makeOutOfScope(null);
+    }
+
+    // General-world off-topic questions never inherit prior conversational context.
+    if (!explicit.length && hasAny(padded, OUT_OF_SCOPE_TERMS)) {
       return makeOutOfScope(null);
     }
 
@@ -435,60 +572,126 @@
 
       // Multiple explicit projects -> clarify (no authored side-by-side comparison exists).
       if (projects.length > 1) {
+        var projNames = projects.map(function (p) { return p.name; });
         return makeClarification(
           projects,
-          'Your question mentions ' + projects.map(function (p) { return p.name; }).join(' and ') +
-            '. I don\'t have an authored side-by-side comparison yet — pick one project below to inspect its verified facts.'
+          'You mentioned ' + joinNames(projNames, 'and') +
+            '. I can give a clearer, verified answer one project at a time — pick one below to start.'
         );
       }
 
-      // Project + Abu Prompt system both explicitly named -> clarify unless addressed as a simple greeting.
+      // Project + Abu Prompt system both explicitly named -> clarify.
       if (projects.length === 1 && systems.length === 1) {
         return makeClarification(
           [projects[0], systems[0]],
-          'Your question mentions both ' + projects[0].name + ' and ' + systems[0].name +
-            '. Pick one subject below so I can answer within its verified scope.'
+          'You mentioned both ' + projects[0].name + ' and ' + systems[0].name +
+            '. Which one would you like to explore first?'
         );
       }
 
-      // Single explicit project always constrains answer selection.
+      // Single explicit project always constrains answer selection and overrides context.
       if (projects.length === 1) {
-        return resolveTopicInSubject(projects[0], padded);
+        return resolveTopicInSubject(projects[0], padded, false);
       }
 
       // Single explicit system (Abu Prompt / PersonalBrandingAgent).
       if (systems.length === 1) {
-        return resolveTopicInSubject(systems[0], padded);
+        return resolveTopicInSubject(systems[0], padded, false);
       }
 
       // Portfolio + Alaa together (e.g., "What projects has Alaa built?").
       if (portfolio.length === 1 && people.length === 1) {
-        var alaaSpecific = resolveTopicInSubject(people[0], padded);
+        var alaaSpecific = resolveTopicInSubject(people[0], padded, false);
         if (alaaSpecific.outcome === 'answer' && alaaSpecific.topicId !== 'about') {
           return alaaSpecific;
         }
-        return resolveTopicInSubject(portfolio[0], padded);
+        return resolveTopicInSubject(portfolio[0], padded, false);
       }
 
       if (portfolio.length === 1) {
-        return resolveTopicInSubject(portfolio[0], padded);
+        return resolveTopicInSubject(portfolio[0], padded, false);
       }
 
       if (people.length === 1) {
-        return resolveTopicInSubject(people[0], padded);
+        return resolveTopicInSubject(people[0], padded, false);
       }
     }
 
+    // Person pronouns ("he", "his", "him") naturally refer to Alaa Badawii.
+    if (hasAny(padded, PERSON_REF_TERMS)) {
+      var alaaSubject = subjectById('alaa');
+      if (alaaSubject) {
+        return resolveTopicInSubject(alaaSubject, padded, Boolean(context && context.subjectId === 'alaa'));
+      }
+    }
+
+    // Bounded session context: resolve follow-ups against the last concrete subject.
+    var ctxSubject = context && context.subjectId ? subjectById(context.subjectId) : null;
+    if (isAnchorableSubject(ctxSubject)) {
+      var contextual = resolveContextualFollowUp(ctxSubject, padded, context);
+      if (contextual) return contextual;
+    }
+
     return resolveUnscopedQuestion(padded);
+  }
+
+  /* ================= IN-MEMORY SESSION CONTEXT ================= */
+
+  var sessionContext = {
+    subjectId: null,
+    topicId: null
+  };
+
+  function getContext() {
+    return {
+      subjectId: sessionContext.subjectId,
+      topicId: sessionContext.topicId
+    };
+  }
+
+  function resetContext() {
+    sessionContext.subjectId = null;
+    sessionContext.topicId = null;
+  }
+
+  function updateSessionContext(res) {
+    if (!res) return;
+    if (res.outcome === 'answer') {
+      if (res.topicId === 'greeting') return;
+      var subj = subjectById(res.subjectId);
+      if (isAnchorableSubject(subj)) {
+        sessionContext.subjectId = subj.id;
+        sessionContext.topicId = res.topicId;
+      } else {
+        resetContext();
+      }
+      return;
+    }
+    if (res.outcome === 'scoped-fallback' && res.subjectId) {
+      var fallbackSubj = subjectById(res.subjectId);
+      if (isAnchorableSubject(fallbackSubj)) {
+        sessionContext.subjectId = fallbackSubj.id;
+        sessionContext.topicId = null;
+      }
+      return;
+    }
+    if (res.outcome === 'clarify') {
+      if (!res.preserveContext) resetContext();
+      return;
+    }
+    if (res.outcome === 'out-of-scope') {
+      resetContext();
+    }
   }
 
   var PUBLIC_API = {
     catalog: CATALOG,
     normalize: normalize,
     routeQuestion: routeQuestion,
-    answerFor: function (question) {
-      var res = routeQuestion(question);
-      return res.outcome === 'answer' ? res : res;
+    getContext: getContext,
+    resetContext: resetContext,
+    answerFor: function (question, context) {
+      return routeQuestion(question, context);
     }
   };
 
@@ -505,24 +708,56 @@
   var dialog = document.getElementById('abu-dialog');
   if (!dialog) return;
 
+  var launcher = document.getElementById('abu-launcher');
   var stateMsg = document.getElementById('abu-state-msg');
   var dot = dialog.querySelector('[data-abu-dot]');
   var msgs = document.getElementById('abu-msgs');
+  var starter = document.getElementById('abu-starter');
+  var resetBtn = dialog.querySelector('[data-abu-reset]');
   var form = document.getElementById('abu-form');
   var input = document.getElementById('abu-input');
 
-  var GREETING_HOLD_MS = 2200;
-
-  var state = 'greeting';
-  var greetTimer = null;
+  var state = 'idle';
   var lastOpener = null;
   var pending = false;
 
-  function setState(name) {
+  function setState(name, customText) {
     state = name;
-    if (stateMsg) stateMsg.textContent = STATES[name];
-    if (dot) dot.setAttribute('data-state', name);
+    if (stateMsg) stateMsg.textContent = customText || STATES[name] || STATES.idle;
+    if (dot) dot.setAttribute('data-state', name === 'clarify' ? 'uncertain' : name);
     dialog.setAttribute('aria-busy', name === 'thinking' ? 'true' : 'false');
+  }
+
+  function syncConversationChrome() {
+    var hasMessages = Boolean(msgs && msgs.children.length > 0);
+    if (starter) starter.hidden = hasMessages;
+    if (resetBtn) resetBtn.disabled = !hasMessages;
+  }
+
+  function hideStaleSuggestions() {
+    if (!msgs) return;
+    var groups = msgs.querySelectorAll('.abu-suggests');
+    for (var i = 0; i < groups.length; i++) {
+      groups[i].hidden = true;
+    }
+  }
+
+  function buildSuggestionGroup(suggests, ariaLabel) {
+    if (!suggests || !suggests.length) return null;
+    var group = document.createElement('div');
+    group.className = 'abu-suggests';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', ariaLabel);
+    var limit = Math.min(3, suggests.length);
+    for (var i = 0; i < limit; i++) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'abu-chip';
+      chip.setAttribute('data-abu-ask', suggests[i]);
+      chip.textContent = suggests[i];
+      group.appendChild(chip);
+    }
+    return group;
   }
 
   function scrollToMessageStart(msgEl) {
@@ -542,6 +777,7 @@
       wrap.appendChild(contentNodes[i]);
     }
     msgs.appendChild(wrap);
+    syncConversationChrome();
     if (alignStart) {
       scrollToMessageStart(wrap);
     } else {
@@ -554,34 +790,38 @@
     var suggests = (res && res.suggests && res.suggests.length)
       ? res.suggests
       : CATALOG.DEFAULT_FALLBACK.suggests;
-    setState('uncertain');
+    var isClarify = Boolean(res && res.outcome === 'clarify');
+    setState(isClarify ? 'clarify' : 'uncertain');
 
     var boundary = document.createElement('div');
     boundary.className = 'abu-boundary';
     boundary.textContent = (res && res.text) ? res.text : CATALOG.DEFAULT_FALLBACK.text;
 
-    var group = document.createElement('div');
-    group.className = 'abu-suggests';
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'Verified questions Abu Prompt can answer');
-    for (var i = 0; i < suggests.length; i++) {
-      var chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'abu-chip';
-      chip.setAttribute('data-abu-ask', suggests[i]);
-      chip.textContent = suggests[i];
-      group.appendChild(chip);
-    }
-    appendMsgNode('bot uncertain', [boundary, group], true);
+    var nodes = [boundary];
+    var group = buildSuggestionGroup(
+      suggests,
+      isClarify ? 'Clarification options' : 'Verified questions Abu Prompt can answer'
+    );
+    if (group) nodes.push(group);
+    appendMsgNode('bot uncertain', nodes, true);
   }
 
   function deliver(question) {
-    var res = routeQuestion(question);
+    var res = routeQuestion(question, getContext());
+    updateSessionContext(res);
+    hideStaleSuggestions();
+
     if (!res || res.outcome !== 'answer') {
       renderBoundary(res);
       return;
     }
-    setState('explaining');
+
+    var activeSubject = sessionContext.subjectId ? subjectById(sessionContext.subjectId) : null;
+    if (activeSubject) {
+      setState('explaining', 'Topic: ' + activeSubject.name + ' — ask a follow-up or switch subjects anytime.');
+    } else {
+      setState('explaining');
+    }
 
     var para = document.createElement('p');
     para.textContent = res.text;
@@ -616,6 +856,10 @@
       }
       nodes.push(cites);
     }
+
+    var followUps = buildSuggestionGroup(res.suggests, 'Suggested follow-up questions');
+    if (followUps) nodes.push(followUps);
+
     appendMsgNode('bot', nodes, true);
   }
 
@@ -624,7 +868,6 @@
     if (!text || pending) return;
     pending = true;
     try {
-      clearTimeout(greetTimer);
       if (input) input.value = '';
       var userText = document.createTextNode(text);
       appendMsgNode('user', [userText], false);
@@ -635,6 +878,24 @@
     }
   }
 
+  function resetConversation() {
+    resetContext();
+    if (msgs) {
+      msgs.textContent = '';
+      msgs.scrollTop = 0;
+    }
+    syncConversationChrome();
+    setState('reset');
+    if (input) {
+      input.value = '';
+      input.focus({ preventScroll: true });
+    }
+  }
+
+  function syncLauncherExpanded(expanded) {
+    if (launcher) launcher.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+
   function openDialog(opener) {
     lastOpener = opener || null;
     if (window.__portfolioModal) {
@@ -642,25 +903,25 @@
     } else if (!dialog.open && typeof dialog.showModal === 'function') {
       dialog.showModal();
     }
-    clearTimeout(greetTimer);
+    syncLauncherExpanded(true);
+    syncConversationChrome();
     if (pending) {
       setState('thinking');
       return;
     }
-    setState('greeting');
+    if (!msgs || !msgs.children.length) {
+      setState('greeting');
+    }
     if (input) input.focus({ preventScroll: true });
-    greetTimer = setTimeout(function () {
-      if (state === 'greeting') setState('idle');
-    }, GREETING_HOLD_MS);
   }
 
   function closeDialog(restoreFocus, onClosed) {
     if (restoreFocus === undefined) restoreFocus = true;
-    clearTimeout(greetTimer);
     if (window.__portfolioModal) {
       window.__portfolioModal.close(dialog, !restoreFocus, onClosed);
     } else if (dialog.open) {
       dialog.close();
+      syncLauncherExpanded(false);
       if (restoreFocus && lastOpener && typeof lastOpener.focus === 'function') {
         lastOpener.focus({ preventScroll: true });
       }
@@ -669,14 +930,20 @@
     lastOpener = null;
   }
 
-  dialog.addEventListener('cancel', function () {
-    clearTimeout(greetTimer);
+  dialog.addEventListener('close', function () {
+    syncLauncherExpanded(false);
+    lastOpener = null;
   });
 
   document.addEventListener('click', function (e) {
     var openBtn = e.target.closest('[data-abu-open]');
     if (openBtn) {
       openDialog(openBtn);
+      return;
+    }
+    var resetTrigger = e.target.closest('[data-abu-reset]');
+    if (resetTrigger) {
+      resetConversation();
       return;
     }
     var askBtn = e.target.closest('[data-abu-ask]');
@@ -738,8 +1005,9 @@
   if (input) {
     input.addEventListener('input', function () {
       if (pending) return;
-      clearTimeout(greetTimer);
-      if (state !== 'idle') setState('idle');
+      if (state === 'reset') setState('idle');
     });
   }
+
+  syncConversationChrome();
 })(typeof window !== 'undefined' ? window : globalThis);

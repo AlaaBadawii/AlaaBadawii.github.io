@@ -10,7 +10,7 @@ def test_project_scope(chat):
     assert answer.strip()
     assert "Clinical Guidance" not in answer
     assert "Quizey" in answer
-    assert "Out of verified scope" in answer
+    assert "don't have verified" in answer
     expect(chat.locator(".abu-cite")).to_have_count(0)
 
 
@@ -23,7 +23,7 @@ def test_followup_focus(chat, page):
 
 @pytest.mark.parametrize("page", [(375, 812)], indirect=True)
 def test_answer_start(chat):
-    chat.get_by_role("button", name="Abu Prompt architecture").click()
+    submit(chat, "How are you (Abu Prompt) architected?")
     answer = chat.locator(".bot")
     expect(answer).to_be_visible()
     log_el = chat.get_by_role("log")

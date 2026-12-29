@@ -22,7 +22,7 @@ def test_project_answers(chat, question, evidence):
 
 def test_unknown_and_suggestions(chat):
     submit(chat, "What is the weather?")
-    expect(chat.get_by_role("log")).to_contain_text("Out of verified scope")
+    expect(chat.get_by_role("log")).to_contain_text("outside what I can verify")
     chat.get_by_role("log").get_by_role("button", name="Quizey").click()
     expect(chat.get_by_role("log")).to_contain_text("idempotency")
 
@@ -80,7 +80,7 @@ def test_scoped_unknown_prevents_cross_project_bleed(chat, question, project_lab
     submit(chat, question)
     bot = chat.locator(".bot")
     text = bot.inner_text()
-    assert "Out of verified scope" in text
+    assert "don't have verified" in text
     assert project_label in text
     assert "Clinical Guidance" not in text
     expect(bot.locator(".abu-cite")).to_have_count(0)
@@ -90,9 +90,9 @@ def test_clinical_deployment_flagged_as_unresolved(chat):
     submit(chat, "How is Clinical Guidance Q&A deployed?")
     bot = chat.locator(".bot")
     text = bot.inner_text()
-    assert "Out of verified scope" in text
+    assert "don't have verified" in text
     assert "Clinical Guidance Q&A" in text
-    assert "unresolved evidence" in text
+    assert "No live public URL" in text
     expect(bot.locator(".abu-cite")).to_have_count(0)
 
 
@@ -116,8 +116,8 @@ def test_immediate_delivery_keyboard_followup_and_no_focus_steal(chat, page):
     expect(chat.locator(".bot")).to_have_count(2)
     expect(box).to_be_focused()
 
-    # Clicking a quick-prompt chip does not steal focus back to the textbox.
-    chip = chat.get_by_role("button", name="Clinical Guidance Q&A")
+    # Clicking an inline follow-up chip does not steal focus back to the textbox.
+    chip = chat.get_by_role("log").get_by_role("button", name="How does Resume Assistant verify claims?")
     chip.click()
     expect(chat.locator(".bot")).to_have_count(3)
     expect(box).not_to_be_focused()
@@ -130,7 +130,7 @@ def test_append_only_preserves_existing_nodes(chat, page):
         window.__firstBot = document.querySelector('#abu-msgs .bot');
         window.__firstCite = document.querySelector('#abu-msgs .abu-cite');
     }""")
-    chat.get_by_role("button", name="Resume Assistant").click()
+    chat.get_by_role("log").get_by_role("button", name="What makes Quizey concurrency-safe?").click()
     expect(chat.locator(".bot")).to_have_count(2)
     preserved = page.evaluate("""() => ({
         user: document.querySelectorAll('#abu-msgs .user')[0] === window.__firstUser,
@@ -140,9 +140,9 @@ def test_append_only_preserves_existing_nodes(chat, page):
     assert preserved == {"user": True, "bot": True, "cite": True}
 
 
-@pytest.mark.parametrize("page", [(667, 375), (375, 812)], indirect=True)
+@pytest.mark.parametrize("page", [(667, 375), (375, 812), (320, 568)], indirect=True)
 def test_long_answer_scroll_and_composer_on_short_viewports(chat):
-    chat.get_by_role("button", name="Abu Prompt architecture").click()
+    submit(chat, "How are you (Abu Prompt) architected?")
     answer = chat.locator(".bot")
     expect(answer).to_be_visible()
     log_el = chat.get_by_role("log")
@@ -152,6 +152,7 @@ def test_long_answer_scroll_and_composer_on_short_viewports(chat):
     assert top < log["y"] + log["height"]
     expect(chat.get_by_role("textbox")).to_be_in_viewport()
     expect(chat.get_by_role("button", name="Ask", exact=True)).to_be_in_viewport()
+    expect(chat.get_by_role("button", name="Reset conversation")).to_be_in_viewport()
     log_el.evaluate("e => { e.scrollTop = e.scrollHeight; }")
     expect(chat.locator(".abu-cite").last).to_be_in_viewport()
 
@@ -197,3 +198,218 @@ def test_external_repository_citations_render_safely(chat):
     rel = set((repo_link.get_attribute("rel") or "").split())
     assert {"noopener", "noreferrer"} <= rel
     assert repo_link.get_attribute("data-abu-cite") is None
+
+
+def test_starter_chips_lead_recruiter_friendly_and_collapse_during_chat(chat):
+    starter = chat.locator("#abu-starter")
+    expect(starter).to_be_visible()
+    labels = starter.locator(".abu-chip").all_inner_texts()
+    assert labels[:3] == ["Projects overview", "Tech stack", "View résumé"]
+    expect(chat.get_by_role("button", name="Reset conversation")).to_be_disabled()
+
+    # Starter chip tray collapses once conversation begins, keeping follow-ups inline on latest turn only.
+    starter.get_by_role("button", name="Projects overview").click()
+    expect(starter).to_be_hidden()
+    expect(chat.get_by_role("button", name="Reset conversation")).to_be_enabled()
+    expect(chat.locator("#abu-msgs .abu-suggests:visible")).to_have_count(1)
+
+    chat.locator("#abu-msgs .abu-suggests:visible button").first.click()
+    expect(chat.locator(".bot")).to_have_count(2)
+    expect(chat.locator("#abu-msgs .abu-suggests:visible")).to_have_count(1)
+
+
+def test_session_context_followups_subject_switching_and_reset(chat, page):
+    box = chat.get_by_role("textbox")
+
+    # 1. Start on Quizey and verify contextual follow-up without repeating subject name.
+    submit(chat, "What is Quizey?")
+    expect(chat.locator("#abu-state-msg")).to_contain_text("Quizey")
+    box.fill("What about testing?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(2)
+    expect(chat.locator(".bot").nth(1)).to_contain_text("1,116")
+
+    # 2. Explicit subject switch overrides Quizey context.
+    box.fill("How is Clinical Guidance Q&A evaluated?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(3)
+    expect(chat.locator("#abu-state-msg")).to_contain_text("Clinical Guidance Q&A")
+
+    # 3. Contextual follow-up now resolves against Clinical Guidance Q&A.
+    box.fill("What about citations?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(4)
+    expect(chat.locator(".bot").nth(3)).to_contain_text("109/121 judged citations")
+
+    # 4. Off-topic question does NOT inherit Clinical Guidance Q&A context.
+    box.fill("What is the weather?")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(5)
+    off_topic = chat.locator(".bot").nth(4).inner_text()
+    assert "outside what I can verify" in off_topic
+    assert "Clinical Guidance" not in off_topic.split("\n")[0]
+
+    # 5. Reset clears transcript, clears context, restores starter chips, and focuses input.
+    chat.get_by_role("button", name="Reset conversation").click()
+    expect(chat.locator(".bot")).to_have_count(0)
+    expect(chat.locator(".user")).to_have_count(0)
+    expect(chat.locator("#abu-starter")).to_be_visible()
+    expect(chat.get_by_role("button", name="Reset conversation")).to_be_disabled()
+    expect(box).to_be_focused()
+    assert page.evaluate("() => window.__abuPrompt.getContext()") == {"subjectId": None, "topicId": None}
+
+    # 6. Ambiguous term after reset requests clarification rather than reusing old Quizey context.
+    box.fill("testing")
+    box.press("Enter")
+    expect(chat.locator(".bot")).to_have_count(1)
+    expect(chat.locator(".bot").first).to_contain_text("Quizey")
+    expect(chat.locator(".bot").first).to_contain_text("Resume Assistant")
+
+
+def test_reload_clears_conversation_and_no_browser_storage_persistence(chat, page):
+    submit(chat, "What is Quizey?")
+    assert page.evaluate("() => window.__abuPrompt.getContext().subjectId") == "quizey"
+    storage = page.evaluate("() => ({ local: localStorage.length, session: sessionStorage.length })")
+    assert storage == {"local": 0, "session": 0}
+
+    page.reload()
+    page.get_by_role("button", name="Ask Abu Prompt").click()
+    reloaded_chat = page.get_by_role("dialog", name="Abu Prompt")
+    expect(reloaded_chat.locator(".bot")).to_have_count(0)
+    expect(reloaded_chat.locator("#abu-starter")).to_be_visible()
+    assert page.evaluate("() => window.__abuPrompt.getContext()") == {"subjectId": None, "topicId": None}
+
+
+def test_floating_and_contact_launchers_share_dialog_and_state(page):
+    floating = page.locator("#abu-launcher")
+    contact_launcher = page.locator("#contact [data-abu-open]")
+    dialog = page.get_by_role("dialog", name="Abu Prompt")
+
+    expect(floating).to_be_visible()
+    expect(floating).to_have_attribute("aria-haspopup", "dialog")
+    expect(floating).to_have_attribute("aria-controls", "abu-dialog")
+    expect(floating).to_have_attribute("aria-expanded", "false")
+
+    # Open via floating launcher, start a conversation, then dismiss with Escape.
+    floating.click()
+    expect(dialog).to_be_visible()
+    expect(floating).to_have_attribute("aria-expanded", "true")
+    expect(dialog.get_by_role("textbox")).to_be_focused()
+    submit(dialog, "What is Quizey?")
+    expect(dialog.locator(".bot")).to_contain_text("idempotency")
+
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(floating).to_have_attribute("aria-expanded", "false")
+    expect(floating).to_be_focused()
+
+    # Open via Contact launcher -> same dialog & conversation context remain intact.
+    contact_launcher.click()
+    expect(dialog).to_be_visible()
+    expect(dialog.locator(".bot")).to_have_count(1)
+    box = dialog.get_by_role("textbox")
+    box.fill("What about testing?")
+    box.press("Enter")
+    expect(dialog.locator(".bot")).to_have_count(2)
+    expect(dialog.locator(".bot").nth(1)).to_contain_text("1,116")
+
+    # Dismiss via X -> focus returns to Contact launcher (the active opener).
+    dialog.get_by_role("button", name="Close Abu Prompt").click()
+    expect(dialog).to_have_count(0)
+    expect(contact_launcher).to_be_focused()
+
+
+@pytest.mark.parametrize("motion", ["reduce", "no-preference"])
+def test_floating_launcher_dismissal_keyboard_and_handoff(page, motion):
+    page.emulate_media(reduced_motion=motion)
+    page.evaluate("window.scrollTo(0, 600)")
+    pos = page.evaluate("scrollY")
+    floating = page.locator("#abu-launcher")
+    dialog = page.get_by_role("dialog", name="Abu Prompt")
+    root = page.locator("html")
+
+    # Keyboard open + dismissal via X, Escape, and outside backdrop click.
+    for method in ["X", "Escape", "outside"]:
+        floating.focus()
+        page.keyboard.press("Enter")
+        expect(dialog).to_be_visible()
+        expect(dialog).to_have_css("opacity", "1")
+        expect(dialog.get_by_role("textbox")).to_be_focused()
+        expect(root).to_have_css("overflow", "hidden")
+        expect(page.locator("body")).to_have_css("position", "fixed")
+        if method == "X":
+            dialog.get_by_role("button", name="Close Abu Prompt").click()
+        elif method == "Escape":
+            page.keyboard.press("Escape")
+        else:
+            page.mouse.click(5, 5)
+        expect(dialog).to_have_count(0)
+        expect(floating).to_be_focused()
+        expect(root).not_to_have_css("overflow", "hidden")
+        expect(page.locator("body")).not_to_have_css("position", "fixed")
+        page.wait_for_function("y => Math.abs(scrollY - y) <= 1", arg=pos)
+
+    # Dialog handoff from floating launcher restores focus to floating launcher.
+    floating.click()
+    dialog.get_by_role("button", name="Resume Assistant").click()
+    dialog.get_by_role("button", name="Read case study").click()
+    expect(dialog).to_have_count(0)
+    case = page.get_by_role("dialog", name="Resume Assistant")
+    expect(case).to_be_visible()
+    case.get_by_role("button", name="Close").click()
+    expect(floating).to_be_focused()
+
+
+def test_floating_launcher_browser_history_behavior(page, site):
+    page.get_by_role("link", name="Work", exact=True).click()
+    expect(page).to_have_url(site + "#projects")
+    length = page.evaluate("history.length")
+
+    floating = page.locator("#abu-launcher")
+    floating.click()
+    dialog = page.get_by_role("dialog", name="Abu Prompt")
+    expect(dialog).to_be_visible()
+    assert page.evaluate("history.length") == length
+
+    page.go_back()
+    expect(page).to_have_url(site)
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    expect(page.locator("html")).not_to_have_css("overflow", "hidden")
+    expect(floating).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#home")).to_be_focused()
+
+    page.go_forward()
+    expect(page).to_have_url(site + "#projects")
+    expect(page.locator("dialog[open]")).to_have_count(0)
+
+
+@pytest.mark.parametrize("page", [(320, 568), (375, 812), (768, 1024), (1366, 768), (1920, 1080)], indirect=True)
+def test_floating_launcher_responsive_and_no_footer_overlap(page):
+    floating = page.locator("#abu-launcher")
+    expect(floating).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    box = floating.bounding_box()
+    vp = page.viewport_size
+    assert box["height"] >= 44
+    assert box["x"] >= 0 and box["x"] + box["width"] <= vp["width"]
+    assert box["y"] >= 0 and box["y"] + box["height"] <= vp["height"]
+    assert floating.evaluate("""e => {
+        const r = e.getBoundingClientRect();
+        return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }""")
+
+    # Scroll to page bottom and verify zero overlap with footer links and Contact launcher.
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    lbox = floating.bounding_box()
+    for selector in [".footer-end", ".footer-end a", "#contact [data-abu-open]"]:
+        target = page.locator(selector)
+        expect(target).to_be_visible()
+        tbox = target.bounding_box()
+        overlaps = not (
+            lbox["x"] + lbox["width"] <= tbox["x"]
+            or tbox["x"] + tbox["width"] <= lbox["x"]
+            or lbox["y"] + lbox["height"] <= tbox["y"]
+            or tbox["y"] + tbox["height"] <= lbox["y"]
+        )
+        assert not overlaps, f"Floating launcher overlaps {selector} at {vp}: launcher={lbox}, target={tbox}"
