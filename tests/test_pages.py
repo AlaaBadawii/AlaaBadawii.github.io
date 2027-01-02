@@ -404,3 +404,111 @@ def test_desktop_contact_layout_unchanged(page):
     }""")
     assert metrics["threeColumns"]
     assert metrics["borderLeft"] >= 1
+
+
+@pytest.mark.parametrize("page", [(320, 568), (375, 812), (768, 1024), (1366, 768)], indirect=True)
+def test_hero_removed_illustrations_absent_and_preserved_art_loaded(page):
+    expect(page.locator(".sigma")).to_have_count(0)
+    expect(page.locator(".cassette")).to_have_count(0)
+    expect(page.locator('img[src*="sigma-eye-pear"]')).to_have_count(0)
+    expect(page.locator('img[src*="orange-cassette"]')).to_have_count(0)
+
+    for selector in [".hero .corner", ".hero .moon", ".hero .waves", ".hero .insect", ".hero .rose", ".hero .portrait"]:
+        img = page.locator(selector)
+        expect(img).to_have_count(1)
+        expect(img).to_be_visible()
+        assert img.evaluate("e => e.complete && e.naturalWidth > 0")
+
+
+@pytest.mark.parametrize(
+    "page",
+    [(320, 568), (375, 667), (375, 812), (390, 844), (430, 932), (667, 375), (768, 1024), (820, 1024)],
+    indirect=True,
+)
+def test_mobile_hero_moon_upper_right_above_name(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    metrics = page.evaluate("""() => {
+        const rect = el => {
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+        };
+        const overlaps = (a, b) => !(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y);
+        const hero = rect(document.querySelector('.hero'));
+        const moonEl = document.querySelector('.hero > .moon');
+        const moon = rect(moonEl);
+        const nav = rect(document.querySelector('.hero nav'));
+        const h1 = rect(document.querySelector('.hero h1'));
+        const intro = rect(document.querySelector('.hero .intro'));
+        const corner = rect(document.querySelector('.hero .corner'));
+        const collage = rect(document.querySelector('.hero .collage'));
+        const portrait = rect(document.querySelector('.hero .portrait'));
+        const work = rect(document.querySelector('.hero .work'));
+        return {
+            hero,
+            moon,
+            nav,
+            h1,
+            position: getComputedStyle(moonEl).position,
+            parentIsHero: moonEl.parentElement.classList.contains('hero'),
+            naturalRatio: moonEl.naturalWidth / moonEl.naturalHeight,
+            renderedRatio: moon.w / moon.h,
+            overlapsAny: [nav, h1, intro, corner, collage, portrait, work].some(other => overlaps(moon, other)),
+        };
+    }""")
+    hero = metrics["hero"]
+    moon = metrics["moon"]
+    nav = metrics["nav"]
+    h1 = metrics["h1"]
+
+    assert metrics["parentIsHero"]
+    assert metrics["position"] == "absolute"
+    # Positioned in the upper-right area of the hero, below nav and above the name.
+    assert moon["x"] >= hero["x"] + hero["w"] * 0.5
+    assert moon["right"] <= hero["right"]
+    assert moon["y"] >= nav["bottom"] - 0.5
+    assert moon["bottom"] <= h1["y"] + 0.5
+    # Zero overlap with navigation, name, intro, corner blot, collage, portrait, or Selected Work.
+    assert not metrics["overlapsAny"]
+    # Natural proportions preserved.
+    assert abs(metrics["renderedRatio"] - metrics["naturalRatio"]) <= 0.03
+
+
+@pytest.mark.parametrize("page", [(821, 1024), (1280, 720), (1366, 768), (1920, 1080)], indirect=True)
+def test_desktop_hero_moon_position_and_proportions_preserved(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    metrics = page.evaluate("""() => {
+        const rect = el => {
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+        };
+        const overlaps = (a, b) => !(a.right <= b.x || b.right <= a.x || a.bottom <= b.y || b.bottom <= a.y);
+        const heroEl = document.querySelector('.hero');
+        const hero = rect(heroEl);
+        const borderBottom = parseFloat(getComputedStyle(heroEl).borderBottomWidth) || 0;
+        const paddingH = hero.h - borderBottom;
+        const moonEl = document.querySelector('.hero > .moon');
+        const moon = rect(moonEl);
+        const nav = rect(document.querySelector('.hero nav'));
+        const h1 = rect(document.querySelector('.hero h1'));
+        const insect = rect(document.querySelector('.hero .insect'));
+        const portrait = rect(document.querySelector('.hero .portrait'));
+        const ayn = rect(document.querySelector('.hero .ayn'));
+        return {
+            leftPct: (moon.x - hero.x) / hero.w,
+            topPct: (moon.y - hero.y) / paddingH,
+            widthPct: moon.w / hero.w,
+            heightPct: moon.h / paddingH,
+            overlapsContent: [h1, insect, portrait].some(other => overlaps(moon, other)),
+            navAboveMoonTop: moon.y > nav.y,
+            pointerEvents: getComputedStyle(moonEl).pointerEvents,
+            aynVisible: ayn.w > 0 && ayn.h > 0,
+        };
+    }""")
+    assert abs(metrics["leftPct"] - 0.841) <= 0.002
+    assert abs(metrics["topPct"] - 0.062) <= 0.002
+    assert abs(metrics["widthPct"] - 0.16) <= 0.002
+    assert abs(metrics["heightPct"] - 0.204) <= 0.002
+    assert not metrics["overlapsContent"]
+    assert metrics["navAboveMoonTop"]
+    assert metrics["pointerEvents"] == "none"
+    assert metrics["aynVisible"]

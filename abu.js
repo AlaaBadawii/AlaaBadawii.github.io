@@ -778,7 +778,6 @@
   if (!dialog) return;
 
   var launcher = document.getElementById('abu-launcher');
-  var workList = document.querySelector('.hero .project-list');
   var stateMsg = document.getElementById('abu-state-msg');
   var dot = dialog.querySelector('[data-abu-dot]');
   var msgs = document.getElementById('abu-msgs');
@@ -966,46 +965,6 @@
     if (launcher) launcher.setAttribute('aria-expanded', expanded ? 'true' : 'false');
   }
 
-  function syncLauncherClearance() {
-    if (!launcher) return;
-    if (document.documentElement.classList.contains('modal-open')) return;
-    if (!workList || window.innerWidth > 820) {
-      launcher.style.removeProperty('--abu-launcher-shift');
-      return;
-    }
-    var cs = window.getComputedStyle(launcher);
-    var bottomInset = parseFloat(cs.bottom) || 12;
-    var rightInset = parseFloat(cs.right) || 12;
-    var h = launcher.offsetHeight || 44;
-    var w = launcher.offsetWidth || 97;
-    var naturalBottom = window.innerHeight - bottomInset;
-    var naturalTop = naturalBottom - h;
-    var naturalRight = window.innerWidth - rightInset;
-    var naturalLeft = naturalRight - w;
-    var listRect = workList.getBoundingClientRect();
-
-    var overlapsList =
-      naturalLeft < listRect.right &&
-      naturalRight > listRect.left &&
-      naturalBottom > (listRect.top - 10) &&
-      naturalTop < (listRect.bottom + 10);
-
-    if (!overlapsList) {
-      launcher.style.removeProperty('--abu-launcher-shift');
-      return;
-    }
-
-    var targetBottom = listRect.top - 8;
-    if (targetBottom - h < 8) {
-      var belowTop = listRect.bottom + 10;
-      targetBottom = (belowTop + h <= window.innerHeight - 8)
-        ? (belowTop + h)
-        : Math.max(h + 8, targetBottom);
-    }
-    var shift = Math.round(targetBottom - naturalBottom);
-    launcher.style.setProperty('--abu-launcher-shift', shift + 'px');
-  }
-
   function openDialog(opener) {
     lastOpener = opener || null;
     if (window.__portfolioModal) {
@@ -1043,11 +1002,6 @@
   dialog.addEventListener('close', function () {
     syncLauncherExpanded(false);
     lastOpener = null;
-    if (typeof window.requestAnimationFrame === 'function') {
-      window.requestAnimationFrame(syncLauncherClearance);
-    } else {
-      syncLauncherClearance();
-    }
   });
 
   document.addEventListener('click', function (e) {
@@ -1125,8 +1079,4 @@
   }
 
   syncConversationChrome();
-  syncLauncherClearance();
-  window.addEventListener('scroll', syncLauncherClearance, { passive: true });
-  window.addEventListener('resize', syncLauncherClearance, { passive: true });
-  window.addEventListener('load', syncLauncherClearance);
 })(typeof window !== 'undefined' ? window : globalThis);

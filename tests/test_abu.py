@@ -442,42 +442,87 @@ def test_self_referential_dialog_flow_and_context_switching(chat):
 
 @pytest.mark.parametrize(
     "page",
-    [(320, 568), (375, 667), (375, 812), (390, 664), (390, 844), (430, 740), (430, 932)],
+    [(320, 568), (375, 667), (375, 812), (390, 844), (768, 1024), (1366, 768), (1920, 1080)],
     indirect=True,
 )
-def test_floating_launcher_clears_selected_work_arrows_on_mobile(page):
+def test_floating_launcher_fixed_bottom_right_on_load_and_scroll(page):
     floating = page.locator("#abu-launcher")
     expect(floating).to_be_visible()
-    lbox = floating.bounding_box()
-    vp = page.viewport_size
-    assert lbox["height"] >= 44
-    assert lbox["x"] >= 0 and lbox["x"] + lbox["width"] <= vp["width"]
-    assert lbox["y"] >= 0 and lbox["y"] + lbox["height"] <= vp["height"]
-    assert floating.evaluate("""e => {
-        const r = e.getBoundingClientRect();
-        return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-    }""")
 
-    for proj in page.locator(".hero .project").all():
-        pbox = proj.bounding_box()
-        abox = proj.locator(".arrow").bounding_box()
-        overlaps_row = not (
-            lbox["x"] + lbox["width"] <= pbox["x"]
-            or pbox["x"] + pbox["width"] <= lbox["x"]
-            or lbox["y"] + lbox["height"] <= pbox["y"]
-            or pbox["y"] + pbox["height"] <= lbox["y"]
-        )
-        overlaps_arrow = not (
-            lbox["x"] + lbox["width"] <= abox["x"]
-            or abox["x"] + abox["width"] <= lbox["x"]
-            or lbox["y"] + lbox["height"] <= abox["y"]
-            or abox["y"] + abox["height"] <= lbox["y"]
-        )
-        assert not overlaps_arrow, f"Launcher overlaps project arrow at {vp}: launcher={lbox}, arrow={abox}"
-        assert not overlaps_row, f"Launcher overlaps project row at {vp}: launcher={lbox}, row={pbox}"
-        if abox["y"] + abox["height"] <= vp["height"]:
-            assert proj.evaluate("""e => {
-                const ar = e.querySelector('.arrow').getBoundingClientRect();
-                const hit = document.elementFromPoint(ar.x + ar.width / 2, ar.y + ar.height / 2);
-                return e.contains(hit);
-            }""")
+    def measure():
+        return floating.evaluate("""e => {
+            const r = e.getBoundingClientRect();
+            const cs = getComputedStyle(e);
+            const ancestors = [];
+            let cur = e.parentElement;
+            while (cur) {
+                const acs = getComputedStyle(cur);
+                if (acs.transform !== 'none' || acs.perspective !== 'none' || acs.filter !== 'none') {
+                    ancestors.push(cur.tagName);
+                }
+                cur = cur.parentElement;
+            }
+            return {
+                parentTag: e.parentElement ? e.parentElement.tagName : null,
+                insidePage: Boolean(e.closest('.page')),
+                insideHero: Boolean(e.closest('.hero')),
+                transformedAncestors: ancestors,
+                position: cs.position,
+                transform: cs.transform,
+                inlineShift: e.style.getPropertyValue('--abu-launcher-shift'),
+                cssRight: parseFloat(cs.right),
+                cssBottom: parseFloat(cs.bottom),
+                rightOffset: window.innerWidth - r.right,
+                bottomOffset: window.innerHeight - r.bottom,
+                height: r.height,
+                hittable: e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
+            };
+        }""")
+
+    # Before scrolling (initial page load at scrollY = 0)
+    initial = measure()
+    assert initial["parentTag"] == "BODY"
+    assert initial["insidePage"] is False
+    assert initial["insideHero"] is False
+    assert initial["transformedAncestors"] == []
+    assert initial["position"] == "fixed"
+    assert initial["transform"] == "none"
+    assert initial["inlineShift"] == ""
+    assert initial["height"] >= 44
+    assert initial["hittable"] is True
+    assert abs(initial["rightOffset"] - initial["cssRight"]) <= 1.5
+    assert abs(initial["bottomOffset"] - initial["cssBottom"]) <= 1.5
+
+    # During and after scrolling (mid-page, bottom, and back to top)
+    max_scroll = page.evaluate("document.documentElement.scrollHeight - window.innerHeight")
+    for target_y in [round(max_scroll * 0.25), round(max_scroll * 0.6), max_scroll, 0]:
+        page.evaluate("y => window.scrollTo(0, y)", target_y)
+        after = measure()
+        assert after["transform"] == "none"
+        assert after["inlineShift"] == ""
+        assert abs(after["rightOffset"] - initial["rightOffset"]) <= 1.5
+        assert abs(after["bottomOffset"] - initial["bottomOffset"]) <= 1.5
+        assert abs(after["rightOffset"] - after["cssRight"]) <= 1.5
+        assert abs(after["bottomOffset"] - after["cssBottom"]) <= 1.5
+
+
+def test_floating_launcher_stays_bottom_right_across_resizes(page):
+    floating = page.locator("#abu-launcher")
+    for width, height in [(1366, 768), (768, 1024), (375, 812), (667, 375), (320, 568)]:
+        page.set_viewport_size({"width": width, "height": height})
+        metrics = floating.evaluate("""e => {
+            const r = e.getBoundingClientRect();
+            const cs = getComputedStyle(e);
+            return {
+                position: cs.position,
+                transform: cs.transform,
+                cssRight: parseFloat(cs.right),
+                cssBottom: parseFloat(cs.bottom),
+                rightOffset: window.innerWidth - r.right,
+                bottomOffset: window.innerHeight - r.bottom,
+            };
+        }""")
+        assert metrics["position"] == "fixed"
+        assert metrics["transform"] == "none"
+        assert abs(metrics["rightOffset"] - metrics["cssRight"]) <= 1.5
+        assert abs(metrics["bottomOffset"] - metrics["cssBottom"]) <= 1.5
